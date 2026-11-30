@@ -1,0 +1,70 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+
+export type AuthState = { error?: string };
+
+const loginSchema = z.object({
+  email: z.email("Email invalide"),
+  password: z.string().min(1, "Mot de passe requis"),
+});
+
+const signupSchema = z.object({
+  organizationName: z.string().trim().min(2, "Nom d'entreprise requis").max(200),
+  fullName: z.string().trim().min(2, "Nom requis").max(200),
+  email: z.email("Email invalide"),
+  password: z.string().min(10, "10 caractères minimum").max(200),
+});
+
+export async function login(_: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = loginSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) return { error: "Identifiants incorrects" };
+
+  // Finalise l'entreprise si l'inscription attendait la confirmation de l'email.
+  const { data: user } = await supabase.auth.getUser();
+  const meta = user.user?.user_metadata as { organization_name?: string; full_name?: string } | undefined;
+  const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true });
+  if (!count && meta?.organization_name) {
+    await supabase.rpc("create_organization", {
+      org_name: meta.organization_name,
+      member_name: meta.full_name ?? "",
+    });
+  }
+  redirect("/dashboard");
+}
+
+export async function signup(_: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = signupSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { organizationName, fullName, email, password } = parsed.data;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { organization_name: organizationName, full_name: fullName } },
+  });
+  if (error) return { error: "Inscription impossible : " + error.message };
+  if (!data.session) {
+    return { error: "Compte créé. Confirmez votre email puis connectez-vous." };
+  }
+
+  const { error: orgError } = await supabase.rpc("create_organization", {
+    org_name: organizationName,
+    member_name: fullName,
+  });
+  if (orgError) return { error: "Création de l'entreprise impossible" };
+  redirect("/dashboard");
+}
+
+export async function logout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

@@ -1,0 +1,22 @@
+import { Suspense } from "react";
+import { AppShell } from "@/components/layout/app-shell";
+import { requireSession, ROLE_LABELS } from "@/lib/auth/session";
+
+async function Shell({ children }: { children: React.ReactNode }) {
+  const { profile } = await requireSession();
+  return (
+    <AppShell
+      user={{ name: profile.fullName, role: ROLE_LABELS[profile.role], organization: profile.organizationName }}
+    >
+      {children}
+    </AppShell>
+  );
+}
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<p className="p-8 text-sm text-gray-500">Chargement…</p>}>
+      <Shell>{children}</Shell>
+    </Suspense>
+  );
+}
