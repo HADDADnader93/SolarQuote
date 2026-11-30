@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, CreditCard, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, Package, Settings, Sun, Users, X } from "lucide-react";
+import { CalendarDays, LifeBuoy, CreditCard, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, Package, Settings, Sun, Users, X } from "lucide-react";
 import { logout } from "@/server/actions/auth";
 import { GlobalSearch, Notifications } from "./header-tools";
 
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/projects", label: "Projets", icon: FolderKanban },
   { href: "/quotes", label: "Devis", icon: FileText },
   { href: "/catalog", label: "Catalogue", icon: Package },
+  { href: "/service", label: "SAV & tickets", icon: LifeBuoy },
   { href: "/hr", label: "RH & congés", icon: CalendarDays },
   { href: "/billing", label: "Abonnement", icon: CreditCard, roles: ["admin", "accountant"] },
   { href: "/settings", label: "Paramètres", icon: Settings, roles: ["admin"] },

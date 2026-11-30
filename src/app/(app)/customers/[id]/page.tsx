@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
 import { CUSTOMER_TYPES, formatDate, money, INSTALLATION_TYPES } from "@/lib/constants";
+import { STATUSES, ticketRef, type Status } from "@/lib/service/tickets";
 import { deleteCustomer } from "@/server/actions/customers";
 import { Card, Dl, Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { DeleteForm, LinkButton } from "@/components/ui/primitives";
@@ -22,10 +23,11 @@ export default function CustomerPage(props: PageProps<"/customers/[id]">) {
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, profile } = await requireSession();
-  const [{ data: c }, { data: projects }, { data: quotes }] = await Promise.all([
+  const [{ data: c }, { data: projects }, { data: quotes }, { data: tickets }] = await Promise.all([
     supabase.from("customers").select("*").eq("id", id).maybeSingle(),
     supabase.from("projects").select("id, name, installation_type, project_date").eq("customer_id", id).order("created_at", { ascending: false }),
     supabase.from("quotes").select("id, reference, status, total_ttc, currency, created_at").eq("customer_id", id).order("created_at", { ascending: false }),
+    supabase.from("service_tickets").select("id, ticket_number, title, status").eq("customer_id", id).order("created_at", { ascending: false }).limit(20),
   ]);
   if (!c) notFound();
   const writer = canWrite(profile.role);
@@ -85,6 +87,22 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </Table>
         )}
+      </Card>
+      <Card title="Service après-vente">
+        {!tickets?.length ? (
+          <Empty>Aucun ticket.</Empty>
+        ) : (
+          <Table head={["Réf.", "Titre", "Statut"]}>
+            {tickets.map((t) => (
+              <tr key={t.id}>
+                <td className="px-4 py-3 font-mono text-xs">{ticketRef(t.ticket_number)}</td>
+                <td className="px-4 py-3"><Link className="text-solar-dark hover:underline" href={`/service/${t.id}`}>{t.title}</Link></td>
+                <td className="px-4 py-3">{STATUSES[t.status as Status]}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+        {profile.role !== "accountant" && <div className="mt-3"><LinkButton href={`/service/new?customer=${id}`} ghost>Ouvrir un ticket</LinkButton></div>}
       </Card>
     </div>
   );

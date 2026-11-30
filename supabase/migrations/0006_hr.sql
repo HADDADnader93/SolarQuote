@@ -181,7 +181,7 @@ declare r leave_requests;
 begin
   select * into r from leave_requests where id = p_request for update;
   if not found then raise exception 'forbidden'; end if;
-  if not (r.employee_id = my_employee_id(r.organization_id) or has_role(r.organization_id, array['admin']::user_role[])) then
+  if not (coalesce(r.employee_id = my_employee_id(r.organization_id), false) or has_role(r.organization_id, array['admin']::user_role[])) then
     raise exception 'forbidden';
   end if;
   if r.status in ('rejected','cancelled') then raise exception 'cannot cancel'; end if;

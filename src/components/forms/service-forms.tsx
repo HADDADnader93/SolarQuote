@@ -1,0 +1,145 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+import { addComment, addIntervention, closeIntervention, createTicket, manageTicket, saveSla, setTicketStatus } from "@/server/actions/service";
+import type { FormState } from "@/server/actions/helpers";
+import { KINDS, PRIORITIES, STATUSES } from "@/lib/service/tickets";
+import { ErrorBox, ghostCls, Input, Select, SubmitButton, Textarea } from "@/components/ui/primitives";
+
+const box = "space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm";
+type Opt = { value: string; label: string };
+const entries = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
+
+function Msg({ s }: { s: FormState }) {
+  return (
+    <>
+      <ErrorBox>{s.error}</ErrorBox>
+      {s.message && <p role="status" className="text-sm text-green-700">{s.message}</p>}
+    </>
+  );
+}
+
+export function TicketForm({ customers, projects, people, defaultCustomer }: { customers: Opt[]; projects: (Opt & { customer: string })[]; people: Opt[]; defaultCustomer?: string }) {
+  const [state, action] = useActionState<FormState, FormData>(createTicket, {});
+  const [customer, setCustomer] = useState(defaultCustomer ?? "");
+  const e = state.fieldErrors ?? {};
+  return (
+    <form action={action} className={box}>
+      <Msg s={state} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select label="Client" name="customer_id" required value={customer} onChange={(ev) => setCustomer(ev.target.value)} placeholder="Choisir…" options={customers} error={e.customer_id} />
+        <Select label="Projet concerné (facultatif)" name="project_id" placeholder="— Aucun —" options={projects.filter((p) => p.customer === customer)} />
+        <Input label="Titre" name="title" required maxLength={200} error={e.title} />
+        <Select label="Type" name="kind" options={entries(KINDS)} />
+        <Select label="Priorité" name="priority" defaultValue="normal" options={entries(PRIORITIES)} />
+        <Select label="Assigner à" name="assigned_to" placeholder="— Non assigné —" options={people} />
+      </div>
+      <Textarea label="Description" name="description" rows={4} error={e.description} />
+      <SubmitButton>Créer le ticket</SubmitButton>
+    </form>
+  );
+}
+
+export function ManageForm({ id, priority, assignedTo, people }: { id: string; priority: string; assignedTo: string | null; people: Opt[] }) {
+  const [state, action] = useActionState<FormState, FormData>(manageTicket.bind(null, id), {});
+  return (
+    <form action={action} className="space-y-3">
+      <Msg s={state} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Select label="Priorité" name="priority" defaultValue={priority} options={entries(PRIORITIES)} />
+        <Select label="Assigné à" name="assigned_to" defaultValue={assignedTo ?? ""} placeholder="— Non assigné —" options={people} />
+      </div>
+      <SubmitButton>Mettre à jour</SubmitButton>
+    </form>
+  );
+}
+
+export function StatusControl({ id, status }: { id: string; status: string }) {
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState<string>();
+  return (
+    <div className="space-y-1">
+      <label className="block text-sm font-medium">
+        Statut
+        <select
+          value={status}
+          disabled={pending}
+          onChange={(e) => start(async () => setErr((await setTicketStatus(id, e.target.value)).error))}
+          className="mt-1 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
+        >
+          {Object.entries(STATUSES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </label>
+      {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
+    </div>
+  );
+}
+
+export function CommentForm({ ticketId }: { ticketId: string }) {
+  const [state, action] = useActionState<FormState, FormData>(addComment.bind(null, ticketId), {});
+  return (
+    <form action={action} className="space-y-2" key={state.message}>
+      <Msg s={state} />
+      <Textarea label="Ajouter un commentaire" name="body" rows={3} required maxLength={4000} error={state.fieldErrors?.body} />
+      <SubmitButton>Publier</SubmitButton>
+    </form>
+  );
+}
+
+export function InterventionForm({ ticketId, people }: { ticketId: string; people: Opt[] }) {
+  const [state, action] = useActionState<FormState, FormData>(addIntervention.bind(null, ticketId), {});
+  const e = state.fieldErrors ?? {};
+  return (
+    <form action={action} className="space-y-3" key={state.message}>
+      <Msg s={state} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Select label="Technicien" name="technician_id" required placeholder="Choisir…" options={people} error={e.technician_id} />
+        <Input label="Date et heure (heure de Paris)" name="scheduled_at" type="datetime-local" required error={e.scheduled_at} />
+        <Input label="Durée prévue (min)" name="duration_minutes" type="number" min={1} max={1440} error={e.duration_minutes} />
+      </div>
+      <SubmitButton>Planifier l&apos;intervention</SubmitButton>
+    </form>
+  );
+}
+
+export function InterventionActions({ id, ticketId, minutes }: { id: string; ticketId: string; minutes: number | null }) {
+  const [open, setOpen] = useState(false);
+  const [report, setReport] = useState("");
+  const [mins, setMins] = useState(minutes ? String(minutes) : "");
+  const [err, setErr] = useState<string>();
+  const [pending, start] = useTransition();
+  const go = (outcome: "done" | "cancelled") =>
+    start(async () => {
+      const r = await closeIntervention(id, ticketId, outcome, report, mins ? Number(mins) : null);
+      setErr(r.error);
+      if (!r.error) setOpen(false);
+    });
+  if (!open) return <button type="button" className={ghostCls} onClick={() => setOpen(true)}>Clôturer…</button>;
+  return (
+    <div className="space-y-2 rounded-lg border border-line p-3">
+      <Textarea label="Compte rendu" rows={3} value={report} onChange={(e) => setReport(e.target.value)} />
+      <Input label="Durée réelle (min)" type="number" min={1} max={1440} value={mins} onChange={(e) => setMins(e.target.value)} />
+      {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
+      <div className="flex gap-2">
+        <button type="button" disabled={pending} onClick={() => go("done")} className="rounded-lg bg-solar px-3 py-1 text-sm font-semibold text-white disabled:opacity-60">Réalisée</button>
+        <button type="button" disabled={pending} onClick={() => go("cancelled")} className={ghostCls}>Annulée</button>
+        <button type="button" onClick={() => setOpen(false)} className={ghostCls}>Fermer</button>
+      </div>
+    </div>
+  );
+}
+
+export function SlaForm({ hours }: { hours: Partial<Record<string, number>> }) {
+  const [state, action] = useActionState<FormState, FormData>(saveSla, {});
+  return (
+    <form action={action} className={box}>
+      <Msg s={state} />
+      <div className="grid gap-4 sm:grid-cols-4">
+        {Object.entries(PRIORITIES).map(([k, label]) => (
+          <Input key={k} label={`${label} (heures)`} name={k} type="number" min={0} step="0.5" defaultValue={hours[k] ?? ""} placeholder="Aucun" error={state.fieldErrors?.[k]} />
+        ))}
+      </div>
+      <SubmitButton>Enregistrer</SubmitButton>
+    </form>
+  );
+}
