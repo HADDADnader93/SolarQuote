@@ -24,7 +24,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
 
   let query = supabase
     .from("quotes")
-    .select("id, reference, status, valid_until, created_at, current_version, projects(name), customers(name), quote_versions(version, totals)")
+    .select("id, reference, status, valid_until, created_at, current_version, projects!project_id(name), customers(name), quote_versions(version, totals)")
     .order("created_at", { ascending: false });
   if (filter) query = query.eq("status", filter);
   const { data, error } = await query;
