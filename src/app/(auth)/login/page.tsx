@@ -1,14 +1,30 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { login, type AuthState } from "@/server/actions/auth";
 import { AuthShell, Field, SubmitButton } from "@/components/auth/auth-ui";
 
+const LINK_ERRORS: Record<string, string> = {
+  "invalid-link": "Lien invalide ou expiré. Demandez une nouvelle invitation.",
+  "no-organization": "Ce compte n'est rattaché à aucune entreprise.",
+};
+
 export default function LoginPage() {
-  const [state, action] = useActionState<AuthState, FormData>(login, {});
   return (
-    <AuthShell title="Connexion" error={state.error}>
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const [state, action] = useActionState<AuthState, FormData>(login, {});
+  const code = useSearchParams().get("error");
+  const error = state.error ?? (code ? LINK_ERRORS[code] : undefined);
+  return (
+    <AuthShell title="Connexion" error={error}>
       <form action={action} className="space-y-4">
         <Field label="Email" name="email" type="email" autoComplete="email" />
         <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" />
