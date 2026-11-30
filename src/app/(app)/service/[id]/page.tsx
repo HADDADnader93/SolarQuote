@@ -42,7 +42,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <p className="font-mono text-xs text-gray-500">{ticketRef(t.ticket_number)}</p>
           <h2 className="text-xl font-semibold">{t.title}</h2>
         </div>
-        {isAdmin && <DeleteForm action={() => deleteTicket(id)} confirm="Supprimer définitivement ce ticket ?" />}
+        {isAdmin && <DeleteForm action={deleteTicket.bind(null, id)} confirm="Supprimer définitivement ce ticket ?" />}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

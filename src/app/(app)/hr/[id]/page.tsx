@@ -38,7 +38,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex flex-wrap gap-2">
             <Link href={`/hr/${id}/edit`} className={ghostCls}>Modifier</Link>
             <ActiveToggle id={id} active={e.is_active} kind="employee" />
-            <DeleteForm action={() => deleteEmployee(id)} confirm="Supprimer ce salarié et ses demandes de congés ?" />
+            <DeleteForm action={deleteEmployee.bind(null, id)} confirm="Supprimer ce salarié et ses demandes de congés ?" />
           </div>
         )}
       </div>
