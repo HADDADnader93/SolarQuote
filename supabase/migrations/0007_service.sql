@@ -5,7 +5,7 @@ create type ticket_status as enum ('open', 'assigned', 'in_progress', 'waiting_c
 create type intervention_status as enum ('planned', 'done', 'cancelled');
 
 -- Délais cibles (heures) par priorité, ex. {"urgent": 4}. Aucun délai n'est présumé.
-alter table organization_settings add column sav_sla_hours jsonb not null default '{}'::jsonb;
+alter table organization_settings add column if not exists sav_sla_hours jsonb not null default '{}'::jsonb;
 
 create table service_tickets (
   id uuid primary key default gen_random_uuid(),
