@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Suspense } from "react";
+import { canWrite, requireSession } from "@/lib/auth/session";
+import { formatDate, INSTALLATION_TYPES } from "@/lib/constants";
+import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
+import { LinkButton } from "@/components/ui/primitives";
+
+export default function ProjectsPage() {
+  return (
+    <Suspense>
+      <Content />
+    </Suspense>
+  );
+}
+
+async function Content() {
+  const { supabase, profile } = await requireSession();
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, installation_type, connection_type, project_date, sizing, customers(name)")
+    .order("created_at", { ascending: false });
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Projets"
+        actions={
+          canWrite(profile.role) && (
+            <LinkButton href="/projects/new">
+              <Plus className="h-4 w-4" /> Nouveau projet
+            </LinkButton>
+          )
+        }
+      />
+      {error ? (
+        <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>
+      ) : !data?.length ? (
+        <Empty>Aucun projet.</Empty>
+      ) : (
+        <Table head={["Projet", "Client", "Type", "Raccordement", "Puissance", "Date"]}>
+          {data.map((p) => {
+            const customer = p.customers as unknown as { name: string } | null;
+            const kwc = (p.sizing as { total_kwc?: number } | null)?.total_kwc;
+            return (
+              <tr key={p.id}>
+                <td className="px-4 py-3 font-medium"><Link className="text-solar-dark hover:underline" href={`/projects/${p.id}`}>{p.name}</Link></td>
+                <td className="px-4 py-3">{customer?.name ?? "—"}</td>
+                <td className="px-4 py-3">{INSTALLATION_TYPES[p.installation_type as keyof typeof INSTALLATION_TYPES] ?? p.installation_type}</td>
+                <td className="px-4 py-3">{p.connection_type === "BT" ? "BT" : "MT/HTA"}</td>
+                <td className="px-4 py-3">{kwc ? `${kwc} kWc` : "—"}</td>
+                <td className="px-4 py-3">{formatDate(p.project_date)}</td>
+              </tr>
+            );
+          })}
+        </Table>
+      )}
+    </div>
+  );
+}

@@ -39,3 +39,13 @@ export async function requireSession() {
     },
   };
 }
+
+export const canWrite = (role: Role) => role === "admin" || role === "commercial";
+
+export async function requireWriter() {
+  const session = await requireSession();
+  if (!canWrite(session.profile.role)) {
+    throw new Error("Droits insuffisants");
+  }
+  return session;
+}

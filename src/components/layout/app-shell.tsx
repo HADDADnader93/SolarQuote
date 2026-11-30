@@ -3,10 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, Sun, X } from "lucide-react";
+import { FolderKanban, LayoutDashboard, LogOut, Menu, Package, Sun, Users, X } from "lucide-react";
 import { logout } from "@/server/actions/auth";
 
-const NAV = [{ href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard }];
+const NAV = [
+  { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
+  { href: "/customers", label: "Clients", icon: Users },
+  { href: "/projects", label: "Projets", icon: FolderKanban },
+  { href: "/catalog", label: "Catalogue", icon: Package },
+];
 
 export function AppShell({
   user,

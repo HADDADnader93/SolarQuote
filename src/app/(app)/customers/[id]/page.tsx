@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { canWrite, requireSession } from "@/lib/auth/session";
+import { CUSTOMER_TYPES, eur, formatDate, INSTALLATION_TYPES } from "@/lib/constants";
+import { deleteCustomer } from "@/server/actions/customers";
+import { Card, Dl, Empty, PageHeader, Table } from "@/components/ui/layout-bits";
+import { DeleteForm, LinkButton } from "@/components/ui/primitives";
+
+const STATUS: Record<string, string> = {
+  draft: "Brouillon", pending: "En attente", sent: "Envoyé", viewed: "Consulté", accepted: "Accepté", rejected: "Refusé", expired: "Expiré",
+};
+
+export default function CustomerPage(props: PageProps<"/customers/[id]">) {
+  return (
+    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
+      <Content params={props.params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { supabase, profile } = await requireSession();
+  const [{ data: c }, { data: projects }, { data: quotes }] = await Promise.all([
+    supabase.from("customers").select("*").eq("id", id).maybeSingle(),
+    supabase.from("projects").select("id, name, installation_type, project_date").eq("customer_id", id).order("created_at", { ascending: false }),
+    supabase.from("quotes").select("id, reference, status, total_ttc, created_at").eq("customer_id", id).order("created_at", { ascending: false }),
+  ]);
+  if (!c) notFound();
+  const writer = canWrite(profile.role);
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title={c.name}
+        subtitle={CUSTOMER_TYPES[c.type as keyof typeof CUSTOMER_TYPES]}
+        actions={
+          writer && (
+            <>
+              <LinkButton href={`/customers/${id}/edit`} ghost>Modifier</LinkButton>
+              <DeleteForm action={deleteCustomer.bind(null, id)} confirm="Supprimer définitivement ce client ?" />
+            </>
+          )
+        }
+      />
+      <Card title="Coordonnées">
+        <Dl
+          items={[
+            ["Adresse", [c.address, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")],
+            ["Email", c.email],
+            ["Téléphone", c.phone],
+            ["SIRET", c.siret],
+            ["Informations complémentaires", c.notes],
+          ]}
+        />
+      </Card>
+      <Card title="Projets">
+        {!projects?.length ? (
+          <Empty>Aucun projet pour ce client.</Empty>
+        ) : (
+          <Table head={["Projet", "Type", "Date"]}>
+            {projects.map((p) => (
+              <tr key={p.id}>
+                <td className="px-4 py-3"><Link className="text-solar-dark hover:underline" href={`/projects/${p.id}`}>{p.name}</Link></td>
+                <td className="px-4 py-3">{INSTALLATION_TYPES[p.installation_type as keyof typeof INSTALLATION_TYPES] ?? p.installation_type}</td>
+                <td className="px-4 py-3">{formatDate(p.project_date)}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+      <Card title="Devis">
+        {!quotes?.length ? (
+          <Empty>Aucun devis pour ce client.</Empty>
+        ) : (
+          <Table head={["Référence", "Statut", "Total TTC", "Créé le"]}>
+            {quotes.map((q) => (
+              <tr key={q.id}>
+                <td className="px-4 py-3 font-medium">{q.reference}</td>
+                <td className="px-4 py-3">{STATUS[q.status] ?? q.status}</td>
+                <td className="px-4 py-3">{eur(q.total_ttc)}</td>
+                <td className="px-4 py-3">{formatDate(q.created_at)}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+    </div>
+  );
+}
