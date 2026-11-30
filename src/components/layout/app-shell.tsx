@@ -19,8 +19,10 @@ const NAV = [
 
 export function AppShell({
   user,
+  brand,
   children,
 }: {
+  brand: { name: string; logoUrl: string | null; tagline: string | null };
   user: { name: string; role: string; roleCode: string; organization: string };
   children: React.ReactNode;
 }) {
@@ -35,8 +37,16 @@ export function AppShell({
         }`}
       >
         <div className="flex h-16 items-center gap-2 px-5">
-          <Sun className="h-6 w-6 text-green-300" aria-hidden />
-          <span className="text-lg font-semibold">SolarQuote</span>
+          {brand.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={brand.logoUrl} alt="" className="h-9 max-w-[2.5rem] rounded bg-white/90 object-contain p-0.5" />
+          ) : (
+            <Sun className="h-6 w-6 text-white/80" aria-hidden />
+          )}
+          <div className="min-w-0">
+            <span className="block truncate text-lg font-semibold leading-tight">{brand.name}</span>
+            {brand.tagline && <span className="block truncate text-xs text-white/70">{brand.tagline}</span>}
+          </div>
         </div>
         <nav className="space-y-1 px-3 py-4" aria-label="Navigation principale">
           {NAV.filter((n) => !n.roles || n.roles.includes(user.roleCode)).map(({ href, label, icon: Icon }) => {
@@ -47,7 +57,7 @@ export function AppShell({
                 href={href}
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
-                  active ? "bg-white/15 font-medium" : "text-green-100 hover:bg-white/10"
+                  active ? "bg-white/15 font-medium" : "text-white/80 hover:bg-white/10"
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden />

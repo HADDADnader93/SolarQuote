@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/layout-bits";
 const TABS = [
   ["/settings", "Entreprise"],
   ["/settings/quotes", "Devis"],
+  ["/settings/branding", "Apparence"],
   ["/settings/pdf", "PDF"],
   ["/settings/templates", "Raccordement"],
   ["/settings/team", "Équipe"],

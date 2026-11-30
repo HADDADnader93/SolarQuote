@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const COLORS = ["#16a34a", "#14532d", "#4ade80", "#86efac", "#65a30d", "#166534", "#bbf7d0", "#a3e635", "#15803d"];
+const COLORS = ["var(--brand-primary, #16a34a)", "var(--brand-dark, #14532d)", "#4ade80", "#86efac", "#65a30d", "#166534", "#bbf7d0", "#a3e635", "#15803d"];
 const fmt = (v: number, currency: string) => new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
 
 export function RevenueChart({ data, currency = "EUR" }: { data: { month: string; revenue: number }[]; currency?: string }) {
@@ -14,7 +14,7 @@ export function RevenueChart({ data, currency = "EUR" }: { data: { month: string
         <XAxis dataKey="month" />
         <YAxis tickFormatter={(v) => `${Math.round(Number(v) / 1000)} k`} />
         <Tooltip formatter={(v) => fmt(Number(v), currency)} />
-        <Bar dataKey="revenue" name="Chiffre d'affaires" fill="#16a34a" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="revenue" name="Chiffre d'affaires" fill="var(--brand-primary, #16a34a)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

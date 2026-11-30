@@ -1,15 +1,22 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { brandCss } from "@/lib/brand/theme";
+import { loadBrand } from "@/server/queries/brand";
 import { requireSession, ROLE_LABELS } from "@/lib/auth/session";
 
 async function Shell({ children }: { children: React.ReactNode }) {
-  const { profile } = await requireSession();
+  const { profile, supabase } = await requireSession();
+  const { brand, logoUrl } = await loadBrand(supabase, profile.organizationId);
   return (
+    <>
+    <style>{brandCss(brand)}</style>
     <AppShell
+      brand={{ name: brand.name ?? "SolarQuote", logoUrl, tagline: brand.tagline }}
       user={{ name: profile.fullName, role: ROLE_LABELS[profile.role], roleCode: profile.role, organization: profile.organizationName }}
     >
       {children}
     </AppShell>
+    </>
   );
 }
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSession, type Role } from "@/lib/auth/session";
 import { hasFeature } from "@/lib/billing/plans";
+import { brandIssues, FONTS, HEX, RADII, type BrandFont, type BrandRadius } from "@/lib/brand/theme";
 import { audit } from "@/server/queries/settings";
 import { getSubscription } from "@/server/services/org-context";
 import { type FormState, zodState } from "./helpers";
@@ -185,5 +186,43 @@ export async function deleteCostTemplate(id: string): Promise<{ error?: string }
   const { error } = await s.supabase.from("cost_templates").delete().eq("id", id);
   if (error) return { error: "Suppression impossible." };
   revalidatePath("/settings/templates");
+  return {};
+}
+
+const brandSchema = z.object({
+  brand_name: text(60),
+  brand_primary: z.string().regex(HEX, "Couleur invalide."),
+  brand_dark: z.string().regex(HEX, "Couleur invalide."),
+  brand_font: z.enum(Object.keys(FONTS) as [BrandFont, ...BrandFont[]]),
+  brand_radius: z.enum(Object.keys(RADII) as [BrandRadius, ...BrandRadius[]]),
+  brand_tagline: text(120),
+});
+
+export async function saveBrand(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await adminSession();
+  if (!s) return NO;
+  const p = brandSchema.safeParse(Object.fromEntries(fd));
+  if (!p.success) return zodState(p.error);
+  const issues = brandIssues({ primary: p.data.brand_primary, dark: p.data.brand_dark });
+  if (issues.length) return { error: issues.join(" ") };
+  const { error } = await s.supabase
+    .from("organization_settings")
+    .update({ ...p.data, brand_name: p.data.brand_name ?? null, brand_tagline: p.data.brand_tagline ?? null, updated_at: new Date().toISOString() })
+    .eq("organization_id", s.profile.organizationId);
+  if (error) return { error: "Enregistrement impossible." };
+  await audit(s.supabase, s.profile.organizationId, "brand.update", "organization_settings", s.profile.organizationId, {});
+  revalidatePath("/", "layout");
+  return ok("Apparence mise à jour.");
+}
+
+export async function resetBrand(): Promise<{ error?: string }> {
+  const s = await adminSession();
+  if (!s) return { error: NO.error };
+  const { error } = await s.supabase
+    .from("organization_settings")
+    .update({ brand_name: null, brand_primary: null, brand_dark: null, brand_font: null, brand_radius: null, brand_tagline: null, updated_at: new Date().toISOString() })
+    .eq("organization_id", s.profile.organizationId);
+  if (error) return { error: "Réinitialisation impossible." };
+  revalidatePath("/", "layout");
   return {};
 }
