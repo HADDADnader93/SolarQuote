@@ -6,6 +6,7 @@ import { CONNECTION_TYPES, eur, formatDate, INSTALLATION_TYPES } from "@/lib/con
 import { deleteProject } from "@/server/actions/projects";
 import { Card, Dl, Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { DeleteForm, LinkButton } from "@/components/ui/primitives";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export default function ProjectPage(props: PageProps<"/projects/[id]">) {
   return (
@@ -71,14 +72,15 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         />
       </Card>
       <Card title="Devis">
+        {canWrite(profile.role) && <div className="mb-3"><LinkButton href={`/quotes/new?project=${id}`}>Nouveau devis</LinkButton></div>}
         {!quotes?.length ? (
           <Empty>Aucun devis pour ce projet.</Empty>
         ) : (
           <Table head={["Référence", "Statut", "Total TTC", "Créé le"]}>
             {quotes.map((q) => (
               <tr key={q.id}>
-                <td className="px-4 py-3 font-medium">{q.reference}</td>
-                <td className="px-4 py-3">{q.status}</td>
+                <td className="px-4 py-3 font-medium"><Link className="text-solar-dark hover:underline" href={`/quotes/${q.id}`}>{q.reference}</Link></td>
+                <td className="px-4 py-3"><StatusBadge status={q.status} /></td>
                 <td className="px-4 py-3">{eur(q.total_ttc)}</td>
                 <td className="px-4 py-3">{formatDate(q.created_at)}</td>
               </tr>

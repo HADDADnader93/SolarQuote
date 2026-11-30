@@ -1,0 +1,110 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { changeQuoteStatus, convertQuoteToProject, deleteQuote, duplicateQuote } from "@/server/actions/quotes";
+import { sendQuoteEmail } from "@/server/actions/quote-email";
+import { QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quote/status";
+import { ghostCls } from "@/components/ui/primitives";
+
+type Props = {
+  quoteId: string;
+  status: QuoteStatus;
+  next: QuoteStatus[];
+  canWrite: boolean;
+  version: number;
+  customerEmail?: string | null;
+  converted: boolean;
+};
+
+const ACTION: Partial<Record<QuoteStatus, string>> = {
+  pending: "Mettre en attente",
+  draft: "Repasser en brouillon",
+  viewed: "Marquer consulté",
+  accepted: "Marquer accepté",
+  rejected: "Marquer refusé",
+  expired: "Marquer expiré",
+};
+
+export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted }: Props) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [mail, setMail] = useState(false);
+  const [to, setTo] = useState(customerEmail ?? "");
+  const [body, setBody] = useState("");
+
+  const run = (fn: () => Promise<{ error?: string } | void>, ok?: string, confirmText?: string) => {
+    if (confirmText && !window.confirm(confirmText)) return;
+    start(async () => {
+      const res = await fn();
+      if (res?.error) setMsg({ ok: false, text: res.error });
+      else {
+        setMsg(ok ? { ok: true, text: ok } : null);
+        router.refresh();
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <a className={ghostCls} href={`/api/quotes/${quoteId}/pdf?v=${version}`}>Télécharger le PDF</a>
+        {canWrite && status !== "rejected" && status !== "expired" && (
+          <button type="button" className={ghostCls} onClick={() => setMail((m) => !m)}>Envoyer par e-mail</button>
+        )}
+        {canWrite && (
+          <button type="button" disabled={pending} className={ghostCls} onClick={() => run(() => duplicateQuote(quoteId))}>Dupliquer</button>
+        )}
+        {canWrite &&
+          next.map((s) => (
+            <button
+              key={s}
+              type="button"
+              disabled={pending}
+              className={ghostCls}
+              onClick={() =>
+                run(
+                  () => changeQuoteStatus(quoteId, s),
+                  undefined,
+                  s === "sent" ? "Marquer comme envoyé verrouille cette version : toute modification créera une nouvelle version. Continuer ?" : s === "accepted" ? "Marquer ce devis comme accepté ? Il ne sera plus modifiable." : undefined,
+                )
+              }
+            >
+              {s === "sent" ? "Marquer envoyé" : ACTION[s] ?? QUOTE_STATUS_LABELS[s]}
+            </button>
+          ))}
+        {canWrite && status === "accepted" && !converted && (
+          <button type="button" disabled={pending} className={ghostCls} onClick={() => run(() => convertQuoteToProject(quoteId), "Projet passé en cours.")}>Transformer en projet</button>
+        )}
+        {canWrite && status === "draft" && (
+          <button type="button" disabled={pending} className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50" onClick={() => run(() => deleteQuote(quoteId), undefined, "Supprimer définitivement ce brouillon ?")}>Supprimer</button>
+        )}
+      </div>
+
+      {mail && (
+        <form
+          className="space-y-2 rounded-lg border border-line bg-gray-50 p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(async () => {
+              const r = await sendQuoteEmail(quoteId, { to, message: body });
+              if (!r.error) setMail(false);
+              return r;
+            }, "E-mail envoyé.");
+          }}
+        >
+          <label className="block text-sm">Destinataire
+            <input type="email" required value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 w-full rounded-lg border border-line px-3 py-2" />
+          </label>
+          <label className="block text-sm">Message (optionnel)
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line px-3 py-2" />
+          </label>
+          <button type="submit" disabled={pending} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">{pending ? "Envoi…" : "Envoyer le devis"}</button>
+          <p className="text-xs text-gray-500">Le PDF de la version {version} est joint. Un devis non envoyé passe au statut « Envoyé » et se verrouille.</p>
+        </form>
+      )}
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+    </div>
+  );
+}

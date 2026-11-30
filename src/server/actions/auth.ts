@@ -68,3 +68,16 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export async function setPassword(_: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 10) return { error: "10 caractères minimum" };
+  if (password !== formData.get("confirm")) return { error: "Les mots de passe ne correspondent pas" };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect("/login");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Mise à jour impossible" };
+  redirect("/dashboard");
+}

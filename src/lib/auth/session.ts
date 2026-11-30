@@ -1,14 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type Role = "admin" | "commercial" | "technician" | "accountant";
+import { type Role, ROLE_LABELS } from "./roles";
 
-export const ROLE_LABELS: Record<Role, string> = {
-  admin: "Administrateur",
-  commercial: "Commercial",
-  technician: "Technicien",
-  accountant: "Comptable",
-};
+export { type Role, ROLE_LABELS };
 
 export async function requireSession() {
   const supabase = await createClient();

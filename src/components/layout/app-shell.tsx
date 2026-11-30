@@ -3,21 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderKanban, LayoutDashboard, LogOut, Menu, Package, Sun, Users, X } from "lucide-react";
+import { CreditCard, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, Package, Settings, Sun, Users, X } from "lucide-react";
 import { logout } from "@/server/actions/auth";
 
 const NAV = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/customers", label: "Clients", icon: Users },
   { href: "/projects", label: "Projets", icon: FolderKanban },
+  { href: "/quotes", label: "Devis", icon: FileText },
   { href: "/catalog", label: "Catalogue", icon: Package },
-];
+  { href: "/billing", label: "Abonnement", icon: CreditCard, roles: ["admin", "accountant"] },
+  { href: "/settings", label: "Paramètres", icon: Settings, roles: ["admin"] },
+] as { href: string; label: string; icon: typeof Users; roles?: string[] }[];
 
 export function AppShell({
   user,
   children,
 }: {
-  user: { name: string; role: string; organization: string };
+  user: { name: string; role: string; roleCode: string; organization: string };
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -35,7 +38,7 @@ export function AppShell({
           <span className="text-lg font-semibold">SolarQuote</span>
         </div>
         <nav className="space-y-1 px-3 py-4" aria-label="Navigation principale">
-          {NAV.map(({ href, label, icon: Icon }) => {
+          {NAV.filter((n) => !n.roles || n.roles.includes(user.roleCode)).map(({ href, label, icon: Icon }) => {
             const active = pathname.startsWith(href);
             return (
               <Link

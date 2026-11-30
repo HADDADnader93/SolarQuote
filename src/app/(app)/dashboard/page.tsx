@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { requireSession } from "@/lib/auth/session";
+import { hasFeature } from "@/lib/billing/plans";
+import { getSubscription } from "@/server/services/org-context";
 import { computeDashboardStats, type QuoteRow } from "@/server/services/dashboard-stats";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
 
@@ -24,7 +26,9 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  const { supabase } = await requireSession();
+  const { supabase, profile } = await requireSession();
+  await supabase.rpc("expire_overdue_quotes");
+  const stats = hasFeature((await getSubscription(profile.organizationId)).plan, "statistics");
   // RLS limite automatiquement les lignes à l'entreprise de l'utilisateur.
   const { data, error } = await supabase
     .from("quotes")
@@ -38,6 +42,7 @@ async function DashboardContent() {
   const rows = (data ?? []) as unknown as (QuoteRow & { reference: string; customers: { name: string } | null })[];
   const s = computeDashboardStats(rows);
 
+  const advanced = ["Chiffre d'affaires potentiel (HT)", "Devis acceptés (HT)", "Marge estimée", "Taux de conversion"];
   const cards = [
     { label: "Devis au total", value: String(s.total) },
     { label: "Brouillons", value: String(s.draft) },
@@ -48,7 +53,7 @@ async function DashboardContent() {
     { label: "Devis acceptés (HT)", value: eur(s.acceptedTotal) },
     { label: "Marge estimée", value: eur(s.estimatedMargin) },
     { label: "Taux de conversion", value: `${(s.conversionRate * 100).toFixed(0)} %` },
-  ];
+  ].filter((c) => stats || !advanced.includes(c.label));
 
   return (
     <div className="space-y-6">
@@ -63,7 +68,9 @@ async function DashboardContent() {
         ))}
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
+
+      {stats && <section className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
           <h2 className="mb-2 font-medium">Chiffre d&apos;affaires mensuel (devis acceptés)</h2>
           <RevenueChart data={s.monthlyRevenue} />
@@ -72,7 +79,7 @@ async function DashboardContent() {
           <h2 className="mb-2 font-medium">Devis par type d&apos;installation</h2>
           <TypeChart data={s.byType} />
         </div>
-      </section>
+      </section>}
 
       <section className="rounded-xl border border-line bg-white shadow-sm">
         <h2 className="border-b border-line p-5 font-medium">Derniers devis</h2>

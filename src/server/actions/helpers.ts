@@ -1,7 +1,7 @@
 import type { ZodError } from "zod";
 import { canWrite, requireSession } from "@/lib/auth/session";
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string> };
+export type FormState = { error?: string; fieldErrors?: Record<string, string>; message?: string };
 
 export function zodState(err: ZodError): FormState {
   const fieldErrors: Record<string, string> = {};

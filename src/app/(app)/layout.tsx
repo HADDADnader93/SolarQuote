@@ -6,7 +6,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const { profile } = await requireSession();
   return (
     <AppShell
-      user={{ name: profile.fullName, role: ROLE_LABELS[profile.role], organization: profile.organizationName }}
+      user={{ name: profile.fullName, role: ROLE_LABELS[profile.role], roleCode: profile.role, organization: profile.organizationName }}
     >
       {children}
     </AppShell>

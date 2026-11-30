@@ -1,6 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import type { QuoteDocument } from "@/server/services/quote-document";
-import { CONNECTION_TYPES, CUSTOMER_TYPES, INSTALLATION_TYPES } from "@/lib/constants";
+import type { QuoteDocument } from "../../server/services/quote-document";
+import { CONNECTION_TYPES, CUSTOMER_TYPES, INSTALLATION_TYPES } from "../constants";
 
 export type PdfLogo = { data: Buffer; format: "png" | "jpg" };
 
@@ -59,6 +59,7 @@ export function QuotePdf({ doc, logo, template, accent }: { doc: QuoteDocument; 
       <Page size="A4" style={st.page}>
         <View style={st.header}>
           <View style={{ maxWidth: "55%" }}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image */}
             {logo && <Image src={{ data: logo.data, format: logo.format }} style={{ height: 44, objectFit: "contain", marginBottom: 6, alignSelf: "flex-start" }} />}
             <Text style={st.bold}>{org.name}</Text>
             <Text>{[org.address, [org.postal_code, org.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</Text>
