@@ -22,8 +22,13 @@ SaaS de devis photovoltaïques (Next.js App Router, Supabase, Tailwind).
 - **Abonnements Stripe** : Starter 49 € (10 devis/mois), Pro 99 € (50 devis, marges avancées, PDF personnalisé, statistiques), Business 199 € (illimité, multi-utilisateurs, coûts de raccordement avancés). Les quotas et fonctionnalités sont contrôlés côté serveur.
 - **Rôles** : administrateur, commercial (écriture), technicien et comptable (lecture ; le comptable voit l'abonnement).
 
+## Modules startup
+- **Apparence (Paramètres → Apparence, admin)** : nom affiché, logo, couleur principale et de barre latérale, police, arrondis, slogan, avec aperçu en direct et palettes. Les couleurs trop claires pour du texte blanc sont refusées. Appliqué à toute l'application de l'entreprise.
+- **RH & congés (`/hr`)** : annuaire des salariés (admin : création/édition, lien avec un compte utilisateur, responsable), types de congés et droits annuels **entièrement paramétrables** (aucun quota légal n'est présumé), demandes, validation par l'admin ou le responsable, annulation, soldes. Les jours sont comptés en jours ouvrés lundi-vendredi, **jours fériés non déduits**. Un salarié doit être lié à un compte pour poser ses congés.
+- **SAV (`/service`)** : tickets (incident, maintenance, garantie, question), priorités, statuts, assignation, interventions de techniciens avec compte rendu, commentaires, historique automatique, indicateurs (ouverts, en retard, urgents, délai moyen, charge par technicien). Les délais cibles par priorité sont configurables (Délais cibles) ; sans valeur, pas d'échéance. Les heures saisies sont lues à l'heure de Paris. Un technicien ne peut changer que le statut des tickets qui lui sont assignés.
+
 ## Mise en route Supabase
-1. Exécuter dans l'ordre `supabase/migrations/0001_init.sql`, `0002_storage.sql`, `0003_quotes.sql`, `0004_currency.sql`.
+1. Exécuter dans l'ordre `supabase/migrations/0001_init.sql`, `0002_storage.sql`, `0003_quotes.sql`, `0004_currency.sql`, `0005_branding.sql`, `0006_hr.sql`, `0007_service.sql`.
 2. Authentification → URL : renseigner l'URL du site. Pour les invitations d'équipe, modifier le modèle d'e-mail « Invite user » : le lien doit être
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/set-password`
    (idem `type=email` pour « Confirm signup »).

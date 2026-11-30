@@ -308,6 +308,60 @@ insert("quote_items", items);
 insert("connection_costs", conns);
 out.push(...lockSql, ...statusSql);
 insert("audit_logs", audits);
+
+// RH et SAV de démonstration (valeurs fictives, droits à congés d'exemple uniquement).
+const EMP = (n: number) => uid("b000000b", n);
+const LT = (n: number) => uid("b000000c", n);
+const people: [string, string, string, string, number | null][] = [
+  ["Camille Demo", "Directrice", "Direction", "cdi", null],
+  ["Julien Exemple", "Responsable technique", "Technique", "cdi", 1],
+  ["Sarah Fictive", "Technicienne SAV", "SAV", "cdi", 2],
+  ["Karim Test", "Technicien installateur", "Technique", "cdd", 2],
+  ["Léa Modèle", "Commerciale", "Ventes", "cdi", 1],
+  ["Noa Stagiaire", "Assistant projet", "Technique", "internship", 2],
+];
+insert("employees", people.map(([full_name, job_title, department, contract_type, mgr], i) => ({
+  id: EMP(i + 1), organization_id: ORG, profile_id: i === 0 ? PROFILE : null, full_name, job_title, department, contract_type,
+  email: `salarie${i + 1}@exemple-demo.example`, hire_date: sql(`current_date - ${200 + i * 90}`), manager_id: mgr ? EMP(mgr) : null,
+  notes: "Salarié fictif de démonstration.",
+})));
+insert("leave_types", [
+  { id: LT(1), organization_id: ORG, name: "Congés payés (exemple)", color: "#16a34a", annual_days: 25 },
+  { id: LT(2), organization_id: ORG, name: "Récupération (exemple)", color: "#0369a1", annual_days: 5 },
+  { id: LT(3), organization_id: ORG, name: "Maladie", color: "#be185d", annual_days: null },
+]);
+const leaves: [number, number, number, number, string][] = [
+  [3, 1, 20, 24, "approved"], [4, 1, 35, 36, "pending"], [5, 2, 6, 7, "approved"], [2, 1, 50, 54, "pending"], [6, 3, -4, -3, "approved"],
+];
+insert("leave_requests", leaves.map(([e, t, from, to, status], i) => ({
+  id: uid("b000000d", i + 1), organization_id: ORG, employee_id: EMP(e), leave_type_id: LT(t),
+  start_date: sql(`date_trunc('week', current_date)::date + ${from}`), end_date: sql(`date_trunc('week', current_date)::date + ${to}`),
+  days: sql(`business_days(date_trunc('week', current_date)::date + ${from}, date_trunc('week', current_date)::date + ${to})`),
+  status, reason: "Demande fictive de démonstration.",
+})));
+
+const TK = (n: number) => uid("b000000e", n);
+const tickets: [string, string, string, string, string, number, number | null][] = [
+  ["Onduleur en défaut après orage", "incident", "urgent", "in_progress", "Voyant rouge fixe, production nulle depuis la veille.", 1, 6],
+  ["Contrôle annuel de l'installation", "maintenance", "normal", "assigned", "Visite de maintenance préventive.", 2, 20],
+  ["Panneau fissuré - recours garantie", "warranty", "high", "waiting_customer", "Photos demandées au client.", 3, 3],
+  ["Question sur la lecture du compteur", "question", "low", "resolved", "Explications fournies par téléphone.", 4, 40],
+  ["Perte de communication monitoring", "incident", "high", "open", "L'application de suivi n'affiche plus les données.", 5, 1],
+  ["Remplacement de connecteur MC4", "maintenance", "normal", "closed", "Intervention terminée.", 6, 60],
+];
+insert("service_tickets", tickets.map(([title, kind, priority, status, description, c, age], i) => ({
+  id: TK(i + 1), organization_id: ORG, customer_id: customers[c - 1].id, title: `${title} (démo)`, kind, priority, status, description,
+  assigned_to: status === "open" ? null : PROFILE, created_by: PROFILE,
+  created_at: ago(age ?? 1), due_at: priority === "urgent" ? ago(0) : priority === "high" ? sql("now() + interval '2 days'") : null,
+})));
+insert("ticket_comments", [
+  { id: uid("b000000f", 1), organization_id: ORG, ticket_id: TK(1), author_id: PROFILE, body: "Intervention planifiée, pièce de rechange à vérifier." },
+  { id: uid("b000000f", 2), organization_id: ORG, ticket_id: TK(3), author_id: PROFILE, body: "Client relancé pour les photos du panneau." },
+]);
+insert("interventions", [
+  { id: uid("b0000010", 1), organization_id: ORG, ticket_id: TK(1), technician_id: PROFILE, scheduled_at: sql("now() + interval '1 day'"), duration_minutes: 120, status: "planned" },
+  { id: uid("b0000010", 2), organization_id: ORG, ticket_id: TK(6), technician_id: PROFILE, scheduled_at: ago(58), duration_minutes: 45, status: "done", report: "Connecteur remplacé, test de continuité OK (données fictives)." },
+]);
 out.push("commit;\n");
 
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), out.join("\n\n"));
