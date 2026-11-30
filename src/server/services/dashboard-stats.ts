@@ -4,23 +4,27 @@ export type QuoteRow = {
   total_cost: number | string;
   installation_type: string | null;
   created_at: string;
+  currency?: string;
 };
 
 const OPEN = ["draft", "pending", "sent", "viewed"];
 // Devis ayant été présentés au client : base du taux de conversion.
 const SUBMITTED = ["sent", "viewed", "accepted", "rejected", "expired"];
 
-export function computeDashboardStats(quotes: QuoteRow[]) {
+// Les montants ne sont jamais additionnés entre devises : seul `currency` est pris en compte.
+export function computeDashboardStats(quotes: QuoteRow[], currency = "EUR") {
   const n = (v: number | string) => Number(v) || 0;
+  const inCur = (q: QuoteRow) => (q.currency ?? "EUR") === currency;
   const count = (s: string) => quotes.filter((q) => q.status === s).length;
   const accepted = quotes.filter((q) => q.status === "accepted");
+  const acceptedCur = accepted.filter(inCur);
   const submitted = quotes.filter((q) => SUBMITTED.includes(q.status)).length;
 
-  const acceptedTotal = accepted.reduce((s, q) => s + n(q.total_ht), 0);
-  const acceptedCost = accepted.reduce((s, q) => s + n(q.total_cost), 0);
+  const acceptedTotal = acceptedCur.reduce((s, q) => s + n(q.total_ht), 0);
+  const acceptedCost = acceptedCur.reduce((s, q) => s + n(q.total_cost), 0);
 
   const monthly = new Map<string, number>();
-  accepted.forEach((q) => {
+  acceptedCur.forEach((q) => {
     const key = q.created_at.slice(0, 7);
     monthly.set(key, (monthly.get(key) ?? 0) + n(q.total_ht));
   });
@@ -37,7 +41,7 @@ export function computeDashboardStats(quotes: QuoteRow[]) {
     sent: count("sent"),
     accepted: accepted.length,
     rejected: count("rejected"),
-    potentialRevenue: quotes.filter((q) => OPEN.includes(q.status)).reduce((s, q) => s + n(q.total_ht), 0),
+    potentialRevenue: quotes.filter((q) => inCur(q) && OPEN.includes(q.status)).reduce((s, q) => s + n(q.total_ht), 0),
     acceptedTotal,
     estimatedMargin: acceptedTotal - acceptedCost,
     conversionRate: submitted ? accepted.length / submitted : 0,

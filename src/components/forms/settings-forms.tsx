@@ -77,9 +77,9 @@ export function QuoteSettingsForm({ s }: { s: Row }) {
         <Select label="Mode de marge par défaut" name="default_margin_mode" defaultValue={v("default_margin_mode") || "markup"} error={e.default_margin_mode}
           options={[{ value: "markup", label: "Coefficient (marge sur coût d'achat)" }, { value: "margin", label: "Taux de marque (marge sur prix de vente)" }]} />
         <Input label="Taux par défaut (%)" name="default_margin_pct" type="number" step="0.01" min={0} max={99.99} defaultValue={pct} error={e.default_margin_pct} hint="Laisser vide pour le saisir à chaque devis." />
-        <Input label="Taux horaire main-d'œuvre (€ HT)" name="labor_hourly_rate" type="number" step="0.01" min={0} defaultValue={v("labor_hourly_rate")} error={e.labor_hourly_rate} />
-        <Input label="Frais de déplacement (€ HT)" name="travel_cost" type="number" step="0.01" min={0} defaultValue={v("travel_cost")} error={e.travel_cost} />
-        <Input label="Location d'équipement (€ HT / jour)" name="rental_rate_daily" type="number" step="0.01" min={0} defaultValue={v("rental_rate_daily")} error={e.rental_rate_daily} />
+        <Input label="Taux horaire main-d'œuvre (HT, devise du devis)" name="labor_hourly_rate" type="number" step="0.01" min={0} defaultValue={v("labor_hourly_rate")} error={e.labor_hourly_rate} />
+        <Input label="Frais de déplacement (HT, devise du devis)" name="travel_cost" type="number" step="0.01" min={0} defaultValue={v("travel_cost")} error={e.travel_cost} />
+        <Input label="Location d'équipement (HT / jour, devise du devis)" name="rental_rate_daily" type="number" step="0.01" min={0} defaultValue={v("rental_rate_daily")} error={e.rental_rate_daily} />
         <Input label="Validité des devis (jours)" name="quote_validity_days" type="number" min={1} required defaultValue={v("quote_validity_days")} error={e.quote_validity_days} />
       </div>
       <Textarea label="Conditions de paiement" name="payment_terms" defaultValue={v("payment_terms")} error={e.payment_terms} />

@@ -32,6 +32,7 @@ export function newQuoteDefaults(settings: Record<string, unknown> | null | unde
   const rate = settings?.default_margin_rate;
   return {
     valid_until: valid.toISOString().slice(0, 10),
+    currency: "EUR",
     mode: (settings?.default_margin_mode as "markup" | "margin") ?? "markup",
     default_margin_pct: rate == null ? undefined : Math.round(Number(rate) * 10000) / 100,
     category_margin_pct: {},
@@ -41,15 +42,16 @@ export function newQuoteDefaults(settings: Record<string, unknown> | null | unde
 }
 
 // Recharge l'éditeur depuis la version enregistrée ; reconstruit l'état depuis les lignes si besoin.
-export async function quoteDefaults(supabase: SupabaseClient, quote: { id: string; current_version: number; valid_until: string | null }, type: ConnectionType): Promise<QuoteFormValues> {
+export async function quoteDefaults(supabase: SupabaseClient, quote: { id: string; current_version: number; valid_until: string | null; currency?: string | null }, type: ConnectionType): Promise<QuoteFormValues> {
   const { data: v } = await supabase
     .from("quote_versions")
     .select("id, snapshot, notes")
     .eq("quote_id", quote.id)
     .eq("version", quote.current_version)
     .single();
+  const currency = quote.currency === "TND" ? "TND" : "EUR";
   const form = (v?.snapshot as { form?: QuoteFormValues } | null)?.form;
-  if (form) return { ...form, valid_until: quote.valid_until ?? form.valid_until, notes: v?.notes ?? form.notes };
+  if (form) return { ...form, currency, valid_until: quote.valid_until ?? form.valid_until, notes: v?.notes ?? form.notes };
 
   const [{ data: items }, { data: conn }] = await Promise.all([
     supabase.from("quote_items").select("*").eq("quote_version_id", v?.id).order("position"),
@@ -60,6 +62,7 @@ export async function quoteDefaults(supabase: SupabaseClient, quote: { id: strin
   const base = presetRows(type);
   return {
     valid_until: quote.valid_until ?? "",
+    currency,
     notes: v?.notes ?? undefined,
     mode: pricing?.mode ?? "markup",
     default_margin_pct: pricing ? pricing.default_margin_rate * 100 : undefined,

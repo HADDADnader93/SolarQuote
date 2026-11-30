@@ -6,7 +6,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { COST_CATEGORIES, type CostCategory } from "@/lib/quote/engine";
 import { CONNECTION_SOURCES } from "@/lib/quote/connection";
 import { liveSummary, toPayload, type QuoteFormValues } from "@/lib/quote/form";
-import { eur } from "@/lib/constants";
+import { CURRENCIES, money } from "@/lib/constants";
 import { saveQuote } from "@/server/actions/quotes";
 import { ErrorBox } from "@/components/ui/primitives";
 
@@ -36,6 +36,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
   const [saving, setSaving] = useState(false);
 
   const values = useWatch({ control }) as QuoteFormValues;
+  const eur = (v: number | string | null | undefined) => money(v, values.currency ?? defaults.currency);
   const summary = useMemo(() => liveSummary({ ...defaults, ...values, lines: values.lines ?? [], connection: values.connection ?? [], category_margin_pct: values.category_margin_pct ?? {} }), [values, defaults]);
 
   const addLine = (l: Partial<QuoteFormValues["lines"][number]> = {}) =>
@@ -72,7 +73,12 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
     <form onSubmit={onSubmit} className="grid gap-6 xl:grid-cols-[1fr_340px]">
       <div className="space-y-6">
         <Panel title="Paramètres du devis">
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-5">
+            <Labeled label="Devise du devis">
+              <select className={input} {...register("currency")}>
+                {Object.entries(CURRENCIES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </Labeled>
             <Labeled label="Valable jusqu'au"><input type="date" required className={input} {...register("valid_until", { required: true })} /></Labeled>
             <Labeled label="Mode de rentabilité">
               <select className={input} {...register("mode")}>
@@ -112,7 +118,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" disabled={!advancedMargins} title={advancedMargins ? "Remplace la marge de catégorie" : "Formule Pro requise"} className={input} aria-label="Marge de la ligne" {...register(`lines.${i}.margin_pct`, { setValueAs: num })} /></td>
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" max="100" className={input} aria-label="Remise" {...register(`lines.${i}.discount_pct`, { setValueAs: num })} /></td>
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" max="100" className={input} aria-label="TVA" placeholder={values.default_vat?.toString() ?? ""} {...register(`lines.${i}.vat_rate`, { setValueAs: num })} /></td>
-                    <td className="pr-2 pb-2 pt-2 text-right tabular-nums">{summaryLine(summary, values, i)}</td>
+                    <td className="pr-2 pb-2 pt-2 text-right tabular-nums">{summaryLine(summary, values, i, eur)}</td>
                     <td className="pb-2"><button type="button" onClick={() => lines.remove(i)} className="rounded p-1.5 text-gray-500 hover:bg-gray-100" aria-label="Supprimer la ligne"><Trash2 className="h-4 w-4" /></button></td>
                   </tr>
                 ))}
@@ -209,7 +215,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
   );
 }
 
-function summaryLine(summary: ReturnType<typeof liveSummary>, values: QuoteFormValues, index: number) {
+function summaryLine(summary: ReturnType<typeof liveSummary>, values: QuoteFormValues, index: number, eur: (v: number) => string) {
   // Les lignes invalides sont exclues du calcul : on retrouve l'index parmi les lignes valides.
   const validBefore = (values.lines ?? []).slice(0, index + 1).filter((l) => l.quantity !== undefined && l.unit_cost_ht !== undefined && l.label?.trim() && (l.vat_rate ?? values.default_vat) !== undefined);
   const self = values.lines?.[index];

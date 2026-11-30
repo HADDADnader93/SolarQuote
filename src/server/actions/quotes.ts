@@ -108,6 +108,7 @@ export async function saveQuote(input: unknown): Promise<{ error?: string }> {
       bank_details: settings.bank_details, pdf_template: settings.pdf_template, pdf_accent_color: settings.pdf_accent_color,
       pdf_intro_text: settings.pdf_intro_text, pdf_footer_text: settings.pdf_footer_text,
     },
+    currency: d.currency,
     pricing: { mode: d.mode, default_margin_rate: d.default_margin_rate, category_margin_rates: d.category_margin_rates },
     form: d.form ?? null,
   };
@@ -146,9 +147,10 @@ export async function saveQuote(input: unknown): Promise<{ error?: string }> {
       project_id: projectId,
       valid_until: d.valid_until,
       notes: d.notes ?? null,
+      currency: d.currency,
       new_version: d.new_version,
       snapshot,
-      totals: { ...result.totals, total_ht: result.totals.totalHt, total_ttc: result.totals.totalTtc, total_cost: result.totals.totalCost },
+      totals: { ...result.totals, currency: d.currency, total_ht: result.totals.totalHt, total_ttc: result.totals.totalTtc, total_cost: result.totals.totalCost },
       items,
       connection_costs,
     },
@@ -188,7 +190,7 @@ export async function duplicateQuote(quoteId: string): Promise<{ error?: string 
   const check = await checkCreationAllowed(session);
   if (check.error) return { error: check.error };
 
-  const { data: q } = await supabase.from("quotes").select("project_id, current_version, reference").eq("id", quoteId).maybeSingle();
+  const { data: q } = await supabase.from("quotes").select("project_id, current_version, reference, currency").eq("id", quoteId).maybeSingle();
   if (!q) return { error: "Devis introuvable." };
   const { data: v } = await supabase
     .from("quote_versions")
@@ -214,6 +216,7 @@ export async function duplicateQuote(quoteId: string): Promise<{ error?: string 
       project_id: q.project_id,
       valid_until: valid.toISOString().slice(0, 10),
       notes: v.notes,
+      currency: q.currency,
       snapshot: v.snapshot,
       totals: v.totals,
       items,

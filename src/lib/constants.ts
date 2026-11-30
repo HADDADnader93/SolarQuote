@@ -40,8 +40,14 @@ export const PRODUCT_CATEGORIES = [
 
 export const ORIENTATIONS = ["Nord", "Nord-Est", "Est", "Sud-Est", "Sud", "Sud-Ouest", "Ouest", "Nord-Ouest"] as const;
 
-export const eur = (v: number | string | null | undefined) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(v) || 0);
+export const CURRENCIES = { EUR: "Euro (€)", TND: "Dinar tunisien (TND)" } as const;
+export type Currency = keyof typeof CURRENCIES;
+export const isCurrency = (c: unknown): c is Currency => c === "EUR" || c === "TND";
+
+export const money = (v: number | string | null | undefined, currency: string = "EUR") =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: isCurrency(currency) ? currency : "EUR" }).format(Number(v) || 0);
+
+export const eur = (v: number | string | null | undefined) => money(v, "EUR");
 
 export const formatDate = (d: string | null | undefined) =>
   d ? new Intl.DateTimeFormat("fr-FR").format(new Date(d)) : "—";

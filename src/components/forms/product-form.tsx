@@ -36,8 +36,8 @@ export function ProductForm({ id, product, suppliers }: { id: string | null; pro
           options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
         />
         <Input label="Unité" name="unit" required defaultValue={v("unit") || "unité"} error={e.unit} />
-        <Input label="Prix d'achat HT (€)" name="purchase_price_ht" type="number" step="0.0001" min="0" required defaultValue={v("purchase_price_ht")} error={e.purchase_price_ht} />
-        <Input label="Prix de vente HT (€, facultatif)" name="sale_price_ht" type="number" step="0.0001" min="0" defaultValue={v("sale_price_ht")} error={e.sale_price_ht} />
+        <Input label="Prix d'achat HT" name="purchase_price_ht" type="number" step="0.0001" min="0" required defaultValue={v("purchase_price_ht")} error={e.purchase_price_ht} />
+        <Input label="Prix de vente HT (facultatif)" name="sale_price_ht" type="number" step="0.0001" min="0" defaultValue={v("sale_price_ht")} error={e.sale_price_ht} />
         <Input
           label="TVA applicable (%)"
           name="vat_rate"

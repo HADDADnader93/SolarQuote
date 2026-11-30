@@ -19,7 +19,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   const { id } = await params;
   const forceNew = (await searchParams).newVersion === "1";
   const { supabase, profile } = await requireSession();
-  const { data: q } = await supabase.from("quotes").select("id, reference, status, project_id, current_version, valid_until, projects!project_id(connection_type)").eq("id", id).maybeSingle();
+  const { data: q } = await supabase.from("quotes").select("id, reference, status, project_id, current_version, valid_until, currency, projects!project_id(connection_type)").eq("id", id).maybeSingle();
   if (!q) notFound();
   if (!canWrite(profile.role) || q.status === "accepted") redirect(`/quotes/${id}`);
 

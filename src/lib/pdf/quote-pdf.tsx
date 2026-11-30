@@ -5,7 +5,7 @@ import { CONNECTION_TYPES, CUSTOMER_TYPES, INSTALLATION_TYPES } from "../constan
 export type PdfLogo = { data: Buffer; format: "png" | "jpg" };
 
 // Helvetica ne contient pas les espaces insécables fines utilisées par Intl : on les normalise.
-const money = (v: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(v).replace(/[\u202f\u00a0]/g, " ");
+const money = (v: number, currency: string) => new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(v).replace(/[\u202f\u00a0]/g, " ");
 const num = (v: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 }).format(v).replace(/[\u202f\u00a0]/g, " ");
 const date = (d?: string | null) => (d ? new Intl.DateTimeFormat("fr-FR").format(new Date(d)) : "—");
 
@@ -18,6 +18,8 @@ export function QuotePdf({ doc, logo, template, accent }: { doc: QuoteDocument; 
   const project = s.project ?? {};
   const d = s.document ?? {};
   const t = doc.version.totals;
+  const currency = (t.currency as string | undefined) ?? doc.quote.currency ?? "EUR";
+  const m = (v: number) => money(v, currency);
   const z = (project.sizing ?? {}) as Sizing;
   const modern = template === "modern";
   const minimal = template === "minimal";
@@ -124,25 +126,25 @@ export function QuotePdf({ doc, logo, template, accent }: { doc: QuoteDocument; 
           <View key={idx} style={st.tr} wrap={false}>
             <Text style={col.label}>{i.label}</Text>
             <Text style={col.qty}>{num(i.quantity)} {i.unit}</Text>
-            <Text style={col.pu}>{money(i.unit_sale_ht)}</Text>
+            <Text style={col.pu}>{m(i.unit_sale_ht)}</Text>
             <Text style={col.rem}>{i.discount_rate ? `${num(i.discount_rate * 100)} %` : "—"}</Text>
             <Text style={col.vat}>{num(i.vat_rate)} %</Text>
-            <Text style={col.tot}>{money(i.line_total_ht)}</Text>
+            <Text style={col.tot}>{m(i.line_total_ht)}</Text>
           </View>
         ))}
 
         <View style={st.totals} wrap={false}>
           {t.totalDiscount > 0 && (
             <>
-              <View style={st.totalRow}><Text>Total avant remises</Text><Text>{money(t.totalBeforeDiscount)}</Text></View>
-              <View style={st.totalRow}><Text>Remises</Text><Text>− {money(t.totalDiscount)}</Text></View>
+              <View style={st.totalRow}><Text>Total avant remises</Text><Text>{m(t.totalBeforeDiscount)}</Text></View>
+              <View style={st.totalRow}><Text>Remises</Text><Text>− {m(t.totalDiscount)}</Text></View>
             </>
           )}
-          <View style={st.totalRow}><Text style={st.bold}>Total HT</Text><Text style={st.bold}>{money(t.totalHt)}</Text></View>
+          <View style={st.totalRow}><Text style={st.bold}>Total HT</Text><Text style={st.bold}>{m(t.totalHt)}</Text></View>
           {t.vatByRate.map((v) => (
-            <View key={v.rate} style={st.totalRow}><Text>TVA {num(v.rate)} % sur {money(v.base)}</Text><Text>{money(v.vat)}</Text></View>
+            <View key={v.rate} style={st.totalRow}><Text>TVA {num(v.rate)} % sur {m(v.base)}</Text><Text>{m(v.vat)}</Text></View>
           ))}
-          <View style={st.grand}><Text>Total TTC</Text><Text>{money(t.totalTtc)}</Text></View>
+          <View style={st.grand}><Text>Total TTC</Text><Text>{m(t.totalTtc)}</Text></View>
         </View>
 
         {(d.payment_terms || d.delay_text || d.bank_details) && (

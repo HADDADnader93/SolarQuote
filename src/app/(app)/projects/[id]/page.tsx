@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
-import { CONNECTION_TYPES, eur, formatDate, INSTALLATION_TYPES } from "@/lib/constants";
+import { CONNECTION_TYPES, formatDate, money, INSTALLATION_TYPES } from "@/lib/constants";
 import { deleteProject } from "@/server/actions/projects";
 import { Card, Dl, Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { DeleteForm, LinkButton } from "@/components/ui/primitives";
@@ -23,7 +23,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { supabase, profile } = await requireSession();
   const [{ data: p }, { data: quotes }] = await Promise.all([
     supabase.from("projects").select("*, customers(id, name), profiles(full_name)").eq("id", id).maybeSingle(),
-    supabase.from("quotes").select("id, reference, status, total_ttc, created_at").eq("project_id", id).order("created_at", { ascending: false }),
+    supabase.from("quotes").select("id, reference, status, total_ttc, currency, created_at").eq("project_id", id).order("created_at", { ascending: false }),
   ]);
   if (!p) notFound();
   const customer = p.customers as unknown as { id: string; name: string } | null;
@@ -81,7 +81,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <tr key={q.id}>
                 <td className="px-4 py-3 font-medium"><Link className="text-solar-dark hover:underline" href={`/quotes/${q.id}`}>{q.reference}</Link></td>
                 <td className="px-4 py-3"><StatusBadge status={q.status} /></td>
-                <td className="px-4 py-3">{eur(q.total_ttc)}</td>
+                <td className="px-4 py-3">{money(q.total_ttc, q.currency)}</td>
                 <td className="px-4 py-3">{formatDate(q.created_at)}</td>
               </tr>
             ))}

@@ -3,17 +3,17 @@
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const COLORS = ["#16a34a", "#14532d", "#4ade80", "#86efac", "#65a30d", "#166534", "#bbf7d0", "#a3e635", "#15803d"];
-const eur = (v: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
+const fmt = (v: number, currency: string) => new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
 
-export function RevenueChart({ data }: { data: { month: string; revenue: number }[] }) {
+export function RevenueChart({ data, currency = "EUR" }: { data: { month: string; revenue: number }[]; currency?: string }) {
   if (!data.length) return <EmptyChart />;
   return (
     <ResponsiveContainer width="100%" height={260}>
       <BarChart data={data}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="month" />
-        <YAxis tickFormatter={(v) => `${Math.round(Number(v) / 1000)} k€`} />
-        <Tooltip formatter={(v) => eur(Number(v))} />
+        <YAxis tickFormatter={(v) => `${Math.round(Number(v) / 1000)} k`} />
+        <Tooltip formatter={(v) => fmt(Number(v), currency)} />
         <Bar dataKey="revenue" name="Chiffre d'affaires" fill="#16a34a" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

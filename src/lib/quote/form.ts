@@ -26,6 +26,7 @@ export type ConnectionRowForm = {
 
 export type QuoteFormValues = {
   valid_until: string;
+  currency: "EUR" | "TND";
   notes?: string;
   mode: MarginMode;
   default_margin_pct?: number;
@@ -93,6 +94,7 @@ export function toPayload(v: QuoteFormValues, ids: { quoteId?: string; projectId
       project_id: ids.projectId,
       valid_until: v.valid_until,
       notes: v.notes || undefined,
+      currency: v.currency,
       mode: v.mode,
       default_margin_rate: (v.default_margin_pct ?? 0) / 100,
       category_margin_rates: categoryRates,

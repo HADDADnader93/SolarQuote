@@ -24,6 +24,7 @@ export const saveQuoteSchema = z.object({
   project_id: z.uuid(),
   valid_until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date de validité requise"),
   notes: z.string().trim().max(2000).optional(),
+  currency: z.enum(["EUR", "TND"]).default("EUR"),
   mode: z.enum(["markup", "margin"]),
   default_margin_rate: z.number().min(0).max(0.9999), // fraction
   category_margin_rates: z.partialRecord(z.enum(categories), z.number().min(0).max(0.9999)).default({}),

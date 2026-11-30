@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
-import { eur, formatDate } from "@/lib/constants";
+import { formatDate, money } from "@/lib/constants";
 import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
@@ -24,7 +24,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
 
   let query = supabase
     .from("quotes")
-    .select("id, reference, status, valid_until, created_at, current_version, projects!project_id(name), customers(name), quote_versions(version, totals)")
+    .select("id, reference, status, currency, valid_until, created_at, current_version, projects!project_id(name), customers(name), quote_versions(version, totals)")
     .order("created_at", { ascending: false });
   if (filter) query = query.eq("status", filter);
   const { data, error } = await query;
@@ -54,7 +54,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                 <td className="px-4 py-3">{(q.customers as unknown as { name: string } | null)?.name ?? "—"}</td>
                 <td className="px-4 py-3">{(q.projects as unknown as { name: string } | null)?.name ?? "—"}</td>
                 <td className="px-4 py-3"><StatusBadge status={q.status} /></td>
-                <td className="px-4 py-3">{cur?.totals?.totalTtc != null ? eur(cur.totals.totalTtc) : "—"}</td>
+                <td className="px-4 py-3">{cur?.totals?.totalTtc != null ? money(cur.totals.totalTtc, q.currency) : "—"}</td>
                 <td className="px-4 py-3">{formatDate(q.valid_until)}</td>
                 <td className="px-4 py-3">{formatDate(q.created_at)}</td>
               </tr>

@@ -15,6 +15,7 @@ SaaS de devis photovoltaïques (Next.js App Router, Supabase, Tailwind).
 
 ## Phases 3 à 5 — état
 - **Devis versionnés** : moteur de calcul (Decimal.js, marges en coefficient ou taux de marque, remises, TVA ventilée par taux), statuts (brouillon → en attente → envoyé → consulté → accepté / refusé / expiré), verrouillage de la version dès l'envoi (toute modification crée la version N+1), duplication, suppression des brouillons, transformation d'un devis accepté en projet « en cours ». Aucun taux de TVA, marge ou coût de raccordement n'est prérempli : tout est saisi ou paramétré.
+- **Devise par devis** : euro (EUR) ou dinar tunisien (TND), choisie dans l'éditeur ; elle s'applique à l'écran, au PDF et aux totaux, sans conversion entre devises. Le tableau de bord affiche les montants dans une seule devise à la fois. Les prix du catalogue et les tarifs des paramètres sont des nombres sans devise : saisissez-les dans la devise du devis.
 - **PDF** (`@react-pdf/renderer`) : 3 modèles, logo, TVA par taux, signature, conditions ; personnalisation (modèle, couleur, textes) à partir de la formule Pro. Téléchargement : `/api/quotes/[id]/pdf?v=`.
 - **E-mail** (Resend) : envoi du PDF au client, le devis passe à « Envoyé » et se verrouille.
 - **Paramètres** (administrateur) : entreprise + logo, numérotation et valeurs par défaut des devis, PDF, modèles de coûts BT/MT (Business), équipe.
@@ -22,7 +23,7 @@ SaaS de devis photovoltaïques (Next.js App Router, Supabase, Tailwind).
 - **Rôles** : administrateur, commercial (écriture), technicien et comptable (lecture ; le comptable voit l'abonnement).
 
 ## Mise en route Supabase
-1. Exécuter dans l'ordre `supabase/migrations/0001_init.sql`, `0002_storage.sql`, `0003_quotes.sql`.
+1. Exécuter dans l'ordre `supabase/migrations/0001_init.sql`, `0002_storage.sql`, `0003_quotes.sql`, `0004_currency.sql`.
 2. Authentification → URL : renseigner l'URL du site. Pour les invitations d'équipe, modifier le modèle d'e-mail « Invite user » : le lien doit être
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/set-password`
    (idem `type=email` pour « Confirm signup »).

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
-import { eur, formatDate } from "@/lib/constants";
+import { formatDate, money } from "@/lib/constants";
 import { isEditableInPlace, nextStatuses, type QuoteStatus } from "@/lib/quote/status";
 import { loadQuoteDocument } from "@/server/services/quote-document";
 import { QuoteActions } from "@/components/forms/quote-actions";
@@ -36,6 +36,8 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   const status = doc.quote.status as QuoteStatus;
   const isCurrent = doc.version.version === doc.quote.current_version;
   const t = doc.version.totals;
+  const cur = (t.currency as string | undefined) ?? doc.quote.currency;
+  const eur = (v: number | string | null | undefined) => money(v, cur);
   const write = canWrite(profile.role);
   const unlockedEdit = isEditableInPlace(status);
 
@@ -57,6 +59,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
             ["Client", customer ? <Link key="c" className="text-solar-dark hover:underline" href={`/customers/${customer.id}`}>{customer.name}</Link> : "—"],
             ["Projet", project ? <Link key="p" className="text-solar-dark hover:underline" href={`/projects/${project.id}`}>{project.name}</Link> : "—"],
             ["Valable jusqu'au", formatDate(doc.quote.valid_until)],
+            ["Devise", cur === "TND" ? "Dinar tunisien (TND)" : "Euro (EUR)"],
           ]}
         />
       </Card>
@@ -103,7 +106,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
             {(versions ?? []).map((ver) => (
               <li key={ver.version} className="flex justify-between">
                 <Link className="text-solar-dark hover:underline" href={`/quotes/${id}?v=${ver.version}`}>Version {ver.version}{ver.version === doc.quote.current_version ? " (actuelle)" : ""}</Link>
-                <span className="text-gray-500">{formatDate(ver.created_at)} · {eur((ver.totals as { totalTtc?: number }).totalTtc)}</span>
+                <span className="text-gray-500">{formatDate(ver.created_at)} · {money((ver.totals as { totalTtc?: number }).totalTtc, (ver.totals as { currency?: string }).currency ?? doc.quote.currency)}</span>
               </li>
             ))}
           </ul>
