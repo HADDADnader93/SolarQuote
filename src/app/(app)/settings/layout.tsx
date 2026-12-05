@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SubTabs } from "@/components/layout/sub-tabs";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
@@ -19,11 +19,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
       <PageHeader title="Paramètres" />
       <Suspense>
         <Guard>
-          <nav className="flex flex-wrap gap-2 text-sm" aria-label="Sections">
-            {TABS.map(([href, label]) => (
-              <Link key={href} href={href} className="rounded-full border border-line bg-white px-3 py-1 hover:bg-gray-50">{label}</Link>
-            ))}
-          </nav>
+          <SubTabs tabs={TABS.map((t) => [...t])} label="Sections" />
           <div className="max-w-4xl">{children}</div>
         </Guard>
       </Suspense>

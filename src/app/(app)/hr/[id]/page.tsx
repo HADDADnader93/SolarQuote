@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/auth/session";
 import { computeBalance, CONTRACTS, LEAVE_STATUS, type Contract, type LeaveStatus } from "@/lib/hr/leave";
 import { deleteEmployee } from "@/server/actions/hr";
 import { ActiveToggle, AllowanceForm } from "@/components/forms/hr-forms";
-import { Card, Dl, Empty, Loading, Table } from "@/components/ui/layout-bits";
+import { Card, Dl, Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
 import { DeleteForm, ghostCls } from "@/components/ui/primitives";
 
 const fr = (d: string) => new Date(d).toLocaleDateString("fr-FR");
@@ -32,17 +32,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const typeName = new Map((types ?? []).map((t) => [t.id, t.name]));
 
   return (
-    <div className="max-w-4xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">{e.full_name}{!e.is_active && <span className="ml-2 text-sm font-normal text-gray-500">(inactif)</span>}</h2>
-        {isAdmin && (
-          <div className="flex flex-wrap gap-2">
+    <div className="space-y-4">
+      <PageHeader
+        title={e.full_name}
+        subtitle={[e.job_title, e.department, e.is_active ? null : "Inactif"].filter(Boolean).join(" · ") || undefined}
+        actions={isAdmin && (
+          <>
             <Link href={`/hr/${id}/edit`} className={ghostCls}><Pencil className="h-4 w-4" aria-hidden />Modifier</Link>
             <ActiveToggle id={id} active={e.is_active} kind="employee" />
             <DeleteForm action={deleteEmployee.bind(null, id)} confirm="Supprimer ce salarié et ses demandes de congés ?" />
-          </div>
+          </>
         )}
-      </div>
+      />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-1">
       <Card>
         <Dl items={[
           ["Poste", e.job_title ?? "—"], ["Service", e.department ?? "—"], ["Contrat", CONTRACTS[e.contract_type as Contract]],
@@ -51,6 +54,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         ]} />
         {e.notes && <p className="mt-3 whitespace-pre-line text-sm text-gray-600">{e.notes}</p>}
       </Card>
+        </div>
+        <div className="space-y-4 lg:col-span-2">
       <Card title={`Soldes de congés ${year}`}>
         <Table head={["Type", "Droit", "Pris", "En attente", "Restant"]}>
           {(types ?? []).filter((t) => t.is_active).map((t) => {
@@ -84,6 +89,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </Table>
         )}
       </Card>
+        </div>
+      </div>
     </div>
   );
 }

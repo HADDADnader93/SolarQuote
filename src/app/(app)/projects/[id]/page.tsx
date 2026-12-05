@@ -46,6 +46,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           )
         }
       />
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="space-y-4 lg:col-span-2">
       <Card title="Informations générales">
         <Dl
           items={[
@@ -58,6 +60,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           ]}
         />
       </Card>
+        </div>
+        <div className="space-y-4 lg:col-span-3">
       <Card title="Dimensionnement">
         <Dl
           items={[
@@ -89,6 +93,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </Table>
         )}
       </Card>
+        </div>
+      </div>
     </div>
   );
 }

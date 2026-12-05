@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { Tabs } from "@/components/ui/tabs";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Pencil, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
@@ -9,10 +11,6 @@ import { deleteCustomer } from "@/server/actions/customers";
 import { Card, Dl, Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { DeleteForm, LinkButton } from "@/components/ui/primitives";
 import { CustomerAccess } from "@/components/forms/portal-forms";
-
-const STATUS: Record<string, string> = {
-  draft: "Brouillon", pending: "En attente", sent: "Envoyé", viewed: "Consulté", accepted: "Accepté", rejected: "Refusé", expired: "Expiré",
-};
 
 export default function CustomerPage(props: PageProps<"/customers/[id]">) {
   return (
@@ -49,69 +47,92 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           )
         }
       />
-      <Card title="Coordonnées">
-        <Dl
-          items={[
-            ["Adresse", [c.address, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")],
-            ["Email", c.email],
-            ["Téléphone", c.phone],
-            ["SIRET", c.siret],
-            ["Informations complémentaires", c.notes],
-          ]}
-        />
-      </Card>
-      {writer && (
-        <Card title="Accès au portail client">
-          <CustomerAccess customerId={id} email={c.email} account={account} />
-        </Card>
-      )}
-      <Card title="Projets">
-        {!projects?.length ? (
-          <Empty>Aucun projet pour ce client.</Empty>
-        ) : (
-          <Table head={["Projet", "Type", "Date"]}>
-            {projects.map((p) => (
-              <tr key={p.id}>
-                <td className="px-4 py-3"><Link className="text-solar-dark hover:underline" href={`/projects/${p.id}`}>{p.name}</Link></td>
-                <td className="px-4 py-3">{INSTALLATION_TYPES[p.installation_type as keyof typeof INSTALLATION_TYPES] ?? p.installation_type}</td>
-                <td className="px-4 py-3">{formatDate(p.project_date)}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Card>
-      <Card title="Devis">
-        {!quotes?.length ? (
-          <Empty>Aucun devis pour ce client.</Empty>
-        ) : (
-          <Table head={["Référence", "Statut", "Total TTC", "Créé le"]}>
-            {quotes.map((q) => (
-              <tr key={q.id}>
-                <td className="px-4 py-3 font-medium">{q.reference}</td>
-                <td className="px-4 py-3">{STATUS[q.status] ?? q.status}</td>
-                <td className="px-4 py-3">{money(q.total_ttc, q.currency)}</td>
-                <td className="px-4 py-3">{formatDate(q.created_at)}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Card>
-      <Card title="Service après-vente">
-        {!tickets?.length ? (
-          <Empty>Aucun ticket.</Empty>
-        ) : (
-          <Table head={["Réf.", "Titre", "Statut"]}>
-            {tickets.map((t) => (
-              <tr key={t.id}>
-                <td className="px-4 py-3 font-mono text-xs">{ticketRef(t.ticket_number)}</td>
-                <td className="px-4 py-3"><Link className="text-solar-dark hover:underline" href={`/service/${t.id}`}>{t.title}</Link></td>
-                <td className="px-4 py-3">{STATUSES[t.status as Status]}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-        {profile.role !== "accountant" && <div className="mt-3"><LinkButton href={`/service/new?customer=${id}`} ghost>Ouvrir un ticket</LinkButton></div>}
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-1">
+          <Card title="Coordonnées">
+            <Dl
+              items={[
+                ["Adresse", [c.address, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")],
+                ["Email", c.email],
+                ["Téléphone", c.phone],
+                ["SIRET", c.siret],
+                ["Informations complémentaires", c.notes],
+              ]}
+            />
+          </Card>
+          {writer && (
+            <Card title="Accès au portail client">
+              <CustomerAccess customerId={id} email={c.email} account={account} />
+            </Card>
+          )}
+        </div>
+        <div className="lg:col-span-2">
+          <Tabs
+            items={[
+              {
+                id: "projects",
+                label: "Projets",
+                count: projects?.length ?? 0,
+                content: !projects?.length ? (
+                  <Empty>Aucun projet pour ce client.</Empty>
+                ) : (
+                  <Table head={["Projet", "Type", "Date"]}>
+                    {projects.map((p) => (
+                      <tr key={p.id}>
+                        <td className="px-4 py-3"><Link className="text-solar-dark hover:underline" href={`/projects/${p.id}`}>{p.name}</Link></td>
+                        <td className="px-4 py-3">{INSTALLATION_TYPES[p.installation_type as keyof typeof INSTALLATION_TYPES] ?? p.installation_type}</td>
+                        <td className="px-4 py-3">{formatDate(p.project_date)}</td>
+                      </tr>
+                    ))}
+                  </Table>
+                ),
+              },
+              {
+                id: "quotes",
+                label: "Devis",
+                count: quotes?.length ?? 0,
+                content: !quotes?.length ? (
+                  <Empty>Aucun devis pour ce client.</Empty>
+                ) : (
+                  <Table head={["Référence", "Statut", "Total TTC", "Créé le"]}>
+                    {quotes.map((q) => (
+                      <tr key={q.id}>
+                        <td className="px-4 py-3 font-medium"><Link className="text-solar-dark hover:underline" href={`/quotes/${q.id}`}>{q.reference}</Link></td>
+                        <td className="px-4 py-3"><StatusBadge status={q.status} /></td>
+                        <td className="px-4 py-3">{money(q.total_ttc, q.currency)}</td>
+                        <td className="px-4 py-3">{formatDate(q.created_at)}</td>
+                      </tr>
+                    ))}
+                  </Table>
+                ),
+              },
+              {
+                id: "tickets",
+                label: "SAV",
+                count: tickets?.length ?? 0,
+                content: (
+                  <div className="space-y-3">
+                    {!tickets?.length ? (
+                      <Empty>Aucun ticket.</Empty>
+                    ) : (
+                      <Table head={["Réf.", "Titre", "Statut"]}>
+                        {tickets.map((t) => (
+                          <tr key={t.id}>
+                            <td className="px-4 py-3 font-mono text-xs">{ticketRef(t.ticket_number)}</td>
+                            <td className="px-4 py-3"><Link className="text-solar-dark hover:underline" href={`/service/${t.id}`}>{t.title}</Link></td>
+                            <td className="px-4 py-3">{STATUSES[t.status as Status]}</td>
+                          </tr>
+                        ))}
+                      </Table>
+                    )}
+                    {profile.role !== "accountant" && <LinkButton href={`/service/new?customer=${id}`} ghost><Plus className="h-4 w-4" aria-hidden />Ouvrir un ticket</LinkButton>}
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </div>
+      </div>
     </div>
   );
 }
