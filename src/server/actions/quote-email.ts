@@ -1,22 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { Resend } from "resend";
 import { z } from "zod";
 import { audit, loadOrgSettings } from "@/server/queries/settings";
 import { getSubscription } from "@/server/services/org-context";
 import { loadQuoteDocument } from "@/server/services/quote-document";
 import { renderQuotePdf } from "@/server/services/quote-pdf";
+import { button, esc, mailConfigured, portalQuoteUrl, sendMail } from "@/server/services/mail";
+import { inviteCustomer } from "./portal";
 import { FORBIDDEN, writerSession } from "./helpers";
 
 const schema = z.object({
   to: z.email("Adresse e-mail invalide."),
   message: z.string().max(2000).optional(),
+  invite: z.boolean().optional(),
 });
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-export async function sendQuoteEmail(quoteId: string, input: { to: string; message?: string }): Promise<{ error?: string }> {
+export async function sendQuoteEmail(quoteId: string, input: { to: string; message?: string; invite?: boolean }): Promise<{ error?: string }> {
   const session = await writerSession();
   if (!session) return FORBIDDEN;
   const { supabase, profile } = session;
@@ -24,9 +24,7 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Données invalides." };
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) return { error: "L'envoi d'e-mails n'est pas configuré (RESEND_API_KEY / EMAIL_FROM)." };
+  if (!mailConfigured()) return { error: "L'envoi d'e-mails n'est pas configuré (RESEND_API_KEY / EMAIL_FROM)." };
 
   const sub = await getSubscription(profile.organizationId);
   if (!sub.active) return { error: "Abonnement inactif." };
@@ -35,21 +33,32 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
   if (!doc) return { error: "Devis introuvable." };
   if (["rejected", "expired"].includes(doc.quote.status)) return { error: "Ce devis ne peut plus être envoyé." };
 
+  // Lien vers l'espace client : invitation à la volée si le client n'a pas encore d'accès et que l'utilisateur l'a demandé.
+  let { data: acc } = await supabase.from("customer_accounts").select("is_active").eq("customer_id", doc.quote.customer_id).maybeSingle();
+  let inviteNote = "";
+  if (!acc && parsed.data.invite) {
+    const r = await inviteCustomer(doc.quote.customer_id);
+    if (r.error) inviteNote = ` L'invitation au portail a échoué : ${r.error}`;
+    else acc = { is_active: true };
+  }
+  const portal = acc?.is_active ? portalQuoteUrl(quoteId) : null;
+
   const { org } = await loadOrgSettings(supabase, profile.organizationId);
   const pdf = await renderQuotePdf(supabase, doc);
   const name = org?.name ?? "Votre installateur";
   const body = parsed.data.message?.trim();
 
-  const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({
-    from: `${name.replace(/[<>"]/g, "")} <${from}>`,
+  const sent = await sendMail({
+    fromName: name,
     to: parsed.data.to,
-    replyTo: org?.email || undefined,
+    replyTo: org?.email,
     subject: `Devis ${doc.quote.reference} — ${name}`,
-    html: `<p>Bonjour,</p><p>${body ? esc(body).replace(/\n/g, "<br>") : "Veuillez trouver ci-joint notre devis."}</p><p>Devis ${esc(doc.quote.reference)}, valable jusqu'au ${doc.quote.valid_until ?? "—"}.</p><p>Cordialement,<br>${esc(name)}</p>`,
+    html: `<p>Bonjour,</p><p>${body ? esc(body).replace(/\n/g, "<br>") : "Veuillez trouver ci-joint notre devis."}</p><p>Devis ${esc(doc.quote.reference)}, valable jusqu'au ${doc.quote.valid_until ?? "—"}.</p>${
+      portal ? `<p>Vous pouvez le consulter, l'accepter ou le refuser directement depuis votre espace client :</p>${button(portal, "Consulter mon devis")}` : ""
+    }<p>Cordialement,<br>${esc(name)}</p>`,
     attachments: [{ filename: `${doc.quote.reference}-v${doc.version.version}.pdf`, content: pdf }],
   });
-  if (error) return { error: "L'e-mail n'a pas pu être envoyé." };
+  if (sent.error) return sent;
 
   if (["draft", "pending"].includes(doc.quote.status)) {
     await supabase.rpc("set_quote_status", { p_quote: quoteId, p_status: "sent" });
@@ -57,5 +66,5 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
   await audit(supabase, profile.organizationId, "quote.emailed", "quote", quoteId, { to: parsed.data.to, version: doc.version.version });
   revalidatePath(`/quotes/${quoteId}`);
   revalidatePath("/quotes");
-  return {};
+  return inviteNote ? { error: `E-mail envoyé.${inviteNote}` } : {};
 }

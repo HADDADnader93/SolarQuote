@@ -25,7 +25,9 @@ export async function proxy(request: NextRequest) {
 
   if (!auth.user && !isPublic) {
     const url = request.nextUrl.clone();
+    const target = request.nextUrl.pathname + request.nextUrl.search;
     url.pathname = "/login";
+    url.search = target !== "/" && target.startsWith("/portal/") ? `?next=${encodeURIComponent(target)}` : "";
     return NextResponse.redirect(url);
   }
   if (auth.user && isPublic && !request.nextUrl.pathname.startsWith("/auth/") && !request.nextUrl.searchParams.has("error")) {

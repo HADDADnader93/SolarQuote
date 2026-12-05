@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePortal } from "@/lib/auth/portal";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyTeam } from "@/server/services/mail";
 import { inviteRedirect, sendAccessLink } from "@/server/services/invites";
 import { KINDS } from "@/lib/service/tickets";
 import { FORBIDDEN, type FormState, writerSession } from "./helpers";
@@ -109,7 +110,7 @@ export async function removeCustomerAccess(customerId: string): Promise<FormStat
 // --- Côté client -------------------------------------------------------------
 
 export async function respondToQuote(quoteId: string, _: FormState, fd: FormData): Promise<FormState> {
-  const { supabase } = await requirePortal();
+  const { supabase, overview } = await requirePortal();
   const decision = fd.get("decision");
   if (decision !== "accept" && decision !== "reject") return { error: "Réponse invalide." };
   const accept = decision === "accept";
@@ -121,6 +122,11 @@ export async function respondToQuote(quoteId: string, _: FormState, fd: FormData
     if (/answerable/.test(error.message)) return { error: "Ce devis a déjà reçu une réponse." };
     return { error: "Réponse impossible, réessayez." };
   }
+  await notifyTeam(
+    quoteId,
+    accept ? "Devis accepté par le client" : "Devis refusé par le client",
+    `${overview.customer_name} a ${accept ? "accepté" : "refusé"} le devis.${comment ? `\n\nCommentaire : ${comment}` : ""}`,
+  );
   revalidatePath("/portal", "layout");
   return { message: accept ? "Merci, votre acceptation est enregistrée." : "Votre refus est enregistré." };
 }

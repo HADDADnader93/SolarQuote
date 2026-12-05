@@ -21,11 +21,14 @@ export default function LoginPage() {
 
 function LoginForm() {
   const [state, action] = useActionState<AuthState, FormData>(login, {});
-  const code = useSearchParams().get("error");
+  const params = useSearchParams();
+  const code = params.get("error");
+  const next = params.get("next") ?? "";
   const error = state.error ?? (code ? LINK_ERRORS[code] : undefined);
   return (
     <AuthShell title="Connexion" error={error}>
       <form action={action} className="space-y-4">
+        <input type="hidden" name="next" value={next} />
         <Field label="Email" name="email" type="email" autoComplete="email" />
         <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" />
         <SubmitButton>Se connecter</SubmitButton>

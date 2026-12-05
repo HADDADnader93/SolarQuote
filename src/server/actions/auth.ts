@@ -37,7 +37,10 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
       member_name: meta.full_name ?? "",
     });
   }
-  redirect(await homePath(supabase));
+  const home = await homePath(supabase);
+  // Retour au lien d'origine (ex. devis reçu par e-mail), réservé aux comptes clients et aux chemins du portail.
+  const next = String(formData.get("next") ?? "");
+  redirect(home === "/portal" && /^\/portal\/[\w\-/]*$/.test(next) ? next : home);
 }
 
 export async function signup(_: AuthState, formData: FormData): Promise<AuthState> {

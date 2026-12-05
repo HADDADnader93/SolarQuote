@@ -6,6 +6,7 @@ import { Card, Dl, PageHeader, Table } from "@/components/ui/layout-bits";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { buttonCls } from "@/components/ui/primitives";
 import { QuoteResponse } from "@/components/forms/portal-forms";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { portalQuote } from "@/server/queries/portal";
 
 export default function Page(props: PageProps<"/portal/quotes/[id]">) {
@@ -19,9 +20,11 @@ export default function Page(props: PageProps<"/portal/quotes/[id]">) {
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { supabase } = await requirePortal();
+  const { supabase, overview } = await requirePortal();
   const q = await portalQuote(supabase, id);
   if (!q) notFound();
+
+  const { data: org } = await createAdminClient().from("organizations").select("name, phone, email").eq("id", overview.organization_id).maybeSingle();
 
   const today = new Date().toISOString().slice(0, 10);
   const expired = q.valid_until != null && q.valid_until < today;
@@ -74,6 +77,16 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </dl>
         {q.notes && <p className="mt-4 whitespace-pre-line text-sm text-gray-600">{q.notes}</p>}
       </Card>
+
+      {(org?.phone || org?.email) && (
+        <p className="rounded-lg bg-gray-50 p-3 text-sm">
+          Une question sur ce devis ? Contactez {org.name}
+          {org.phone && <> au <a className="font-medium underline" href={`tel:${org.phone.replace(/\s/g, "")}`}>{org.phone}</a></>}
+          {org.phone && org.email && " ou par e-mail : "}
+          {!org.phone && org.email && " par e-mail : "}
+          {org.email && <a className="font-medium underline" href={`mailto:${org.email}`}>{org.email}</a>}.
+        </p>
+      )}
 
       {answerable && (
         <Card title="Votre réponse">

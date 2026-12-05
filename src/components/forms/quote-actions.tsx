@@ -15,6 +15,7 @@ type Props = {
   version: number;
   customerEmail?: string | null;
   converted: boolean;
+  portal: "active" | "none" | "suspended";
 };
 
 const ACTION: Partial<Record<QuoteStatus, string>> = {
@@ -26,13 +27,14 @@ const ACTION: Partial<Record<QuoteStatus, string>> = {
   expired: "Marquer expiré",
 };
 
-export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted }: Props) {
+export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted, portal }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [mail, setMail] = useState(false);
   const [to, setTo] = useState(customerEmail ?? "");
   const [body, setBody] = useState("");
+  const [invite, setInvite] = useState(true);
 
   const run = (fn: () => Promise<{ error?: string } | void>, ok?: string, confirmText?: string) => {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -88,7 +90,7 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
           onSubmit={(e) => {
             e.preventDefault();
             run(async () => {
-              const r = await sendQuoteEmail(quoteId, { to, message: body });
+              const r = await sendQuoteEmail(quoteId, { to, message: body, invite: portal === "none" && invite });
               if (!r.error) setMail(false);
               return r;
             }, "E-mail envoyé.");
@@ -100,6 +102,14 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
           <label className="block text-sm">Message (optionnel)
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line px-3 py-2" />
           </label>
+          {portal === "active" && <p className="text-xs text-green-700">Le client a un espace client : l&apos;e-mail contiendra un lien pour consulter, accepter ou refuser le devis.</p>}
+          {portal === "none" && (
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} className="mt-1" />
+              <span>Inviter le client sur son espace client (un e-mail d&apos;invitation distinct lui est envoyé ; le devis lui sera accessible dès réception)</span>
+            </label>
+          )}
+          {portal === "suspended" && <p className="text-xs text-orange-700">L&apos;accès du client à son espace est suspendu : l&apos;e-mail ne contiendra pas de lien.</p>}
           <button type="submit" disabled={pending} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">{pending ? "Envoi…" : "Envoyer le devis"}</button>
           <p className="text-xs text-gray-500">Le PDF de la version {version} est joint. Un devis non envoyé passe au statut « Envoyé » et se verrouille.</p>
         </form>
