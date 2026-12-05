@@ -1,5 +1,6 @@
 "use client";
 
+import { Combobox } from "@/components/ui/combobox";
 import { useActionState, useState, useTransition } from "react";
 import { addComment, addIntervention, closeIntervention, createTicket, manageTicket, saveSla, setTicketStatus } from "@/server/actions/service";
 import type { FormState } from "@/server/actions/helpers";
@@ -24,15 +25,19 @@ export function TicketForm({ customers, projects, people, defaultCustomer }: { c
   const [customer, setCustomer] = useState(defaultCustomer ?? "");
   const e = state.fieldErrors ?? {};
   const customerProjects = projects.filter((p) => p.customer === customer);
+  const [project, setProject] = useState("");
+  // Un seul projet : sélectionné d'office ; sinon on garde le choix tant qu'il appartient au client.
+  const projectValue = customerProjects.some((p) => p.value === project) ? project : customerProjects.length === 1 ? customerProjects[0].value : "";
   return (
     <form action={action} className={box}>
       <Msg s={state} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Select label="Client" name="customer_id" required value={customer} onChange={(ev) => setCustomer(ev.target.value)} placeholder="Choisir…" options={customers} error={e.customer_id} />
+        <Combobox label="Client" name="customer_id" required value={customer} onChange={setCustomer} placeholder="Rechercher un client…" options={customers} error={e.customer_id} />
         <Select
-          key={customer}
           label="Projet concerné (facultatif)"
           name="project_id"
+          value={projectValue}
+          onChange={(ev) => setProject(ev.target.value)}
           placeholder={!customer ? "Choisissez d'abord un client" : customerProjects.length ? "— Aucun —" : "Aucun projet pour ce client"}
           disabled={!customerProjects.length}
           hint={customer && !customerProjects.length ? "Ce client n'a pas encore de projet : créez-en un dans l'onglet Projets." : undefined}
