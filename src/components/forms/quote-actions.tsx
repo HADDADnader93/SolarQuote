@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2, Copy, Download, FolderPlus, MoreHorizontal, Send, Trash2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { changeQuoteStatus, convertQuoteToProject, deleteQuote, duplicateQuote } from "@/server/actions/quotes";
@@ -18,13 +19,14 @@ type Props = {
   portal: "active" | "none" | "suspended";
 };
 
-const menuCls = "block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-gray-50 disabled:opacity-60";
+const menuCls = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-gray-50 disabled:opacity-60";
 
 export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted, portal }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [mail, setMail] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [to, setTo] = useState(customerEmail ?? "");
   const [body, setBody] = useState("");
   const [invite, setInvite] = useState(true);
@@ -53,32 +55,54 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
       <div className="flex flex-wrap items-center gap-2">
         {canWrite && status !== "rejected" && status !== "expired" && (
           <button type="button" className={buttonCls} onClick={() => setMail((m) => !m)}>
+            <Send className="h-4 w-4" aria-hidden />
             {status === "draft" || status === "pending" ? "Envoyer au client" : "Renvoyer au client"}
           </button>
         )}
         {canWrite && status === "accepted" && !converted && (
-          <button type="button" disabled={pending} className={buttonCls} onClick={() => run(() => convertQuoteToProject(quoteId), "Projet passé en cours.")}>Transformer en projet</button>
+          <button type="button" disabled={pending} className={buttonCls} onClick={() => run(() => convertQuoteToProject(quoteId), "Projet passé en cours.")}>
+            <FolderPlus className="h-4 w-4" aria-hidden /> Transformer en projet
+          </button>
         )}
-        <a className={ghostCls} href={`/api/quotes/${quoteId}/pdf?v=${version}`}>Télécharger le PDF</a>
+        <a className={ghostCls} href={`/api/quotes/${quoteId}/pdf?v=${version}`}>
+          <Download className="h-4 w-4" aria-hidden /> Télécharger le PDF
+        </a>
         {canWrite && (
-          <details className="relative">
-            <summary className={`${ghostCls} cursor-pointer list-none`}>Plus d&apos;actions ▾</summary>
-            <div className="absolute right-0 z-10 mt-1 w-72 space-y-1 rounded-lg border border-line bg-white p-1 shadow-lg" onClick={(e) => e.currentTarget.parentElement?.removeAttribute("open")}>
-              <button type="button" disabled={pending} className={menuCls} onClick={() => run(() => duplicateQuote(quoteId))}>Dupliquer le devis</button>
-              {manual.map(([s, label, confirmText]) => (
-                <button key={s} type="button" disabled={pending} className={menuCls} onClick={() => run(() => changeQuoteStatus(quoteId, s), undefined, confirmText)}>{label}</button>
-              ))}
-              {status === "draft" && (
-                <button type="button" disabled={pending} className={`${menuCls} text-red-700`} onClick={() => run(() => deleteQuote(quoteId), undefined, "Supprimer définitivement ce brouillon ?")}>Supprimer le brouillon</button>
-              )}
-            </div>
-          </details>
+          <div className="relative ml-auto">
+            <button type="button" className={ghostCls} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+              <MoreHorizontal className="h-4 w-4" aria-hidden /> Plus d&apos;actions
+            </button>
+            {menu && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} aria-hidden />
+                <div role="menu" className="absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-white py-1 shadow-xl" onClick={() => setMenu(false)}>
+                  <button type="button" role="menuitem" disabled={pending} className={menuCls} onClick={() => run(() => duplicateQuote(quoteId))}>
+                    <Copy className="h-4 w-4 shrink-0 text-gray-500" aria-hidden /><span>Dupliquer le devis</span>
+                  </button>
+                  {manual.map(([s, label, confirmText]) => (
+                    <button key={s} type="button" role="menuitem" disabled={pending} className={menuCls} onClick={() => run(() => changeQuoteStatus(quoteId, s), undefined, confirmText)}>
+                      {s === "accepted" ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden /> : <XCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden />}
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                  {status === "draft" && (
+                    <>
+                      <div className="my-1 border-t border-line" />
+                      <button type="button" role="menuitem" disabled={pending} className={`${menuCls} text-red-700 hover:bg-red-50`} onClick={() => run(() => deleteQuote(quoteId), undefined, "Supprimer définitivement ce brouillon ?")}>
+                        <Trash2 className="h-4 w-4 shrink-0" aria-hidden /><span>Supprimer le brouillon</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         )}
       </div>
 
       {mail && (
         <form
-          className="space-y-2 rounded-lg border border-line bg-gray-50 p-3"
+          className="space-y-3 rounded-xl border border-line bg-gray-50/70 p-4"
           onSubmit={(e) => {
             e.preventDefault();
             run(async () => {
@@ -89,10 +113,10 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
           }}
         >
           <label className="block text-sm">Destinataire
-            <input type="email" required value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 w-full rounded-lg border border-line px-3 py-2" />
+            <input type="email" required value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25" />
           </label>
           <label className="block text-sm">Message (optionnel)
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line px-3 py-2" />
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25" />
           </label>
           {portal === "active" && <p className="text-xs text-green-700">Le client a un espace client : l&apos;e-mail contiendra un lien pour consulter, accepter ou refuser le devis.</p>}
           {portal === "none" && (
@@ -102,7 +126,7 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
             </label>
           )}
           {portal === "suspended" && <p className="text-xs text-orange-700">L&apos;accès du client à son espace est suspendu : l&apos;e-mail ne contiendra pas de lien.</p>}
-          <button type="submit" disabled={pending} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">{pending ? "Envoi…" : "Envoyer le devis"}</button>
+          <button type="submit" disabled={pending} className={buttonCls}><Send className="h-4 w-4" aria-hidden />{pending ? "Envoi…" : "Envoyer le devis"}</button>
           <p className="text-xs text-gray-500">Le PDF de la version {version} est joint. Un devis non envoyé passe au statut « Envoyé » et se verrouille.</p>
         </form>
       )}

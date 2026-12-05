@@ -12,9 +12,9 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function Card({ title, children }: { title?: string; children: React.ReactNode }) {
+export function Card({ title, children, raised }: { title?: string; children: React.ReactNode; raised?: boolean }) {
   return (
-    <section className="fade-up rounded-2xl border border-line bg-white shadow-sm">
+    <section className={`fade-up rounded-2xl border border-line bg-white shadow-sm ${raised ? "relative z-20" : ""}`}>
       {title && <h2 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />{title}</h2>}
       <div className="p-5">{children}</div>
     </section>

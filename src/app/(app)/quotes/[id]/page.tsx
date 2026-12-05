@@ -73,7 +73,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
 
       {!isCurrent && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Vous consultez une ancienne version. <Link className="underline" href={`/quotes/${id}`}>Voir la version actuelle</Link></p>}
 
-      <Card title="Actions">
+      <Card title="Actions" raised>
         <QuoteActions
           quoteId={id}
           status={status}
