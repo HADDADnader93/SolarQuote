@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { changeMemberRole, inviteMember, resendMemberInvite, setMemberActive } from "@/server/actions/team";
 import { ROLE_LABELS, type Role } from "@/lib/auth/roles";
-import { ErrorBox, ghostCls } from "@/components/ui/primitives";
+import { ErrorBox, buttonCls, ghostCls } from "@/components/ui/primitives";
 
 type Member = { id: string; full_name: string; role: Role; is_active: boolean };
 const opts = Object.entries(ROLE_LABELS);
@@ -58,7 +58,7 @@ export function TeamManager({ members, selfId, allowed }: { members: Member[]; s
               {opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </div>
-          <button type="submit" disabled={pending} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">Envoyer l&apos;invitation</button>
+          <button type="submit" disabled={pending} className={buttonCls}>Envoyer l&apos;invitation</button>
         </form>
       )}
     </div>

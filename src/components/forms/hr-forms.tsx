@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { cancelLeave, requestLeave, reviewLeave, saveAllowance, saveEmployee, saveLeaveType, setEmployeeActive, setLeaveTypeActive } from "@/server/actions/hr";
 import type { FormState } from "@/server/actions/helpers";
 import { businessDays, CONTRACTS } from "@/lib/hr/leave";
-import { ErrorBox, ghostCls, Input, Select, SubmitButton, Textarea } from "@/components/ui/primitives";
+import { ErrorBox, Input, Select, SubmitButton, Textarea, buttonCls, dangerGhostCls, ghostCls } from "@/components/ui/primitives";
 
 const box = "space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm";
 type Opt = { value: string; label: string };
@@ -103,8 +103,8 @@ export function ReviewButtons({ id }: { id: string }) {
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-2">
         <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Commentaire" aria-label="Commentaire" className="rounded-lg border border-line px-2 py-1 text-sm" />
-        <button type="button" disabled={pending} onClick={() => go(true)} className="rounded-lg bg-solar px-3 py-1 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">Approuver</button>
-        <button type="button" disabled={pending} onClick={() => go(false)} className="rounded-lg border border-red-300 px-3 py-1 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60">Refuser</button>
+        <button type="button" disabled={pending} onClick={() => go(true)} className={buttonCls}>Approuver</button>
+        <button type="button" disabled={pending} onClick={() => go(false)} className={dangerGhostCls}>Refuser</button>
       </div>
       {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
     </div>
@@ -117,7 +117,7 @@ export function CancelLeaveButton({ id }: { id: string }) {
     <button
       type="button"
       disabled={pending}
-      className="text-sm text-red-700 hover:underline disabled:opacity-60"
+      className={dangerGhostCls}
       onClick={() => {
         if (!window.confirm("Annuler cette demande ?")) return;
         start(async () => {

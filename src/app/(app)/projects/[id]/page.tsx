@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
@@ -39,7 +40,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         actions={
           canWrite(profile.role) && (
             <>
-              <LinkButton href={`/projects/${id}/edit`} ghost>Modifier</LinkButton>
+              <LinkButton href={`/projects/${id}/edit`} ghost><Pencil className="h-4 w-4" aria-hidden />Modifier</LinkButton>
               <DeleteForm action={deleteProject.bind(null, id)} confirm="Supprimer définitivement ce projet ?" />
             </>
           )

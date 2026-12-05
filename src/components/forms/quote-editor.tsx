@@ -8,7 +8,7 @@ import { CONNECTION_SOURCES } from "@/lib/quote/connection";
 import { liveSummary, toPayload, type QuoteFormValues } from "@/lib/quote/form";
 import { CURRENCIES, money } from "@/lib/constants";
 import { saveQuote } from "@/server/actions/quotes";
-import { ErrorBox } from "@/components/ui/primitives";
+import { ErrorBox, buttonCls, smallCls } from "@/components/ui/primitives";
 
 type Product = { id: string; name: string; brand: string | null; reference: string | null; unit: string; purchase_price_ht: number; vat_rate: number };
 type Template = { id: string; name: string; lines: { key: string; label: string; amount?: number; vat_rate?: number; source?: string }[] };
@@ -119,7 +119,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" max="100" className={input} aria-label="Remise" {...register(`lines.${i}.discount_pct`, { setValueAs: num })} /></td>
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" max="100" className={input} aria-label="TVA" placeholder={values.default_vat?.toString() ?? ""} {...register(`lines.${i}.vat_rate`, { setValueAs: num })} /></td>
                     <td className="pr-2 pb-2 pt-2 text-right tabular-nums">{summaryLine(summary, values, i, eur)}</td>
-                    <td className="pb-2"><button type="button" onClick={() => lines.remove(i)} className="rounded p-1.5 text-gray-500 hover:bg-gray-100" aria-label="Supprimer la ligne"><Trash2 className="h-4 w-4" /></button></td>
+                    <td className="pb-2"><button type="button" onClick={() => lines.remove(i)} className="rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600" aria-label="Supprimer la ligne"><Trash2 className="h-4 w-4" /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -127,7 +127,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
           </div>
           {lines.fields.length === 0 && <p className="py-4 text-center text-sm text-gray-500">Aucune ligne. Ajoutez du matériel, de la main-d&apos;œuvre ou d&apos;autres coûts.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => addLine()} className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-gray-50"><Plus className="h-4 w-4" /> Ligne libre</button>
+            <button type="button" onClick={() => addLine()} className={smallCls}><Plus className="h-4 w-4" /> Ligne libre</button>
             <select aria-label="Ajouter un produit du catalogue" value="" onChange={(e) => {
               const p = products.find((x) => x.id === e.target.value);
               if (p) addLine({ label: [p.name, p.brand, p.reference].filter(Boolean).join(" · "), unit: p.unit, unit_cost_ht: p.purchase_price_ht, vat_rate: p.vat_rate, product_id: p.id });
@@ -135,9 +135,9 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
               <option value="">+ Produit du catalogue…</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.name}{p.brand ? ` — ${p.brand}` : ""}</option>)}
             </select>
-            {rates.labor !== undefined && <button type="button" onClick={() => addLine({ category: "labor", label: "Main-d'œuvre", unit: "h", unit_cost_ht: rates.labor })} className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-gray-50">+ Main-d&apos;œuvre ({eur(rates.labor)}/h)</button>}
-            {rates.travel !== undefined && <button type="button" onClick={() => addLine({ category: "transport", label: "Frais de déplacement", unit: "forfait", unit_cost_ht: rates.travel })} className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-gray-50">+ Déplacement ({eur(rates.travel)})</button>}
-            {rates.rental !== undefined && <button type="button" onClick={() => addLine({ category: "equipment_rental", label: "Location d'engin", unit: "jour", unit_cost_ht: rates.rental })} className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-gray-50">+ Location ({eur(rates.rental)}/jour)</button>}
+            {rates.labor !== undefined && <button type="button" onClick={() => addLine({ category: "labor", label: "Main-d'œuvre", unit: "h", unit_cost_ht: rates.labor })} className={smallCls}>+ Main-d&apos;œuvre ({eur(rates.labor)}/h)</button>}
+            {rates.travel !== undefined && <button type="button" onClick={() => addLine({ category: "transport", label: "Frais de déplacement", unit: "forfait", unit_cost_ht: rates.travel })} className={smallCls}>+ Déplacement ({eur(rates.travel)})</button>}
+            {rates.rental !== undefined && <button type="button" onClick={() => addLine({ category: "equipment_rental", label: "Location d'engin", unit: "jour", unit_cost_ht: rates.rental })} className={smallCls}>+ Location ({eur(rates.rental)}/jour)</button>}
           </div>
         </Panel>
 
@@ -161,11 +161,11 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
                   </select>
                 </Labeled>
                 <Labeled label={i === 0 ? "Référence / note" : ""}><input className={input} aria-label="Note" {...register(`connection.${i}.notes`)} /></Labeled>
-                <button type="button" onClick={() => connection.remove(i)} className="mb-1 rounded p-1.5 text-gray-500 hover:bg-gray-100" aria-label="Supprimer le poste"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" onClick={() => connection.remove(i)} className="mb-1 rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600" aria-label="Supprimer le poste"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => connection.append({ key: `custom-${Date.now()}`, label: "", source: "manual" })} className="mt-3 inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-gray-50"><Plus className="h-4 w-4" /> Ajouter un poste</button>
+          <button type="button" onClick={() => connection.append({ key: `custom-${Date.now()}`, label: "", source: "manual" })} className={`mt-3 ${smallCls}`}><Plus className="h-4 w-4" /> Ajouter un poste</button>
         </Panel>
 
         {advancedMargins && (
@@ -206,7 +206,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
           )}
           {summary.warnings.length > 0 && <p className="text-xs text-amber-700">{summary.warnings.join(" · ")}</p>}
           <ErrorBox>{error}</ErrorBox>
-          <button type="submit" disabled={saving} className="w-full rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">
+          <button type="submit" disabled={saving} className={`${buttonCls} w-full justify-center`}>
             {saving ? "Enregistrement…" : newVersion ? "Enregistrer comme nouvelle version" : "Enregistrer le devis"}
           </button>
         </div>

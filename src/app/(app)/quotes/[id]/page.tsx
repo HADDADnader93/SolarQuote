@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
@@ -49,7 +50,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
         subtitle={`Version ${doc.version.version}${doc.version.is_locked ? " (verrouillée)" : ""}`}
         actions={
           write && isCurrent && status !== "accepted" && (
-            unlockedEdit ? <LinkButton href={`/quotes/${id}/edit`}>Modifier</LinkButton> : <LinkButton href={`/quotes/${id}/edit?newVersion=1`}>Créer une nouvelle version</LinkButton>
+            unlockedEdit ? <LinkButton href={`/quotes/${id}/edit`}><Pencil className="h-4 w-4" aria-hidden />Modifier</LinkButton> : <LinkButton href={`/quotes/${id}/edit?newVersion=1`}>Créer une nouvelle version</LinkButton>
           )
         }
       />

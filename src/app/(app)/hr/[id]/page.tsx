@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { computeBalance, CONTRACTS, LEAVE_STATUS, type Contract, type LeaveStatus } from "@/lib/hr/leave";
@@ -36,7 +37,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <h2 className="text-xl font-semibold">{e.full_name}{!e.is_active && <span className="ml-2 text-sm font-normal text-gray-500">(inactif)</span>}</h2>
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
-            <Link href={`/hr/${id}/edit`} className={ghostCls}>Modifier</Link>
+            <Link href={`/hr/${id}/edit`} className={ghostCls}><Pencil className="h-4 w-4" aria-hidden />Modifier</Link>
             <ActiveToggle id={id} active={e.is_active} kind="employee" />
             <DeleteForm action={deleteEmployee.bind(null, id)} confirm="Supprimer ce salarié et ses demandes de congés ?" />
           </div>

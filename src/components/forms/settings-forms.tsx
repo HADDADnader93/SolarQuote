@@ -5,7 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { deleteCostTemplate, removeLogo, saveCompany, saveCostTemplate, saveQuoteSettings, savePdfSettings, uploadLogo } from "@/server/actions/settings";
 import type { FormState } from "@/server/actions/helpers";
 import { CONNECTION_ITEMS, CONNECTION_SOURCES } from "@/lib/quote/connection";
-import { ErrorBox, ghostCls, Input, Select, SubmitButton, Textarea } from "@/components/ui/primitives";
+import { ErrorBox, Input, Select, SubmitButton, Textarea, buttonCls, ghostCls } from "@/components/ui/primitives";
 
 type Row = Record<string, string | number | null | undefined>;
 const box = "space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm";
@@ -148,7 +148,7 @@ export function TemplateEditor({ template, onDone }: { template?: Template; onDo
         <button type="button" className={ghostCls} onClick={() => setLines((ls) => [...ls, { key: `custom_${Date.now()}`, label: "" }])}>Ajouter une ligne</button>
       </div>
       <div className="flex gap-2">
-        <button type="button" disabled={pending} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60"
+        <button type="button" disabled={pending} className={buttonCls}
           onClick={() => start(async () => {
             const r = await saveCostTemplate(template?.id ?? null, { name, connection_type: type, lines: lines.map((l) => ({ ...l, source: l.source ?? "manual" })) });
             if (r.error) setErr(r.error); else onDone();

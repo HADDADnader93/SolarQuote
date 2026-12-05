@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,7 +8,7 @@ import { projectSchema, type ProjectInput } from "@/lib/validation/schemas";
 import { computeKwc, validateSizing } from "@/lib/solar/sizing";
 import { CONNECTION_TYPES, INSTALLATION_TYPES, ORIENTATIONS } from "@/lib/constants";
 import { saveProject } from "@/server/actions/projects";
-import { ErrorBox, FieldWrap, Input, Select, Textarea } from "@/components/ui/primitives";
+import { ErrorBox, FieldWrap, Input, Select, Textarea, buttonCls, ghostCls } from "@/components/ui/primitives";
 
 const STEPS = ["Informations générales", "Type d'installation", "Raccordement", "Dimensionnement"];
 const STEP_FIELDS: (keyof ProjectInput)[][] = [
@@ -145,15 +146,15 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
       </div>
 
       <div className="flex justify-between border-t border-line pt-4">
-        <button type="button" disabled={step === 0} onClick={() => setStep((n) => n - 1)} className="rounded-lg border border-line px-4 py-2 text-sm disabled:opacity-40">
-          Précédent
+        <button type="button" disabled={step === 0} onClick={() => setStep((n) => n - 1)} className={ghostCls}>
+          <ChevronLeft className="h-4 w-4" aria-hidden />Précédent
         </button>
         {step < STEPS.length - 1 ? (
-          <button key="next" type="button" onClick={next} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark">
-            Suivant
+          <button key="next" type="button" onClick={next} className={buttonCls}>
+            Suivant<ChevronRight className="h-4 w-4" aria-hidden />
           </button>
         ) : (
-          <button key="save" type="submit" disabled={submitting || check.errors.length > 0} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">
+          <button key="save" type="submit" disabled={submitting || check.errors.length > 0} className={buttonCls}>
             {submitting ? "Patientez…" : "Enregistrer le projet"}
           </button>
         )}

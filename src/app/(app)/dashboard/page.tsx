@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonCls } from "@/components/ui/primitives";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/auth/session";
 import { hasFeature } from "@/lib/billing/plans";
@@ -139,7 +140,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
               <h2 className="font-semibold text-gray-800">Bienvenue ! Lancez votre activité en {steps.length - doneCount} étape{steps.length - doneCount > 1 ? "s" : ""}</h2>
               <p className="text-sm text-gray-500">{doneCount} sur {steps.length} réalisées. Chaque étape se valide automatiquement.</p>
             </div>
-            <Link href={nextStep.href} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-solar-dark">{nextStep.cta} →</Link>
+            <Link href={nextStep.href} className={buttonCls}>{nextStep.cta} →</Link>
           </div>
           <ol className="divide-y divide-line border-t border-line">
             {steps.map((x) => (

@@ -5,7 +5,7 @@ import { useActionState, useState, useTransition } from "react";
 import { addComment, addIntervention, closeIntervention, createTicket, manageTicket, saveSla, setTicketStatus } from "@/server/actions/service";
 import type { FormState } from "@/server/actions/helpers";
 import { PRIORITIES, STATUSES } from "@/lib/service/tickets";
-import { ErrorBox, ghostCls, Input, Select, SubmitButton, Textarea } from "@/components/ui/primitives";
+import { ErrorBox, Input, Select, SubmitButton, Textarea, buttonCls, ghostCls } from "@/components/ui/primitives";
 
 const box = "space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm";
 type Opt = { value: string; label: string };
@@ -197,7 +197,7 @@ export function InterventionActions({ id, ticketId, minutes }: { id: string; tic
       <Input label="Durée réelle (min)" type="number" min={1} max={1440} value={mins} onChange={(e) => setMins(e.target.value)} />
       {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={pending} onClick={() => go("done")} className="rounded-lg bg-solar px-3 py-1 text-sm font-semibold text-white disabled:opacity-60">Réalisée</button>
+        <button type="button" disabled={pending} onClick={() => go("done")} className={buttonCls}>Réalisée</button>
         <button type="button" disabled={pending} onClick={() => go("cancelled")} className={ghostCls}>Annulée</button>
         <button type="button" onClick={() => setOpen(false)} className={ghostCls}>Fermer</button>
       </div>

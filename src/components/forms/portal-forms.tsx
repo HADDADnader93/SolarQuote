@@ -1,10 +1,11 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { addPortalComment, createPortalTicket, inviteCustomer, removeCustomerAccess, resendCustomerAccess, respondToQuote, setCustomerAccess } from "@/server/actions/portal";
 import type { FormState } from "@/server/actions/helpers";
 import { KINDS } from "@/lib/service/tickets";
-import { ErrorBox, Input, Select, SubmitButton, Textarea } from "@/components/ui/primitives";
+import { ErrorBox, Input, Select, SubmitButton, Textarea, buttonCls, ghostCls } from "@/components/ui/primitives";
 
 function Msg({ s }: { s: FormState }) {
   return (
@@ -30,8 +31,8 @@ export function QuoteResponse({ quoteId }: { quoteId: string }) {
       <Msg s={state} />
       <Textarea label="Commentaire (facultatif)" name="comment" rows={3} maxLength={2000} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" name="decision" value="accept" className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark">Accepter le devis</button>
-        <button type="submit" name="decision" value="reject" className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50">Refuser</button>
+        <button type="submit" name="decision" value="accept" className={buttonCls}><Check className="h-4 w-4" aria-hidden />Accepter le devis</button>
+        <button type="submit" name="decision" value="reject" className={ghostCls}><X className="h-4 w-4" aria-hidden />Refuser</button>
       </div>
     </form>
   );
@@ -73,7 +74,7 @@ export function CustomerAccess({ customerId, email, account }: { customerId: str
     if (confirmText && !confirm(confirmText)) return;
     start(async () => setState(await fn()));
   };
-  const btn = "rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50 disabled:opacity-60";
+  const btn = ghostCls;
   return (
     <div className="space-y-3 text-sm">
       <Msg s={state} />

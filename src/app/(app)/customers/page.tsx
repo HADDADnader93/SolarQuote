@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { canWrite, requireSession } from "@/lib/auth/session";
 import { CUSTOMER_TYPES } from "@/lib/constants";
 import { Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
-import { LinkButton } from "@/components/ui/primitives";
+import { LinkButton, ghostCls } from "@/components/ui/primitives";
 import { count, Donut } from "@/components/ui/stats";
 
 export default function CustomersPage(props: PageProps<"/customers">) {
@@ -49,7 +49,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           aria-label="Rechercher un client"
           className="w-full max-w-sm rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25"
         />
-        <button className="rounded-lg border border-line bg-white px-4 text-sm shadow-sm transition hover:bg-gray-50">Rechercher</button>
+        <button className={ghostCls}><Search className="h-4 w-4" aria-hidden />Rechercher</button>
       </form>
       {error ? (
         <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>
