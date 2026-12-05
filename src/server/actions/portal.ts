@@ -30,7 +30,7 @@ export async function inviteCustomer(customerId: string): Promise<FormState> {
   if (error || !data.user) {
     console.error("inviteCustomer: invitation Supabase refusée", error);
     const msg = error?.message ?? "";
-    if (/already|registered/i.test(msg)) return { error: "Cette adresse e-mail possède déjà un compte." };
+    if (/already|registered/i.test(msg)) return linkExistingUser(admin, c);
     if (/rate limit/i.test(msg)) return { error: "Limite d'envoi d'e-mails Supabase atteinte : patientez ou configurez un SMTP (Authentication → SMTP)." };
     return { error: `Invitation refusée par Supabase : ${msg || "erreur inconnue"}` };
   }
@@ -44,6 +44,35 @@ export async function inviteCustomer(customerId: string): Promise<FormState> {
   }
   revalidatePath(`/customers/${customerId}`);
   return { message: `Invitation envoyée à ${c.email}.` };
+}
+
+// Un compte créé par une invitation précédente (non rattaché) est réutilisé ; un compte équipe ou déjà client est refusé.
+async function linkExistingUser(
+  admin: ReturnType<typeof createAdminClient>,
+  c: { id: string; email: string | null; organization_id: string },
+): Promise<FormState> {
+  const email = (c.email ?? "").toLowerCase();
+  let user: { id: string } | undefined;
+  for (let page = 1; page <= 20 && !user; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) return { error: `Lecture des comptes impossible : ${error.message}` };
+    user = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (data.users.length < 200) break;
+  }
+  if (!user) return { error: "Cette adresse e-mail possède déjà un compte, introuvable dans la liste." };
+  const [{ data: prof }, { data: acc }] = await Promise.all([
+    admin.from("profiles").select("id").eq("id", user.id).maybeSingle(),
+    admin.from("customer_accounts").select("id").eq("auth_user_id", user.id).maybeSingle(),
+  ]);
+  if (prof) return { error: "Cette adresse appartient à un membre de l'équipe : utilisez une autre adresse pour le client." };
+  if (acc) return { error: "Cette adresse est déjà liée à un autre client." };
+  const { error } = await admin.from("customer_accounts").insert({
+    organization_id: c.organization_id, customer_id: c.id, auth_user_id: user.id, email: c.email,
+  });
+  if (error) return { error: `Compte client non créé : ${error.message}` };
+  await admin.auth.resetPasswordForEmail(c.email!, { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/set-password` });
+  revalidatePath(`/customers/${c.id}`);
+  return { message: `Compte existant rattaché à ${c.email}. Un e-mail pour définir le mot de passe a été envoyé.` };
 }
 
 export async function setCustomerAccess(customerId: string, active: boolean): Promise<FormState> {
