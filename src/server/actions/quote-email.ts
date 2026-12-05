@@ -61,7 +61,8 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
   if (sent.error) return sent;
 
   if (["draft", "pending"].includes(doc.quote.status)) {
-    await supabase.rpc("set_quote_status", { p_quote: quoteId, p_status: "sent" });
+    const { error: se } = await supabase.rpc("set_quote_status", { p_quote: quoteId, p_status: "sent" });
+    if (se) return { error: "E-mail envoyé, mais le devis n'a pas pu passer au statut « Envoyé » : il n'est donc pas visible dans l'espace client." };
   }
   await audit(supabase, profile.organizationId, "quote.emailed", "quote", quoteId, { to: parsed.data.to, version: doc.version.version });
   revalidatePath(`/quotes/${quoteId}`);
