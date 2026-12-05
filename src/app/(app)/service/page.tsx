@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth/session";
 import { avgResolutionHours, fmtDateTime, isFinal, isOverdue, KINDS, PRIORITIES, STATUSES, ticketRef, type Kind, type Priority, type Status } from "@/lib/service/tickets";
 import { loadPeople } from "@/server/queries/service";
 import { Card, Empty, Loading, Table } from "@/components/ui/layout-bits";
+import { ChartRow, count, Donut, StatGrid, BarList } from "@/components/ui/stats";
 
 const PRIO_CLS: Record<Priority, string> = { low: "bg-gray-100 text-gray-700", normal: "bg-blue-100 text-blue-800", high: "bg-amber-100 text-amber-800", urgent: "bg-red-100 text-red-800" };
 
@@ -39,21 +40,20 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   );
   const load = people.map((p) => ({ ...p, n: open.filter((t) => t.assigned_to === p.value).length, late: overdue.filter((t) => t.assigned_to === p.value).length })).filter((p) => p.n > 0);
   const unassigned = open.filter((t) => !t.assigned_to).length;
-  const sel = "rounded-lg border border-line bg-white px-3 py-2 text-sm";
+  const sel = "rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25";
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Tickets ouverts", open.length], ["En retard", overdue.length], ["Urgents ouverts", urgent.length],
-          ["Délai moyen de résolution", avg == null ? "—" : `${avg} h`],
-        ].map(([label, v]) => (
-          <div key={label as string} className="rounded-xl border border-line bg-white p-4 shadow-sm">
-            <p className="text-sm text-gray-500">{label}</p>
-            <p className={`text-2xl font-semibold ${label === "En retard" && overdue.length ? "text-red-700" : ""}`}>{v}</p>
-          </div>
-        ))}
-      </div>
+    <div className="space-y-6">
+      <StatGrid items={[
+        { label: "Tickets ouverts", value: open.length, tone: "blue" },
+        { label: "En retard", value: overdue.length, tone: overdue.length ? "red" : "green" },
+        { label: "Urgents ouverts", value: urgent.length, tone: urgent.length ? "amber" : "green" },
+        { label: "Délai moyen de résolution", value: avg == null ? "—" : `${avg} h`, tone: "gray" },
+      ]} />
+      <ChartRow>
+        <Donut title="Tickets par statut" centerLabel="tickets" data={count(all, (t) => t.status, STATUSES)} />
+        <BarList title="Tickets ouverts par priorité" data={count(open, (t) => t.priority, PRIORITIES)} />
+      </ChartRow>
 
       <Card title="Charge par technicien (tickets ouverts)">
         {!load.length && !unassigned ? <Empty>Aucun ticket ouvert.</Empty> : (

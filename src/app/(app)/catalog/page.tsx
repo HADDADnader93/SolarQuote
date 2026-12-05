@@ -4,6 +4,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { eur, PRODUCT_CATEGORIES } from "@/lib/constants";
 import { Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
+import { BarList, ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function CatalogPage(props: PageProps<"/catalog">) {
   return (
@@ -30,9 +31,10 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const writer = canWrite(profile.role);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Catalogue matériel"
+        subtitle="Produits, prix d'achat et marges"
         actions={
           <>
             <LinkButton href="/catalog/suppliers" ghost>Fournisseurs</LinkButton>
@@ -44,15 +46,28 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           </>
         }
       />
+      {!!data?.length && !q && !category && (
+        <>
+          <StatGrid items={[
+            { label: "Produits", value: data.length, tone: "green" },
+            { label: "Catégories utilisées", value: new Set(data.map((p) => p.category)).size, tone: "blue" },
+            { label: "Marque(s)", value: new Set(data.map((p) => p.brand).filter(Boolean)).size, tone: "amber" },
+          ]} />
+          <ChartRow>
+            <Donut title="Produits par catégorie" centerLabel="produits" data={count(data, (p) => p.category).slice(0, 8)} />
+            <BarList title="Marques les plus présentes" data={count(data, (p) => p.brand?.trim()).filter((d) => d.label !== "—").slice(0, 5)} />
+          </ChartRow>
+        </>
+      )}
       <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Nom, marque, référence" aria-label="Rechercher un produit" className="rounded-lg border border-line bg-white px-3 py-2 text-sm" />
-        <select name="category" defaultValue={category} aria-label="Catégorie" className="rounded-lg border border-line bg-white px-3 py-2 text-sm">
+        <input name="q" defaultValue={q} placeholder="Nom, marque, référence" aria-label="Rechercher un produit" className="rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25" />
+        <select name="category" defaultValue={category} aria-label="Catégorie" className="rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm">
           <option value="">Toutes les catégories</option>
           {PRODUCT_CATEGORIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
-        <button className="rounded-lg border border-line bg-white px-4 text-sm">Filtrer</button>
+        <button className="rounded-lg border border-line bg-white px-4 text-sm shadow-sm transition hover:bg-gray-50">Filtrer</button>
       </form>
       {error ? (
         <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>

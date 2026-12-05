@@ -22,3 +22,6 @@ body {
 .fade-up { opacity: 0; animation: fade-up 0.5s ease-out forwards; }
 .bar-grow { animation: bar-grow 1s ease-out 0.4s backwards; }
 @media (prefers-reduced-motion: reduce) { .fade-up, .bar-grow { animation: none; opacity: 1; } }
+@keyframes donut-in { from { stroke-dasharray: 0 400; opacity: 0; } }
+.donut-seg { animation: donut-in 0.9s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) { .donut-seg { animation: none; } }

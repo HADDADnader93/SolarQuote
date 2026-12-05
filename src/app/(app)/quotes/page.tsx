@@ -7,6 +7,7 @@ import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { BarList, ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function QuotesPage(props: PageProps<"/quotes">) {
   return (
@@ -22,22 +23,41 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const { supabase, profile } = await requireSession();
   await supabase.rpc("expire_overdue_quotes");
 
-  let query = supabase
+  const query = supabase
     .from("quotes")
     .select("id, reference, status, currency, valid_until, created_at, current_version, projects!project_id(name), customers(name), quote_versions(version, totals)")
     .order("created_at", { ascending: false });
-  if (filter) query = query.eq("status", filter);
-  const { data, error } = await query;
+  const { data: all, error } = await query;
+  const data = filter ? all?.filter((q) => q.status === filter) : all;
+  const list = all ?? [];
+  const n = (s: string[]) => list.filter((q) => s.includes(q.status)).length;
+  const decided = n(["accepted", "rejected"]);
+  const customerName = (q: (typeof list)[number]) => (q.customers as unknown as { name: string } | null)?.name;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Devis"
+        subtitle="Suivez vos offres de la création à la signature"
         actions={canWrite(profile.role) && <LinkButton href="/quotes/new"><Plus className="h-4 w-4" /> Nouveau devis</LinkButton>}
       />
+      {list.length > 0 && (
+        <>
+          <StatGrid items={[
+            { label: "Devis au total", value: list.length, tone: "gray" },
+            { label: "En cours chez le client", value: n(["sent", "viewed"]), tone: "blue", hint: "Envoyés ou consultés" },
+            { label: "Acceptés", value: n(["accepted"]), tone: "green" },
+            { label: "Taux d'acceptation", value: decided ? Math.round((n(["accepted"]) / decided) * 100) : 0, suffix: " %", tone: "amber", hint: "Acceptés / (acceptés + refusés)" },
+          ]} />
+          <ChartRow>
+            <Donut title="Répartition par statut" centerLabel="devis" data={count(list, (q) => q.status, QUOTE_STATUS_LABELS)} />
+            <BarList title="Clients avec le plus de devis" data={count(list, customerName).slice(0, 5)} />
+          </ChartRow>
+        </>
+      )}
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filtrer par statut">
         {[["", "Tous"], ...Object.entries(QUOTE_STATUS_LABELS)].map(([k, label]) => (
-          <Link key={k} href={k ? `/quotes?status=${k}` : "/quotes"} className={`rounded-full border px-3 py-1 ${(filter ?? "") === k ? "border-solar bg-solar text-white" : "border-line bg-white hover:bg-gray-50"}`}>{label}</Link>
+          <Link key={k} href={k ? `/quotes?status=${k}` : "/quotes"} className={`rounded-full border px-3.5 py-1 transition ${(filter ?? "") === k ? "border-solar bg-solar text-white shadow-sm" : "border-line bg-white hover:border-solar hover:text-solar-dark"}`}>{label}</Link>
         ))}
       </nav>
       {error ? (

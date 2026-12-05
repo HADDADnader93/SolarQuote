@@ -4,6 +4,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { CUSTOMER_TYPES } from "@/lib/constants";
 import { Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
+import { BarList, ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function CustomersPage(props: PageProps<"/customers">) {
   return (
@@ -23,9 +24,10 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const { data, error } = await query;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Clients"
+        subtitle="Votre portefeuille clients"
         actions={
           canWrite(profile.role) && (
             <LinkButton href="/customers/new">
@@ -34,15 +36,28 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           )
         }
       />
+      {!!data?.length && !search && (
+        <>
+          <StatGrid items={[
+            { label: "Clients", value: data.length, tone: "green" },
+            { label: "Particuliers", value: data.filter((c) => c.type === "individual").length, tone: "blue" },
+            { label: "Entreprises & collectivités", value: data.filter((c) => c.type !== "individual").length, tone: "amber" },
+          ]} />
+          <ChartRow>
+            <Donut title="Répartition par type" centerLabel="clients" data={count(data, (c) => c.type, CUSTOMER_TYPES)} />
+            <BarList title="Villes principales" data={count(data, (c) => c.city?.trim()).filter((d) => d.label !== "—").slice(0, 5)} />
+          </ChartRow>
+        </>
+      )}
       <form className="flex gap-2">
         <input
           name="q"
           defaultValue={search}
           placeholder="Rechercher (nom, email, ville)"
           aria-label="Rechercher un client"
-          className="w-full max-w-sm rounded-lg border border-line bg-white px-3 py-2 text-sm"
+          className="w-full max-w-sm rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25"
         />
-        <button className="rounded-lg border border-line bg-white px-4 text-sm">Rechercher</button>
+        <button className="rounded-lg border border-line bg-white px-4 text-sm shadow-sm transition hover:bg-gray-50">Rechercher</button>
       </form>
       {error ? (
         <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>
