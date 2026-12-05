@@ -46,7 +46,7 @@ export function PortalTicketForm({ projects }: { projects: { value: string; labe
       <Input label="Objet" name="title" required maxLength={200} error={e.title} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Type de demande" name="kind" defaultValue="incident" options={Object.entries(KINDS).map(([value, label]) => ({ value, label }))} error={e.kind} />
-        <Select label="Projet concerné" name="project_id" placeholder="— Aucun —" options={projects} error={e.project_id} />
+        <Select label="Projet concerné" name="project_id" placeholder={projects.length ? "— Aucun —" : "Aucun projet pour le moment"} disabled={!projects.length} hint={!projects.length ? "Vos projets apparaîtront ici dès que votre installateur les aura créés." : undefined} options={projects} error={e.project_id} />
       </div>
       <Textarea label="Description" name="description" rows={5} maxLength={4000} error={e.description} />
       <SubmitButton>Envoyer ma demande</SubmitButton>

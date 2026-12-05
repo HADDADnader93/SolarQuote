@@ -23,12 +23,21 @@ export function TicketForm({ customers, projects, people, defaultCustomer }: { c
   const [state, action] = useActionState<FormState, FormData>(createTicket, {});
   const [customer, setCustomer] = useState(defaultCustomer ?? "");
   const e = state.fieldErrors ?? {};
+  const customerProjects = projects.filter((p) => p.customer === customer);
   return (
     <form action={action} className={box}>
       <Msg s={state} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Client" name="customer_id" required value={customer} onChange={(ev) => setCustomer(ev.target.value)} placeholder="Choisir…" options={customers} error={e.customer_id} />
-        <Select label="Projet concerné (facultatif)" name="project_id" placeholder="— Aucun —" options={projects.filter((p) => p.customer === customer)} />
+        <Select
+          key={customer}
+          label="Projet concerné (facultatif)"
+          name="project_id"
+          placeholder={!customer ? "Choisissez d'abord un client" : customerProjects.length ? "— Aucun —" : "Aucun projet pour ce client"}
+          disabled={!customerProjects.length}
+          hint={customer && !customerProjects.length ? "Ce client n'a pas encore de projet : créez-en un dans l'onglet Projets." : undefined}
+          options={customerProjects}
+        />
         <Input label="Titre" name="title" required maxLength={200} error={e.title} />
         <Select label="Type" name="kind" options={entries(KINDS)} />
         <Select label="Priorité" name="priority" defaultValue="normal" options={entries(PRIORITIES)} />
