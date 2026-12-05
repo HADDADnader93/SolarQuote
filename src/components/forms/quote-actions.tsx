@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { changeQuoteStatus, convertQuoteToProject, deleteQuote, duplicateQuote } from "@/server/actions/quotes";
 import { sendQuoteEmail } from "@/server/actions/quote-email";
-import { QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quote/status";
-import { ghostCls } from "@/components/ui/primitives";
+import type { QuoteStatus } from "@/lib/quote/status";
+import { buttonCls, ghostCls } from "@/components/ui/primitives";
 
 type Props = {
   quoteId: string;
@@ -18,14 +18,7 @@ type Props = {
   portal: "active" | "none" | "suspended";
 };
 
-const ACTION: Partial<Record<QuoteStatus, string>> = {
-  pending: "Mettre en attente",
-  draft: "Repasser en brouillon",
-  viewed: "Marquer consulté",
-  accepted: "Marquer accepté",
-  rejected: "Marquer refusé",
-  expired: "Marquer expiré",
-};
+const menuCls = "block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-gray-50 disabled:opacity-60";
 
 export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted, portal }: Props) {
   const router = useRouter();
@@ -48,39 +41,39 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
     });
   };
 
+  // Les statuts « Consulté » et « Expiré » sont automatiques ; seuls les cas hors application restent manuels.
+  const MANUAL: Partial<Record<QuoteStatus, [string, string]>> = {
+    sent: ["Enregistrer comme envoyé (remis en main propre, courrier…)", "Enregistrer ce devis comme envoyé ? Cette version sera verrouillée : toute modification créera une nouvelle version."],
+    accepted: ["Enregistrer l'accord du client (reçu hors application)", "Marquer ce devis comme accepté ? Il ne sera plus modifiable."],
+    rejected: ["Enregistrer le refus du client", "Marquer ce devis comme refusé ?"],
+  };
+  const manual = next.filter((s) => MANUAL[s]).map((s) => [s, MANUAL[s]![0], MANUAL[s]![1]] as const);
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <a className={ghostCls} href={`/api/quotes/${quoteId}/pdf?v=${version}`}>Télécharger le PDF</a>
+      <div className="flex flex-wrap items-center gap-2">
         {canWrite && status !== "rejected" && status !== "expired" && (
-          <button type="button" className={ghostCls} onClick={() => setMail((m) => !m)}>Envoyer par e-mail</button>
+          <button type="button" className={buttonCls} onClick={() => setMail((m) => !m)}>
+            {status === "draft" || status === "pending" ? "Envoyer au client" : "Renvoyer au client"}
+          </button>
         )}
-        {canWrite && (
-          <button type="button" disabled={pending} className={ghostCls} onClick={() => run(() => duplicateQuote(quoteId))}>Dupliquer</button>
-        )}
-        {canWrite &&
-          next.map((s) => (
-            <button
-              key={s}
-              type="button"
-              disabled={pending}
-              className={ghostCls}
-              onClick={() =>
-                run(
-                  () => changeQuoteStatus(quoteId, s),
-                  undefined,
-                  s === "sent" ? "Marquer comme envoyé verrouille cette version : toute modification créera une nouvelle version. Continuer ?" : s === "accepted" ? "Marquer ce devis comme accepté ? Il ne sera plus modifiable." : undefined,
-                )
-              }
-            >
-              {s === "sent" ? "Marquer envoyé" : ACTION[s] ?? QUOTE_STATUS_LABELS[s]}
-            </button>
-          ))}
         {canWrite && status === "accepted" && !converted && (
-          <button type="button" disabled={pending} className={ghostCls} onClick={() => run(() => convertQuoteToProject(quoteId), "Projet passé en cours.")}>Transformer en projet</button>
+          <button type="button" disabled={pending} className={buttonCls} onClick={() => run(() => convertQuoteToProject(quoteId), "Projet passé en cours.")}>Transformer en projet</button>
         )}
-        {canWrite && status === "draft" && (
-          <button type="button" disabled={pending} className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50" onClick={() => run(() => deleteQuote(quoteId), undefined, "Supprimer définitivement ce brouillon ?")}>Supprimer</button>
+        <a className={ghostCls} href={`/api/quotes/${quoteId}/pdf?v=${version}`}>Télécharger le PDF</a>
+        {canWrite && (
+          <details className="relative">
+            <summary className={`${ghostCls} cursor-pointer list-none`}>Plus d&apos;actions ▾</summary>
+            <div className="absolute right-0 z-10 mt-1 w-72 space-y-1 rounded-lg border border-line bg-white p-1 shadow-lg" onClick={(e) => e.currentTarget.parentElement?.removeAttribute("open")}>
+              <button type="button" disabled={pending} className={menuCls} onClick={() => run(() => duplicateQuote(quoteId))}>Dupliquer le devis</button>
+              {manual.map(([s, label, confirmText]) => (
+                <button key={s} type="button" disabled={pending} className={menuCls} onClick={() => run(() => changeQuoteStatus(quoteId, s), undefined, confirmText)}>{label}</button>
+              ))}
+              {status === "draft" && (
+                <button type="button" disabled={pending} className={`${menuCls} text-red-700`} onClick={() => run(() => deleteQuote(quoteId), undefined, "Supprimer définitivement ce brouillon ?")}>Supprimer le brouillon</button>
+              )}
+            </div>
+          </details>
         )}
       </div>
 
