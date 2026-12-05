@@ -4,6 +4,7 @@ import { requirePortal } from "@/lib/auth/portal";
 import { fmtDateTime, INTERVENTION_STATUS, KINDS, STATUSES, ticketRef } from "@/lib/service/tickets";
 import { Card, Dl, Empty, PageHeader } from "@/components/ui/layout-bits";
 import { PortalCommentForm } from "@/components/forms/portal-forms";
+import { TicketStatusPill } from "@/components/ui/status-badge";
 import { portalTicket } from "@/server/queries/portal";
 
 export default function Page(props: PageProps<"/portal/tickets/[id]">) {
@@ -27,7 +28,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <Card>
         <Dl
           items={[
-            ["Statut", STATUSES[t.status as keyof typeof STATUSES] ?? t.status],
+            ["Statut", <TicketStatusPill key="s" status={t.status} label={STATUSES[t.status as keyof typeof STATUSES] ?? t.status} />],
             ["Ouverte le", fmtDateTime(t.created_at)],
             ["Projet", t.project_name],
             ["Résolue le", t.resolved_at ? fmtDateTime(t.resolved_at) : null],
@@ -50,7 +51,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         {!t.comments.length ? <Empty>Aucun message.</Empty> : (
           <ul className="space-y-3">
             {t.comments.map((c) => (
-              <li key={c.id} className={`rounded-lg p-3 text-sm ${c.from_customer ? "bg-solar-soft" : "bg-gray-50"}`}>
+              <li key={c.id} className={`rounded-2xl p-3 text-sm ${c.from_customer ? "ml-8 rounded-tr-sm bg-solar-soft" : "mr-8 rounded-tl-sm bg-gray-100"}`}>
                 <p className="text-xs text-gray-500">{c.from_customer ? "Vous" : "Support"} · {fmtDateTime(c.created_at)}</p>
                 <p className="mt-1 whitespace-pre-line">{c.body}</p>
               </li>

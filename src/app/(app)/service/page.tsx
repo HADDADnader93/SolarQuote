@@ -3,10 +3,9 @@ import { requireSession } from "@/lib/auth/session";
 import { avgResolutionHours, fmtDateTime, isFinal, isOverdue, KINDS, PRIORITIES, STATUSES, ticketRef, type Kind, type Priority, type Status } from "@/lib/service/tickets";
 import { loadPeople } from "@/server/queries/service";
 import { ServiceFilters } from "@/components/forms/service-filters";
+import { PriorityPill, TicketStatusPill } from "@/components/ui/status-badge";
 import { Card, Empty, Loading, Table } from "@/components/ui/layout-bits";
 import { ChartRow, count, Donut, StatGrid, BarList } from "@/components/ui/stats";
-
-const PRIO_CLS: Record<Priority, string> = { low: "bg-gray-100 text-gray-700", normal: "bg-blue-100 text-blue-800", high: "bg-amber-100 text-amber-800", urgent: "bg-red-100 text-red-800" };
 
 export default function Page(props: PageProps<"/service">) {
   return <Loading><Content searchParams={props.searchParams} /></Loading>;
@@ -76,8 +75,8 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
               <td className="px-4 py-3 font-medium"><Link href={`/service/${t.id}`} className="text-solar-dark hover:underline">{t.title}</Link></td>
               <td className="px-4 py-3">{t.customers?.name ?? "—"}</td>
               <td className="px-4 py-3">{KINDS[t.kind]}</td>
-              <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs ${PRIO_CLS[t.priority]}`}>{PRIORITIES[t.priority]}</span></td>
-              <td className="px-4 py-3">{STATUSES[t.status]}</td>
+              <td className="px-4 py-3"><PriorityPill priority={t.priority} label={PRIORITIES[t.priority]} /></td>
+              <td className="px-4 py-3"><TicketStatusPill status={t.status} label={STATUSES[t.status]} /></td>
               <td className="px-4 py-3">{t.assigned_to ? who.get(t.assigned_to) ?? "—" : "—"}</td>
               <td className={`px-4 py-3 ${isOverdue(t) ? "font-medium text-red-700" : ""}`}>{t.due_at ? fmtDateTime(t.due_at) : "—"}{isOverdue(t) && " ⚠"}</td>
             </tr>

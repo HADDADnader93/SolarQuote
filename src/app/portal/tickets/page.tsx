@@ -4,6 +4,7 @@ import { KINDS, STATUSES, ticketRef } from "@/lib/service/tickets";
 import { fmtDate } from "@/lib/service/tickets";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
+import { TicketStatusPill } from "@/components/ui/status-badge";
 import { portalTickets } from "@/server/queries/portal";
 import Link from "next/link";
 
@@ -30,7 +31,7 @@ async function Content() {
               <td className="px-4 py-3 font-mono text-xs">{ticketRef(t.ticket_number)}</td>
               <td className="px-4 py-3"><Link className="font-medium text-solar-dark hover:underline" href={`/portal/tickets/${t.id}`}>{t.title}</Link></td>
               <td className="px-4 py-3">{KINDS[t.kind as keyof typeof KINDS] ?? t.kind}</td>
-              <td className="px-4 py-3">{STATUSES[t.status as keyof typeof STATUSES] ?? t.status}</td>
+              <td className="px-4 py-3"><TicketStatusPill status={t.status} label={STATUSES[t.status as keyof typeof STATUSES] ?? t.status} /></td>
               <td className="px-4 py-3">{fmtDate(t.created_at)}</td>
             </tr>
           ))}

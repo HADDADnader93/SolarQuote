@@ -7,6 +7,7 @@ import { loadPeople } from "@/server/queries/service";
 import { CommentForm, InterventionActions, InterventionForm, ManageForm, StatusControl } from "@/components/forms/service-forms";
 import { Card, Dl, Empty, Loading } from "@/components/ui/layout-bits";
 import { DeleteForm } from "@/components/ui/primitives";
+import { PriorityPill, TicketStatusPill } from "@/components/ui/status-badge";
 
 export default function Page(props: PageProps<"/service/[id]">) {
   return <Loading><Content params={props.params} /></Loading>;
@@ -40,8 +41,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-mono text-xs text-gray-500">{ticketRef(t.ticket_number)}</p>
-          <h2 className="text-xl font-semibold">{t.title}</h2>
-          {t.opened_by_customer && <p className="text-xs text-blue-700">Ouvert par le client depuis le portail</p>}
+          <h2 className="text-xl font-semibold tracking-tight">{t.title}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <TicketStatusPill status={t.status} label={STATUSES[t.status as Status]} />
+            <PriorityPill priority={t.priority} label={PRIORITIES[t.priority as Priority]} />
+            {isOverdue(t) && <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-medium text-white">En retard</span>}
+            {t.opened_by_customer && <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-blue-200">Demande client (portail)</span>}
+          </div>
         </div>
         {isAdmin && <DeleteForm action={deleteTicket.bind(null, id)} confirm="Supprimer définitivement ce ticket ?" />}
       </div>
@@ -81,7 +87,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             {!comments?.length ? <Empty>Aucun commentaire.</Empty> : (
               <ul className="space-y-3">
                 {comments.map((c) => (
-                  <li key={c.id} className="rounded-lg bg-gray-50 p-3 text-sm">
+                  <li key={c.id} className={`rounded-2xl p-3 text-sm ${c.from_customer ? "mr-8 rounded-tl-sm bg-solar-soft" : c.visible_to_customer ? "ml-8 rounded-tr-sm bg-blue-50" : "ml-8 rounded-tr-sm bg-gray-100"}`}>
                     <p className="text-xs text-gray-500">
                       {c.from_customer ? "Client (portail)" : who(c.author_id)} · {fmtDateTime(c.created_at)}
                       {!c.from_customer && <span className={`ml-2 rounded-full px-2 py-0.5 ${c.visible_to_customer ? "bg-blue-100 text-blue-800" : "bg-gray-200 text-gray-700"}`}>{c.visible_to_customer ? "Visible par le client" : "Interne"}</span>}
@@ -103,9 +109,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </Card>
           <Card title="Historique">
-            <ul className="space-y-2 text-sm">
+            <ul className="relative space-y-3 border-l-2 border-line pl-4 text-sm">
               {(events ?? []).map((e) => (
-                <li key={e.id}>
+                <li key={e.id} className="relative"><span className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-solar ring-2 ring-white" />
                   <p>{EVENT_LABELS({ event: e.event, detail: e.detail }, who)}</p>
                   <p className="text-xs text-gray-500">{who(e.actor_id)} · {fmtDateTime(e.created_at)}</p>
                 </li>

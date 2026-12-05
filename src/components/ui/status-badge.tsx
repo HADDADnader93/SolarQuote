@@ -14,3 +14,30 @@ export function StatusBadge({ status }: { status: string }) {
   const s = status as QuoteStatus;
   return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${TONE[s] ?? TONE.draft}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />{QUOTE_STATUS_LABELS[s] ?? status}</span>;
 }
+
+const TICKET_TONE: Record<string, string> = {
+  open: "bg-sky-100 text-sky-800",
+  assigned: "bg-indigo-100 text-indigo-800",
+  in_progress: "bg-amber-100 text-amber-800",
+  waiting_customer: "bg-purple-100 text-purple-800",
+  resolved: "bg-emerald-100 text-emerald-800",
+  closed: "bg-gray-100 text-gray-600",
+};
+const PRIO_TONE: Record<string, string> = {
+  low: "bg-gray-100 text-gray-600",
+  normal: "bg-sky-100 text-sky-800",
+  high: "bg-amber-100 text-amber-800",
+  urgent: "bg-rose-100 text-rose-700",
+};
+
+export function Pill({ tone, children }: { tone?: string; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${tone ?? "bg-gray-100 text-gray-700"}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      {children}
+    </span>
+  );
+}
+
+export const TicketStatusPill = ({ status, label }: { status: string; label: string }) => <Pill tone={TICKET_TONE[status]}>{label}</Pill>;
+export const PriorityPill = ({ priority, label }: { priority: string; label: string }) => <Pill tone={PRIO_TONE[priority]}>{label}</Pill>;
