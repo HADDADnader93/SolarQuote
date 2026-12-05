@@ -24,14 +24,19 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Données invalides." };
 
-  if (!mailConfigured()) return { error: "L'envoi d'e-mails n'est pas configuré (RESEND_API_KEY / EMAIL_FROM)." };
-
   const sub = await getSubscription(profile.organizationId);
   if (!sub.active) return { error: "Abonnement inactif." };
 
   const doc = await loadQuoteDocument(supabase, quoteId);
   if (!doc) return { error: "Devis introuvable." };
   if (["rejected", "expired"].includes(doc.quote.status)) return { error: "Ce devis ne peut plus être envoyé." };
+
+  // Le devis est publié dans l'espace client même si l'e-mail échoue.
+  if (["draft", "pending"].includes(doc.quote.status)) {
+    const { error: se } = await supabase.rpc("set_quote_status", { p_quote: quoteId, p_status: "sent" });
+    if (se) return { error: `Impossible de passer le devis au statut « Envoyé » : ${se.message}` };
+  }
+  const NOT_SENT = "Le devis est disponible dans l'espace client, mais l'e-mail n'a pas pu être envoyé";
 
   // Lien vers l'espace client : invitation à la volée si le client n'a pas encore d'accès et que l'utilisateur l'a demandé.
   let { data: acc } = await supabase.from("customer_accounts").select("is_active").eq("customer_id", doc.quote.customer_id).maybeSingle();
@@ -42,6 +47,12 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
     else acc = { is_active: true };
   }
   const portal = acc?.is_active ? portalQuoteUrl(quoteId) : null;
+
+  if (!mailConfigured()) {
+    revalidatePath(`/quotes/${quoteId}`);
+    revalidatePath("/quotes");
+    return { error: `${NOT_SENT} (RESEND_API_KEY / EMAIL_FROM non configurés).${inviteNote}` };
+  }
 
   const { org } = await loadOrgSettings(supabase, profile.organizationId);
   const pdf = await renderQuotePdf(supabase, doc);
@@ -58,12 +69,12 @@ export async function sendQuoteEmail(quoteId: string, input: { to: string; messa
     }<p>Cordialement,<br>${esc(name)}</p>`,
     attachments: [{ filename: `${doc.quote.reference}-v${doc.version.version}.pdf`, content: pdf }],
   });
-  if (sent.error) return sent;
-
-  if (["draft", "pending"].includes(doc.quote.status)) {
-    const { error: se } = await supabase.rpc("set_quote_status", { p_quote: quoteId, p_status: "sent" });
-    if (se) return { error: "E-mail envoyé, mais le devis n'a pas pu passer au statut « Envoyé » : il n'est donc pas visible dans l'espace client." };
+  if (sent.error) {
+    revalidatePath(`/quotes/${quoteId}`);
+    revalidatePath("/quotes");
+    return { error: `${NOT_SENT} : ${sent.error}${inviteNote}` };
   }
+
   await audit(supabase, profile.organizationId, "quote.emailed", "quote", quoteId, { to: parsed.data.to, version: doc.version.version });
   revalidatePath(`/quotes/${quoteId}`);
   revalidatePath("/quotes");
