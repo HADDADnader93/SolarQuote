@@ -25,3 +25,6 @@ body {
 @keyframes donut-in { from { stroke-dasharray: 0 400; opacity: 0; } }
 .donut-seg { animation: donut-in 0.9s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) { .donut-seg { animation: none; } }
+@keyframes ring-grow { from { stroke-dasharray: 0 100; } }
+.ring-grow { animation: ring-grow 1s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ring-grow { animation: none; } }

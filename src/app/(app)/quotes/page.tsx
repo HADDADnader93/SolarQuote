@@ -18,8 +18,7 @@ export default function QuotesPage(props: PageProps<"/quotes">) {
 }
 
 async function Content({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { status, view } = await searchParams;
-  const board = view === "board";
+  const { status } = await searchParams;
   const filter = typeof status === "string" && status in QUOTE_STATUS_LABELS ? status : undefined;
   const { supabase, profile } = await requireSession();
   await supabase.rpc("expire_overdue_quotes");
@@ -56,35 +55,6 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           </ChartRow>
         </>
       )}
-      <div className="inline-flex rounded-lg border border-line bg-white p-0.5 text-sm shadow-sm" role="tablist" aria-label="Affichage">
-        <Link href="/quotes" className={`rounded-md px-3 py-1.5 transition ${!board ? "bg-solar text-white" : "text-gray-600 hover:bg-gray-50"}`}>Liste</Link>
-        <Link href="/quotes?view=board" className={`rounded-md px-3 py-1.5 transition ${board ? "bg-solar text-white" : "text-gray-600 hover:bg-gray-50"}`}>Pipeline</Link>
-      </div>
-      {board ? (
-        <div className="grid gap-3 overflow-x-auto pb-2 md:grid-cols-4 xl:grid-cols-6">
-          {(["draft", "sent", "viewed", "accepted", "rejected", "expired"] as const).map((st) => {
-            const col = list.filter((q) => (st === "draft" ? ["draft", "pending"].includes(q.status) : q.status === st));
-            return (
-              <div key={st} className="min-w-44 rounded-2xl bg-gray-100/70 p-2">
-                <div className="mb-2 flex items-center justify-between px-2 pt-1 text-xs font-semibold uppercase tracking-wide text-gray-500"><span>{QUOTE_STATUS_LABELS[st]}</span><span className="rounded-full bg-white px-2 py-0.5">{col.length}</span></div>
-                <div className="space-y-2">
-                  {col.map((q) => {
-                    const cur = (q.quote_versions as unknown as { version: number; totals: { totalTtc?: number } }[]).find((v) => v.version === q.current_version);
-                    return (
-                      <Link key={q.id} href={`/quotes/${q.id}`} className="block rounded-xl border border-line bg-white p-3 text-sm shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                        <p className="font-medium text-solar-dark">{q.reference}</p>
-                        <p className="truncate text-xs text-gray-500">{customerName(q) ?? "—"}</p>
-                        <p className="mt-1 text-sm font-semibold">{cur?.totals?.totalTtc != null ? money(cur.totals.totalTtc, q.currency) : "—"}</p>
-                      </Link>
-                    );
-                  })}
-                  {!col.length && <p className="px-2 py-4 text-center text-xs text-gray-400">Aucun devis</p>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (<>
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filtrer par statut">
         {[["", "Tous"], ...Object.entries(QUOTE_STATUS_LABELS)].map(([k, label]) => (
           <Link key={k} href={k ? `/quotes?status=${k}` : "/quotes"} className={`rounded-full border px-3.5 py-1 transition ${(filter ?? "") === k ? "border-solar bg-solar text-white shadow-sm" : "border-line bg-white hover:border-solar hover:text-solar-dark"}`}>{label}</Link>
@@ -112,7 +82,6 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           })}
         </Table>
       )}
-      </>)}
     </div>
   );
 }

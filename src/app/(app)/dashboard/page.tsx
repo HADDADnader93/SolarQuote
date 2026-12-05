@@ -56,6 +56,25 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
   const stale = rows.filter((q) => ["sent", "viewed"].includes(q.status) && now - new Date(q.updated_at).getTime() >= 7 * DAY);
   const expiring = rows.filter((q) => ["sent", "viewed"].includes(q.status) && q.valid_until && new Date(q.valid_until).getTime() - now <= 7 * DAY && new Date(q.valid_until).getTime() >= now - DAY);
   const oldDrafts = rows.filter((q) => ["draft", "pending"].includes(q.status) && now - new Date(q.updated_at).getTime() >= 3 * DAY);
+  const [{ count: nCustomers }, { count: nProducts }, { count: nProjects }, { count: nAccounts }, { data: org }] = await Promise.all([
+    supabase.from("customers").select("id", { count: "exact", head: true }),
+    supabase.from("products").select("id", { count: "exact", head: true }),
+    supabase.from("projects").select("id", { count: "exact", head: true }),
+    supabase.from("customer_accounts").select("customer_id", { count: "exact", head: true }),
+    supabase.from("organizations").select("siret, email, phone, address").eq("id", profile.organizationId).maybeSingle(),
+  ]);
+  const steps = [
+    { done: !!(org?.siret && org?.email && org?.phone && org?.address), title: "Compléter la fiche de votre entreprise", sub: "SIRET, adresse, e-mail et téléphone apparaissent sur vos devis", href: "/settings", cta: "Compléter" },
+    { done: (nProducts ?? 0) > 0, title: "Ajouter votre matériel au catalogue", sub: "Panneaux, onduleurs, structures… avec vos prix d'achat", href: "/catalog/new", cta: "Ajouter" },
+    { done: (nCustomers ?? 0) > 0, title: "Créer votre premier client", sub: "Il pourra recevoir un accès à son espace client", href: "/customers/new", cta: "Créer" },
+    { done: (nProjects ?? 0) > 0, title: "Dimensionner un projet", sub: "Puissance, production et raccordement", href: "/projects/new", cta: "Démarrer" },
+    { done: rows.length > 0, title: "Réaliser votre premier devis", sub: "Généré automatiquement à partir de votre catalogue", href: "/quotes/new", cta: "Créer" },
+    { done: rows.some((q) => !["draft", "pending"].includes(q.status)), title: "Envoyer un devis à un client", sub: "Par e-mail, avec un lien vers son espace", href: "/quotes?status=draft", cta: "Envoyer" },
+    { done: (nAccounts ?? 0) > 0, title: "Donner accès à l'espace client", sub: "Le client consulte et accepte son devis en ligne", href: "/customers", cta: "Inviter" },
+  ];
+  const doneCount = steps.filter((x) => x.done).length;
+  const nextStep = steps.find((x) => !x.done);
+  const pct = Math.round((doneCount / steps.length) * 100);
   const { data: tk } = await supabase.from("service_tickets").select("id, status, due_at");
   const lateTickets = (tk ?? []).filter((t) => !isFinal(t.status as Status) && isOverdue(t as never)).length;
   const todo = [
@@ -99,6 +118,35 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
         )}
       </div>
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
+
+      {nextStep && (
+        <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm" aria-label="Démarrage">
+          <div className="flex flex-wrap items-center gap-5 bg-gradient-to-r from-solar-soft to-white p-5">
+            <div className="relative h-16 w-16 shrink-0">
+              <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e5e7eb" strokeWidth="3.5" />
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--brand-primary, #16a34a)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${pct} 100`} pathLength={100} className="ring-grow" />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">{pct} %</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-semibold text-gray-800">Bienvenue ! Lancez votre activité en {steps.length - doneCount} étape{steps.length - doneCount > 1 ? "s" : ""}</h2>
+              <p className="text-sm text-gray-500">{doneCount} sur {steps.length} réalisées. Chaque étape se valide automatiquement.</p>
+            </div>
+            <Link href={nextStep.href} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-solar-dark">{nextStep.cta} →</Link>
+          </div>
+          <ol className="divide-y divide-line border-t border-line">
+            {steps.map((x) => (
+              <li key={x.title}>
+                <Link href={x.href} className="flex items-center gap-3 px-5 py-3 transition hover:bg-solar-soft/60">
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${x.done ? "bg-solar text-white" : "border border-gray-300 text-transparent"}`}>✓</span>
+                  <span className="min-w-0 flex-1"><span className={`block text-sm font-medium ${x.done ? "text-gray-400 line-through" : ""}`}>{x.title}</span><span className="block text-xs text-gray-500">{x.sub}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="fade-up rounded-2xl border border-line bg-white shadow-sm" aria-label="À traiter">
         <h2 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />À traiter aujourd&apos;hui</h2>
