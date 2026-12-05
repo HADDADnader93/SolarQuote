@@ -43,7 +43,6 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
 
   // Les statuts « Consulté » et « Expiré » sont automatiques ; seuls les cas hors application restent manuels.
   const MANUAL: Partial<Record<QuoteStatus, [string, string]>> = {
-    sent: ["Enregistrer comme envoyé (remis en main propre, courrier…)", "Enregistrer ce devis comme envoyé ? Cette version sera verrouillée : toute modification créera une nouvelle version."],
     accepted: ["Enregistrer l'accord du client (reçu hors application)", "Marquer ce devis comme accepté ? Il ne sera plus modifiable."],
     rejected: ["Enregistrer le refus du client", "Marquer ce devis comme refusé ?"],
   };
