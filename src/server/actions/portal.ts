@@ -28,14 +28,19 @@ export async function inviteCustomer(customerId: string): Promise<FormState> {
     redirectTo: `${site}/auth/confirm?next=/set-password`,
   });
   if (error || !data.user) {
-    return { error: /already|registered/i.test(error?.message ?? "") ? "Cette adresse e-mail possède déjà un compte." : "Invitation impossible." };
+    console.error("inviteCustomer: invitation Supabase refusée", error);
+    const msg = error?.message ?? "";
+    if (/already|registered/i.test(msg)) return { error: "Cette adresse e-mail possède déjà un compte." };
+    if (/rate limit/i.test(msg)) return { error: "Limite d'envoi d'e-mails Supabase atteinte : patientez ou configurez un SMTP (Authentication → SMTP)." };
+    return { error: `Invitation refusée par Supabase : ${msg || "erreur inconnue"}` };
   }
   const { error: ae } = await admin.from("customer_accounts").insert({
     organization_id: c.organization_id, customer_id: c.id, auth_user_id: data.user.id, email: c.email,
   });
   if (ae) {
+    console.error("inviteCustomer: création du compte client impossible", ae);
     await admin.auth.admin.deleteUser(data.user.id);
-    return { error: "Invitation impossible." };
+    return { error: `Compte client non créé : ${ae.message}` };
   }
   revalidatePath(`/customers/${customerId}`);
   return { message: `Invitation envoyée à ${c.email}.` };
