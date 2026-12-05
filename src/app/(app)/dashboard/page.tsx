@@ -6,7 +6,6 @@ import { getSubscription } from "@/server/services/org-context";
 import { computeDashboardStats, type QuoteRow } from "@/server/services/dashboard-stats";
 import { isCurrency, money } from "@/lib/constants";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
-import { BarList } from "@/components/ui/stats";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
 import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 
@@ -93,10 +92,6 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
     { n: lateTickets, title: "Tickets SAV en retard", sub: "Échéance dépassée", href: "/service", tone: "red" },
   ].filter((t) => t.n > 0);
   const TODO_TONE: Record<string, string> = { amber: "bg-amber-100 text-amber-800", red: "bg-rose-100 text-rose-700", blue: "bg-sky-100 text-sky-700" };
-  const openValue = ["draft", "pending", "sent", "viewed", "accepted"].map((st) => ({
-    label: QUOTE_STATUS_LABELS[st as keyof typeof QUOTE_STATUS_LABELS] ?? st,
-    value: Math.round(rows.filter((q) => q.status === st && (q.currency ?? "EUR") === currency).reduce((a, q) => a + Number(q.total_ht || 0), 0)),
-  }));
 
   const pipeline = [
     { label: "Devis au total", href: "/quotes", value: s.total, tone: "bg-gray-100 text-gray-700", bar: "bg-gray-400", icon: "M4 6h16M4 12h16M4 18h10" },
@@ -211,7 +206,6 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
 
       {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
 
-      {stats && <BarList title={`Valeur du pipeline par statut (HT, ${currency})`} data={openValue} unit={` ${currency}`} />}
 
       {stats && <section className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
