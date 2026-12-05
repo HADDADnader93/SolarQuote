@@ -16,3 +16,9 @@ body {
   color: #111827;
   font-family: var(--brand-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
 }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes bar-grow { from { width: 0; } }
+.fade-up { opacity: 0; animation: fade-up 0.5s ease-out forwards; }
+.bar-grow { animation: bar-grow 1s ease-out 0.4s backwards; }
+@media (prefers-reduced-motion: reduce) { .fade-up, .bar-grow { animation: none; opacity: 1; } }

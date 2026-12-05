@@ -47,18 +47,21 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
   const eur = (v: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
   const s = computeDashboardStats(rows, currency);
 
-  const advanced = ["Chiffre d'affaires potentiel (HT)", "Devis acceptés (HT)", "Marge estimée", "Taux de conversion"];
-  const cards = [
-    { label: "Devis au total", href: "/quotes", value: String(s.total) },
-    { label: "Brouillons", href: "/quotes?status=draft", value: String(s.draft) },
-    { label: "Envoyés", href: "/quotes?status=sent", value: String(s.sent) },
-    { label: "Acceptés", href: "/quotes?status=accepted", value: String(s.accepted) },
-    { label: "Refusés", href: "/quotes?status=rejected", value: String(s.rejected) },
-    { label: "Chiffre d'affaires potentiel (HT)", href: "/quotes", value: eur(s.potentialRevenue) },
-    { label: "Devis acceptés (HT)", href: "/quotes?status=accepted", value: eur(s.acceptedTotal) },
-    { label: "Marge estimée", href: "/quotes?status=accepted", value: eur(s.estimatedMargin) },
-    { label: "Taux de conversion", href: "/quotes", value: `${(s.conversionRate * 100).toFixed(0)} %` },
-  ].filter((c) => stats || !advanced.includes(c.label));
+  const pipeline = [
+    { label: "Devis au total", href: "/quotes", value: s.total, tone: "bg-gray-100 text-gray-700", bar: "bg-gray-400", icon: "M4 6h16M4 12h16M4 18h10" },
+    { label: "Brouillons", href: "/quotes?status=draft", value: s.draft, tone: "bg-slate-100 text-slate-700", bar: "bg-slate-400", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" },
+    { label: "Envoyés", href: "/quotes?status=sent", value: s.sent, tone: "bg-sky-100 text-sky-700", bar: "bg-sky-500", icon: "M22 2L11 13M22 2l-7 20-4-9-9-4z" },
+    { label: "Acceptés", href: "/quotes?status=accepted", value: s.accepted, tone: "bg-emerald-100 text-emerald-700", bar: "bg-emerald-500", icon: "M20 6L9 17l-5-5" },
+    { label: "Refusés", href: "/quotes?status=rejected", value: s.rejected, tone: "bg-rose-100 text-rose-700", bar: "bg-rose-500", icon: "M18 6L6 18M6 6l12 12" },
+  ];
+  const kpis = stats
+    ? [
+        { label: "Chiffre d'affaires potentiel (HT)", value: eur(s.potentialRevenue) },
+        { label: "Devis acceptés (HT)", value: eur(s.acceptedTotal) },
+        { label: "Marge estimée", value: eur(s.estimatedMargin) },
+        { label: "Taux de conversion", value: `${(s.conversionRate * 100).toFixed(0)} %`, ratio: s.conversionRate },
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
@@ -74,11 +77,35 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       </div>
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Statistiques">
-        {cards.map((c) => (
-          <Link key={c.label} href={c.href} className="block rounded-xl border border-line bg-white p-5 shadow-sm transition hover:border-solar hover:shadow-md">
-            <p className="text-sm text-gray-500">{c.label}</p>
-            <p className="mt-2 text-2xl font-semibold">{c.value}</p>
+      {kpis.length > 0 && (
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs">
+          {kpis.map((k, i) => (
+            <div key={k.label} style={{ animationDelay: `${i * 80}ms` }} className="fade-up relative overflow-hidden rounded-2xl bg-gradient-to-br from-solar to-solar-dark p-5 text-white shadow-md">
+              <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
+              <p className="text-xs font-medium uppercase tracking-wide text-white/80">{k.label}</p>
+              <p className="mt-3 text-3xl font-semibold tabular-nums">{k.value}</p>
+              {k.ratio !== undefined && (
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/25">
+                  <div className="bar-grow h-full rounded-full bg-white" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} />
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Suivi des devis">
+        {pipeline.map((c, i) => (
+          <Link key={c.label} href={c.href} style={{ animationDelay: `${(i + 4) * 80}ms` }} className="fade-up group relative block overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+            <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} />
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-gray-500">{c.label}</p>
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full ${c.tone}`}>
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
+              </span>
+            </div>
+            <p className="mt-3 text-3xl font-semibold tabular-nums">{c.value}</p>
+            <p className="mt-2 text-xs text-gray-400 transition group-hover:text-solar-dark">Voir la liste →</p>
           </Link>
         ))}
       </section>
