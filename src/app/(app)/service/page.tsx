@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/auth/session";
 import { avgResolutionHours, fmtDateTime, isFinal, isOverdue, KINDS, PRIORITIES, STATUSES, ticketRef, type Kind, type Priority, type Status } from "@/lib/service/tickets";
 import { loadPeople } from "@/server/queries/service";
+import { ServiceFilters } from "@/components/forms/service-filters";
 import { Card, Empty, Loading, Table } from "@/components/ui/layout-bits";
 import { ChartRow, count, Donut, StatGrid, BarList } from "@/components/ui/stats";
 
@@ -40,7 +41,6 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   );
   const load = people.map((p) => ({ ...p, n: open.filter((t) => t.assigned_to === p.value).length, late: overdue.filter((t) => t.assigned_to === p.value).length })).filter((p) => p.n > 0);
   const unassigned = open.filter((t) => !t.assigned_to).length;
-  const sel = "rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25";
 
   return (
     <div className="space-y-6">
@@ -66,21 +66,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         )}
       </Card>
 
-      <form className="flex flex-wrap gap-2" aria-label="Filtres">
-        <select name="status" defaultValue={status} className={sel} aria-label="Statut">
-          <option value="active">Actifs</option><option value="all">Tous</option>
-          {Object.entries(STATUSES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <select name="priority" defaultValue={prio} className={sel} aria-label="Priorité">
-          <option value="">Toutes priorités</option>
-          {Object.entries(PRIORITIES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <select name="assignee" defaultValue={assignee} className={sel} aria-label="Assigné">
-          <option value="">Tous</option><option value="me">Mes tickets</option><option value="none">Non assignés</option>
-          {people.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-        </select>
-        <button className="rounded-lg border border-line bg-white px-4 text-sm">Filtrer</button>
-      </form>
+      <ServiceFilters people={people} />
 
       {!rows.length ? <Empty>Aucun ticket.</Empty> : (
         <Table head={["Réf.", "Titre", "Client", "Type", "Priorité", "Statut", "Assigné", "Échéance"]}>
