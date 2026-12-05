@@ -4,7 +4,7 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 
 const inputCls =
-  "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/30";
+  "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition placeholder:text-gray-400 hover:border-gray-300 focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25";
 
 export function FieldWrap({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -63,15 +63,15 @@ export function SubmitButton({ children, danger }: { children: React.ReactNode; 
     <button
       type="submit"
       disabled={pending}
-      className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${danger ? "bg-red-600 hover:bg-red-700" : "bg-solar hover:bg-solar-dark"}`}
+      className={`rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-60 ${danger ? "bg-red-600 hover:bg-red-700" : "bg-solar hover:bg-solar-dark hover:shadow-md"}`}
     >
       {pending ? "Patientez…" : children}
     </button>
   );
 }
 
-export const buttonCls = "inline-flex items-center gap-2 rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark";
-export const ghostCls = "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50";
+export const buttonCls = "inline-flex items-center gap-2 rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-solar-dark hover:shadow-md active:scale-[0.98] disabled:opacity-60";
+export const ghostCls = "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60";
 
 export function LinkButton({ href, children, ghost }: { href: string; children: React.ReactNode; ghost?: boolean }) {
   return (

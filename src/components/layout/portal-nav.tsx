@@ -15,7 +15,7 @@ const NAV = [
 export function PortalNav({ brand, customer }: { brand: { name: string; logoUrl: string | null; tagline: string | null }; customer: string }) {
   const pathname = usePathname();
   return (
-    <header className="border-b border-line bg-white">
+    <header className="sticky top-0 z-10 border-b border-line bg-white/80 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <div className="flex items-center gap-2">
           {brand.logoUrl ? (
@@ -33,7 +33,7 @@ export function PortalNav({ brand, customer }: { brand: { name: string; logoUrl:
           {NAV.map(({ href, label, icon: Icon, exact }) => {
             const active = exact ? pathname === href : pathname.startsWith(href);
             return (
-              <Link key={href} href={href} className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${active ? "bg-solar-soft font-medium text-solar-dark" : "text-gray-600 hover:bg-gray-100"}`}>
+              <Link key={href} href={href} className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition ${active ? "bg-solar-soft font-medium text-solar-dark" : "text-gray-600 hover:bg-gray-100"}`}>
                 <Icon className="h-4 w-4" aria-hidden />
                 {label}
               </Link>

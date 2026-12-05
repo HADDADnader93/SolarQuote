@@ -2,9 +2,9 @@ import { Suspense } from "react";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="fade-up flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
       <div>
-        <h1 className="text-2xl font-semibold text-solar-dark">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-solar-dark">{title}</h1>
         {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
       </div>
       <div className="flex flex-wrap gap-2">{actions}</div>
@@ -14,31 +14,31 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Card({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-white shadow-sm">
-      {title && <h2 className="border-b border-line p-4 font-medium">{title}</h2>}
-      <div className="p-4">{children}</div>
+    <section className="fade-up rounded-2xl border border-line bg-white shadow-sm">
+      {title && <h2 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />{title}</h2>}
+      <div className="p-5">{children}</div>
     </section>
   );
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="py-6 text-center text-sm text-gray-500">{children}</p>;
+  return <p className="rounded-xl border border-dashed border-line py-10 text-center text-sm text-gray-500">{children}</p>;
 }
 
 export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
+    <div className="fade-up overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
       <table className="w-full text-left text-sm">
-        <thead className="bg-surface text-xs uppercase text-gray-500">
+        <thead className="bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500">
           <tr>
             {head.map((h) => (
-              <th key={h} className="px-4 py-3 font-medium">
+              <th key={h} className="px-4 py-3 font-semibold">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-t [&>tr]:border-line">{children}</tbody>
+        <tbody className="[&>tr]:border-t [&>tr]:border-line [&>tr]:transition-colors [&>tr:hover]:bg-solar-soft/60">{children}</tbody>
       </table>
     </div>
   );
@@ -53,8 +53,8 @@ export function Dl({ items }: { items: [string, React.ReactNode][] }) {
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
       {items.map(([k, v]) => (
         <div key={k}>
-          <dt className="text-xs uppercase text-gray-500">{k}</dt>
-          <dd className="text-sm">{v || "—"}</dd>
+          <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">{k}</dt>
+          <dd className="text-sm font-medium text-gray-800">{v || "—"}</dd>
         </div>
       ))}
     </dl>

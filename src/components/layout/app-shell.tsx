@@ -34,11 +34,11 @@ export function AppShell({
   return (
     <div className="min-h-screen lg:flex">
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-64 transform bg-solar-dark text-white transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-64 transform bg-gradient-to-b from-solar-dark to-black/90 text-white shadow-xl transition-transform lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center gap-2 px-5">
+        <div className="flex h-16 items-center gap-2 border-b border-white/10 px-5">
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={brand.logoUrl} alt="" className="h-9 max-w-[2.5rem] rounded bg-white/90 object-contain p-0.5" />
@@ -58,11 +58,12 @@ export function AppShell({
                 key={href}
                 href={href}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
-                  active ? "bg-white/15 font-medium" : "text-white/80 hover:bg-white/10"
+                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                  active ? "bg-white/15 font-medium shadow-inner" : "text-white/70 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon className="h-5 w-5" aria-hidden />
+                {active && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-white" />}
+                <Icon className="h-5 w-5 transition group-hover:scale-110" aria-hidden />
                 {label}
               </Link>
             );
@@ -72,7 +73,7 @@ export function AppShell({
       {open && <div className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-line bg-white px-4 lg:px-8">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-line bg-white/80 px-4 backdrop-blur lg:px-8">
           <button
             type="button"
             className="rounded-lg p-2 hover:bg-gray-100 lg:hidden"
@@ -98,7 +99,7 @@ export function AppShell({
             </form>
           </div>
         </header>
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8">{children}</main>
       </div>
     </div>
   );
