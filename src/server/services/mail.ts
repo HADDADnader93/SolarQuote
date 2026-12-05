@@ -8,6 +8,12 @@ export function mailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+// EMAIL_FROM peut être une adresse seule ou « Nom <adresse> » : on n'en garde que l'adresse.
+function fromAddress() {
+  const raw = process.env.EMAIL_FROM ?? "";
+  return raw.match(/<([^<>]+)>/)?.[1] ?? raw.replace(/^["']|["']$/g, "").trim();
+}
+
 type Mail = {
   to: string;
   subject: string;
@@ -20,7 +26,7 @@ type Mail = {
 export async function sendMail(m: Mail): Promise<{ error?: string }> {
   if (!mailConfigured()) return { error: "L'envoi d'e-mails n'est pas configuré (RESEND_API_KEY / EMAIL_FROM)." };
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-    from: `${m.fromName.replace(/[<>"]/g, "")} <${process.env.EMAIL_FROM}>`,
+    from: `${m.fromName.replace(/[<>"]/g, "")} <${fromAddress()}>`,
     to: m.to,
     replyTo: m.replyTo || undefined,
     subject: m.subject,
