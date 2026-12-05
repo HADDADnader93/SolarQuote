@@ -5,7 +5,7 @@ import { loadPeople } from "@/server/queries/service";
 import { ServiceFilters } from "@/components/forms/service-filters";
 import { PriorityPill, TicketStatusPill } from "@/components/ui/status-badge";
 import { Card, Empty, Loading, Table } from "@/components/ui/layout-bits";
-import { StatGrid } from "@/components/ui/stats";
+import { ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function Page(props: PageProps<"/service">) {
   return <Loading><Content searchParams={props.searchParams} /></Loading>;
@@ -49,6 +49,9 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
         { label: "Urgents ouverts", value: urgent.length, tone: urgent.length ? "amber" : "green" },
         { label: "Délai moyen de résolution", value: avg == null ? "—" : `${avg} h`, tone: "gray" },
       ]} />
+      <ChartRow>
+        <Donut title="Tickets par statut" centerLabel="tickets" data={count(all, (t) => t.status, STATUSES)} />
+      </ChartRow>
 
       <Card title="Charge par technicien (tickets ouverts)">
         {!load.length && !unassigned ? <Empty>Aucun ticket ouvert.</Empty> : (

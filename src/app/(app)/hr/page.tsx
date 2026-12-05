@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/auth/session";
 import { CONTRACTS, type Contract } from "@/lib/hr/leave";
 import { Empty, Loading, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
-import { StatGrid } from "@/components/ui/stats";
+import { ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function Page() {
   return <Loading><Content /></Loading>;
@@ -27,6 +27,9 @@ async function Content() {
             { label: "Inactifs", value: data.length - active, tone: "gray" },
             { label: "Services", value: new Set(data.filter((e) => e.is_active && e.department).map((e) => e.department)).size, tone: "blue" },
           ]} />
+          <ChartRow>
+            <Donut title="Types de contrat" centerLabel="actifs" data={count(data.filter((e) => e.is_active), (e) => e.contract_type, CONTRACTS)} />
+          </ChartRow>
         </>
       )}
       {error ? <p role="alert" className="text-sm text-red-700">Chargement impossible.</p> : !data?.length ? <Empty>Aucun salarié.</Empty> : (

@@ -7,7 +7,7 @@ import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { StatGrid } from "@/components/ui/stats";
+import { ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function QuotesPage(props: PageProps<"/quotes">) {
   return (
@@ -48,6 +48,9 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
             { label: "Acceptés", value: n(["accepted"]), tone: "green" },
             { label: "Taux d'acceptation", value: decided ? Math.round((n(["accepted"]) / decided) * 100) : 0, suffix: " %", tone: "amber", hint: "Acceptés / (acceptés + refusés)" },
           ]} />
+          <ChartRow>
+            <Donut title="Répartition par statut" centerLabel="devis" data={count(list, (q) => q.status, QUOTE_STATUS_LABELS)} />
+          </ChartRow>
         </>
       )}
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filtrer par statut">

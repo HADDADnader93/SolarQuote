@@ -4,7 +4,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { eur, PRODUCT_CATEGORIES } from "@/lib/constants";
 import { Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
-import { StatGrid } from "@/components/ui/stats";
+import { ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
 
 export default function CatalogPage(props: PageProps<"/catalog">) {
   return (
@@ -53,6 +53,9 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
             { label: "Catégories utilisées", value: new Set(data.map((p) => p.category)).size, tone: "blue" },
             { label: "Marque(s)", value: new Set(data.map((p) => p.brand).filter(Boolean)).size, tone: "amber" },
           ]} />
+          <ChartRow>
+            <Donut title="Produits par catégorie" centerLabel="produits" data={count(data, (p) => p.category).slice(0, 8)} />
+          </ChartRow>
         </>
       )}
       <form className="flex flex-wrap gap-2">
