@@ -61,16 +61,25 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("projects").select("id", { count: "exact", head: true }),
     supabase.from("customer_accounts").select("customer_id", { count: "exact", head: true }),
-    supabase.from("organizations").select("siret, email, phone, address").eq("id", profile.organizationId).maybeSingle(),
+    supabase.from("organizations").select("siret, vat_number, email, phone, address, city").eq("id", profile.organizationId).maybeSingle(),
   ]);
+  const reqMissing = [["e-mail", org?.email], ["téléphone", org?.phone], ["adresse", org?.address], ["ville", org?.city]].filter(([, v]) => !String(v ?? "").trim()).map(([l]) => l as string);
+  const optMissing = [["SIRET", org?.siret], ["n° de TVA", org?.vat_number]].filter(([, v]) => !String(v ?? "").trim()).map(([l]) => l as string);
   const steps = [
-    { done: !!(org?.siret && org?.email && org?.phone && org?.address), title: "Compléter la fiche de votre entreprise", sub: "SIRET, adresse, e-mail et téléphone apparaissent sur vos devis", href: "/settings", cta: "Compléter" },
-    { done: (nProducts ?? 0) > 0, title: "Ajouter votre matériel au catalogue", sub: "Panneaux, onduleurs, structures… avec vos prix d'achat", href: "/catalog/new", cta: "Ajouter" },
-    { done: (nCustomers ?? 0) > 0, title: "Créer votre premier client", sub: "Il pourra recevoir un accès à son espace client", href: "/customers/new", cta: "Créer" },
-    { done: (nProjects ?? 0) > 0, title: "Dimensionner un projet", sub: "Puissance, production et raccordement", href: "/projects/new", cta: "Démarrer" },
-    { done: rows.length > 0, title: "Réaliser votre premier devis", sub: "Généré automatiquement à partir de votre catalogue", href: "/quotes/new", cta: "Créer" },
-    { done: rows.some((q) => !["draft", "pending"].includes(q.status)), title: "Envoyer un devis à un client", sub: "Par e-mail, avec un lien vers son espace", href: "/quotes?status=draft", cta: "Envoyer" },
-    { done: (nAccounts ?? 0) > 0, title: "Donner accès à l'espace client", sub: "Le client consulte et accepte son devis en ligne", href: "/customers", cta: "Inviter" },
+    {
+      done: reqMissing.length === 0,
+      title: reqMissing.length === 0 ? "Fiche entreprise renseignée" : "Compléter la fiche de votre entreprise",
+      sub: reqMissing.length === 0
+        ? optMissing.length ? `Informations essentielles saisies. Facultatif : ${optMissing.join(" et ")}` : "Toutes les informations sont saisies"
+        : `Il manque : ${reqMissing.join(", ")}`,
+      href: "/settings", cta: "Compléter",
+    },
+    { done: (nProducts ?? 0) > 0, title: (nProducts ?? 0) > 0 ? "Catalogue démarré" : "Ajouter votre matériel au catalogue", sub: (nProducts ?? 0) > 0 ? `${nProducts} produit${(nProducts ?? 0) > 1 ? "s" : ""} enregistré${(nProducts ?? 0) > 1 ? "s" : ""}` : "Panneaux, onduleurs, structures… avec vos prix d'achat", href: "/catalog/new", cta: "Ajouter" },
+    { done: (nCustomers ?? 0) > 0, title: (nCustomers ?? 0) > 0 ? "Premier client créé" : "Créer votre premier client", sub: (nCustomers ?? 0) > 0 ? `${nCustomers} client${(nCustomers ?? 0) > 1 ? "s" : ""} dans votre portefeuille` : "Il pourra recevoir un accès à son espace client", href: "/customers/new", cta: "Créer" },
+    { done: (nProjects ?? 0) > 0, title: (nProjects ?? 0) > 0 ? "Projet dimensionné" : "Dimensionner un projet", sub: (nProjects ?? 0) > 0 ? `${nProjects} projet${(nProjects ?? 0) > 1 ? "s" : ""} créé${(nProjects ?? 0) > 1 ? "s" : ""}` : "Puissance, production et raccordement", href: "/projects/new", cta: "Démarrer" },
+    { done: rows.length > 0, title: rows.length > 0 ? "Premier devis réalisé" : "Réaliser votre premier devis", sub: rows.length > 0 ? `${rows.length} devis créé${rows.length > 1 ? "s" : ""}` : "Généré automatiquement à partir de votre catalogue", href: "/quotes/new", cta: "Créer" },
+    { done: rows.some((q) => !["draft", "pending"].includes(q.status)), title: rows.some((q) => !["draft", "pending"].includes(q.status)) ? "Premier devis envoyé" : "Envoyer un devis à un client", sub: rows.some((q) => !["draft", "pending"].includes(q.status)) ? "Votre client l'a reçu" : "Par e-mail, avec un lien vers son espace", href: "/quotes?status=draft", cta: "Envoyer" },
+    { done: (nAccounts ?? 0) > 0, title: (nAccounts ?? 0) > 0 ? "Espace client activé" : "Donner accès à l'espace client", sub: (nAccounts ?? 0) > 0 ? "Vos clients peuvent consulter et accepter en ligne" : "Le client consulte et accepte son devis en ligne", href: "/customers", cta: "Inviter" },
   ];
   const doneCount = steps.filter((x) => x.done).length;
   const nextStep = steps.find((x) => !x.done);
