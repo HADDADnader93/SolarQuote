@@ -2,7 +2,7 @@
 -- Il n'a AUCUN accès direct aux tables : tout passe par des fonctions SECURITY DEFINER
 -- qui ne renvoient que ses données, sans coûts ni marges.
 
-create table customer_accounts (
+create table if not exists customer_accounts (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations(id) on delete cascade,
   customer_id uuid not null references customers(id) on delete cascade,
@@ -13,16 +13,20 @@ create table customer_accounts (
   unique (auth_user_id),
   unique (customer_id)
 );
-create index customer_accounts_org_idx on customer_accounts(organization_id);
+create index if not exists customer_accounts_org_idx on customer_accounts(organization_id);
 
 alter table customer_accounts enable row level security;
+drop policy if exists customer_accounts_staff_select on customer_accounts;
 create policy customer_accounts_staff_select on customer_accounts for select
   using (organization_id in (select current_org_ids()));
+drop policy if exists customer_accounts_own_select on customer_accounts;
 create policy customer_accounts_own_select on customer_accounts for select
   using (auth_user_id = auth.uid());
+drop policy if exists customer_accounts_staff_update on customer_accounts;
 create policy customer_accounts_staff_update on customer_accounts for update
   using (has_role(organization_id, array['admin','commercial']::user_role[]))
   with check (has_role(organization_id, array['admin','commercial']::user_role[]));
+drop policy if exists customer_accounts_staff_delete on customer_accounts;
 create policy customer_accounts_staff_delete on customer_accounts for delete
   using (has_role(organization_id, array['admin','commercial']::user_role[]));
 
