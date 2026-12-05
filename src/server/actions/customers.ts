@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { inviteCustomer } from "./portal";
 import { customerSchema } from "@/lib/validation/schemas";
 import { dbError, FORBIDDEN, type FormState, writerSession, zodState } from "./helpers";
 
@@ -24,6 +25,7 @@ export async function saveCustomer(id: string | null, _: FormState, fd: FormData
       .single();
     if (error) return { error: "Enregistrement impossible." };
     customerId = data.id;
+    if (fd.get("invite_portal") === "on" && parsed.data.email) await inviteCustomer(data.id);
   }
   revalidatePath("/customers");
   redirect(`/customers/${customerId}`);

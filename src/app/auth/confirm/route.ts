@@ -10,10 +10,18 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/dashboard";
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
-  if (tokenHash && type) {
+  const code = searchParams.get("code");
+  try {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(safeNext, request.url));
+    if (tokenHash && type) {
+      const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+      if (!error) return NextResponse.redirect(new URL(safeNext, request.url));
+    } else if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!error) return NextResponse.redirect(new URL(safeNext, request.url));
+    }
+  } catch (e) {
+    console.error("auth/confirm", e);
   }
   return NextResponse.redirect(new URL("/login?error=invalid-link", request.url));
 }

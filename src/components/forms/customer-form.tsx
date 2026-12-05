@@ -31,6 +31,12 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
         <Input label="SIRET (entreprises)" name="siret" inputMode="numeric" defaultValue={v("siret")} error={e.siret} />
       </div>
       <Textarea label="Informations complémentaires" name="notes" defaultValue={v("notes")} error={e.notes} />
+      {!id && (
+        <label className="flex items-center gap-2 text-sm text-gray-700">
+          <input type="checkbox" name="invite_portal" defaultChecked className="h-4 w-4" />
+          Envoyer au client une invitation par e-mail pour accéder à son espace (nécessite un e-mail)
+        </label>
+      )}
       <SubmitButton>Enregistrer</SubmitButton>
     </form>
   );
