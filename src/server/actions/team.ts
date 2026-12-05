@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSession, type Role } from "@/lib/auth/session";
 import { hasFeature } from "@/lib/billing/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { inviteRedirect, sendAccessLink } from "@/server/services/invites";
 import { audit } from "@/server/queries/settings";
 import { getSubscription } from "@/server/services/org-context";
 
@@ -38,7 +39,7 @@ export async function inviteMember(input: unknown): Promise<Res> {
 
   const { data, error } = await admin.auth.admin.inviteUserByEmail(p.data.email, {
     data: { full_name: p.data.full_name },
-    redirectTo: `${site}/auth/confirm?next=/set-password`,
+    redirectTo: inviteRedirect(),
   });
   if (error || !data.user) {
     return { error: /already|registered/i.test(error?.message ?? "") ? "Cette adresse possède déjà un compte." : "Invitation impossible." };
@@ -67,6 +68,16 @@ async function activeAdminCount(orgId: string) {
 async function target(orgId: string, id: string) {
   const { data } = await createAdminClient().from("profiles").select("id, role, is_active, auth_user_id").eq("id", id).eq("organization_id", orgId).maybeSingle();
   return data;
+}
+
+export async function resendMemberInvite(profileId: string): Promise<Res> {
+  const ctx = await adminCtx();
+  if ("error" in ctx) return ctx;
+  const t = await target(ctx.s.profile.organizationId, profileId);
+  if (!t) return { error: "Membre introuvable." };
+  if (!t.is_active) return { error: "Ce membre est désactivé." };
+  const r = await sendAccessLink(createAdminClient(), t.auth_user_id);
+  return r.error ? r : { message: "Nouveau lien envoyé." };
 }
 
 export async function changeMemberRole(profileId: string, role: string): Promise<Res> {

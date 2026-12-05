@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { changeMemberRole, inviteMember, setMemberActive } from "@/server/actions/team";
+import { changeMemberRole, inviteMember, resendMemberInvite, setMemberActive } from "@/server/actions/team";
 import { ROLE_LABELS, type Role } from "@/lib/auth/roles";
 import { ErrorBox, ghostCls } from "@/components/ui/primitives";
 
@@ -37,6 +37,9 @@ export function TeamManager({ members, selfId, allowed }: { members: Member[]; s
                 onChange={(e) => run(() => changeMemberRole(m.id, e.target.value))} className="rounded-lg border border-line px-2 py-1">
                 {opts.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
+              {m.id !== selfId && allowed && m.is_active && (
+                <button type="button" disabled={pending} className={ghostCls} onClick={() => run(() => resendMemberInvite(m.id))}>Renvoyer le lien</button>
+              )}
               {m.id !== selfId && allowed && (
                 <button type="button" disabled={pending} className={ghostCls} onClick={() => run(() => setMemberActive(m.id, !m.is_active))}>{m.is_active ? "Désactiver" : "Réactiver"}</button>
               )}

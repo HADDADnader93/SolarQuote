@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePortal } from "@/lib/auth/portal";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { inviteRedirect, sendAccessLink } from "@/server/services/invites";
 import { KINDS } from "@/lib/service/tickets";
 import { FORBIDDEN, type FormState, writerSession } from "./helpers";
 
@@ -25,7 +26,7 @@ export async function inviteCustomer(customerId: string): Promise<FormState> {
   const admin = createAdminClient();
   const { data, error } = await admin.auth.admin.inviteUserByEmail(c.email, {
     data: { full_name: c.name, portal: true },
-    redirectTo: `${site}/auth/confirm?next=/set-password`,
+    redirectTo: inviteRedirect(),
   });
   if (error || !data.user) {
     console.error("inviteCustomer: invitation Supabase refusée", error);
@@ -70,9 +71,19 @@ async function linkExistingUser(
     organization_id: c.organization_id, customer_id: c.id, auth_user_id: user.id, email: c.email,
   });
   if (error) return { error: `Compte client non créé : ${error.message}` };
-  await admin.auth.resetPasswordForEmail(c.email!, { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/set-password` });
+  await sendAccessLink(admin, user.id);
   revalidatePath(`/customers/${c.id}`);
   return { message: `Compte existant rattaché à ${c.email}. Un e-mail pour définir le mot de passe a été envoyé.` };
+}
+
+export async function resendCustomerAccess(customerId: string): Promise<FormState> {
+  const s = await writerSession();
+  if (!s) return FORBIDDEN;
+  const { data: acc } = await s.supabase.from("customer_accounts").select("auth_user_id, email, is_active").eq("customer_id", customerId).maybeSingle();
+  if (!acc) return { error: "Ce client n'a pas encore de compte." };
+  if (!acc.is_active) return { error: "L'accès est suspendu : réactivez-le d'abord." };
+  const r = await sendAccessLink(createAdminClient(), acc.auth_user_id);
+  return r.error ? r : { message: `Nouveau lien envoyé à ${acc.email}.` };
 }
 
 export async function setCustomerAccess(customerId: string, active: boolean): Promise<FormState> {

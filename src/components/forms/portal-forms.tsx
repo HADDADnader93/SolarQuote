@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { addPortalComment, createPortalTicket, inviteCustomer, removeCustomerAccess, respondToQuote, setCustomerAccess } from "@/server/actions/portal";
+import { addPortalComment, createPortalTicket, inviteCustomer, removeCustomerAccess, resendCustomerAccess, respondToQuote, setCustomerAccess } from "@/server/actions/portal";
 import type { FormState } from "@/server/actions/helpers";
 import { KINDS } from "@/lib/service/tickets";
 import { ErrorBox, Input, Select, SubmitButton, Textarea } from "@/components/ui/primitives";
@@ -90,6 +90,7 @@ export function CustomerAccess({ customerId, email, account }: { customerId: str
             Compte : <strong>{account.email}</strong> · {account.is_active ? <span className="text-green-700">accès actif</span> : <span className="text-orange-700">accès suspendu</span>}
           </p>
           <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={pending || !account.is_active} className={btn} onClick={() => run(() => resendCustomerAccess(customerId))}>Renvoyer le lien d&apos;accès</button>
             <button type="button" disabled={pending} className={btn} onClick={() => run(() => setCustomerAccess(customerId, !account.is_active))}>
               {account.is_active ? "Suspendre l'accès" : "Réactiver l'accès"}
             </button>

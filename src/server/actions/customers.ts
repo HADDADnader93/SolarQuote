@@ -2,9 +2,32 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { inviteCustomer } from "./portal";
 import { customerSchema } from "@/lib/validation/schemas";
 import { dbError, FORBIDDEN, type FormState, writerSession, zodState } from "./helpers";
+
+// Garde le compte de connexion du client synchronisé avec sa fiche (e-mail, nom).
+async function syncPortalAccount(supabase: SupabaseClient, customerId: string, name: string, email: string | undefined): Promise<FormState | null> {
+  const { data: acc } = await supabase.from("customer_accounts").select("auth_user_id, email").eq("customer_id", customerId).maybeSingle();
+  if (!acc) return null;
+  if (!email) return { error: "Ce client a un accès au portail : supprimez l'accès avant de retirer son e-mail." };
+  const admin = createAdminClient();
+  const emailChanged = email.toLowerCase() !== acc.email.toLowerCase();
+  const { error } = await admin.auth.admin.updateUserById(acc.auth_user_id, {
+    ...(emailChanged ? { email, email_confirm: true } : {}),
+    user_metadata: { full_name: name },
+  });
+  if (error) {
+    return { error: /already|registered/i.test(error.message) ? "Cette adresse e-mail est déjà utilisée par un autre compte." : `Mise à jour du compte client impossible : ${error.message}` };
+  }
+  if (emailChanged) {
+    const { error: e2 } = await admin.from("customer_accounts").update({ email }).eq("customer_id", customerId);
+    if (e2) return { error: "Mise à jour du compte client impossible." };
+  }
+  return null;
+}
 
 export async function saveCustomer(id: string | null, _: FormState, fd: FormData): Promise<FormState> {
   const session = await writerSession();
@@ -15,6 +38,8 @@ export async function saveCustomer(id: string | null, _: FormState, fd: FormData
   const { supabase, profile } = session;
   let customerId = id;
   if (id) {
+    const sync = await syncPortalAccount(supabase, id, parsed.data.name, parsed.data.email);
+    if (sync) return sync;
     const { error } = await supabase.from("customers").update({ ...parsed.data, updated_at: new Date().toISOString() }).eq("id", id);
     if (error) return { error: "Enregistrement impossible." };
   } else {
