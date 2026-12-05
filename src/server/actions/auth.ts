@@ -82,3 +82,15 @@ export async function setPassword(_: AuthState, formData: FormData): Promise<Aut
   if (error) return { error: "Mise à jour impossible" };
   redirect(await homePath(supabase));
 }
+
+export async function requestPasswordReset(_: AuthState & { message?: string }, formData: FormData): Promise<AuthState & { message?: string }> {
+  const parsed = z.email("Email invalide").safeParse(String(formData.get("email") ?? "").trim());
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!site) return { error: "NEXT_PUBLIC_SITE_URL n'est pas configurée." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${site}/auth/callback?next=/set-password` });
+  if (error && /rate limit/i.test(error.message)) return { error: "Trop de demandes : patientez quelques minutes avant de réessayer." };
+  // Réponse identique que le compte existe ou non.
+  return { message: "Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé." };
+}

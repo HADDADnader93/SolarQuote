@@ -30,6 +30,11 @@ function LoginForm() {
         <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" />
         <SubmitButton>Se connecter</SubmitButton>
       </form>
+      <p className="mt-3 text-center text-sm">
+        <Link href="/forgot-password" className="text-gray-600 hover:underline">
+          Mot de passe oublié ?
+        </Link>
+      </p>
       <p className="mt-4 text-center text-sm text-gray-600">
         Pas encore de compte ?{" "}
         <Link href="/signup" className="font-medium text-solar-dark hover:underline">
