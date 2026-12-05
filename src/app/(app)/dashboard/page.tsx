@@ -6,6 +6,9 @@ import { getSubscription } from "@/server/services/org-context";
 import { computeDashboardStats, type QuoteRow } from "@/server/services/dashboard-stats";
 import { isCurrency, money } from "@/lib/constants";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
+import { BarList } from "@/components/ui/stats";
+import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
+import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 
 
 const STATUS_LABELS: Record<string, string> = {
@@ -34,18 +37,38 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
   // RLS limite automatiquement les lignes à l'entreprise de l'utilisateur.
   const { data, error } = await supabase
     .from("quotes")
-    .select("reference, status, currency, total_ht, total_cost, installation_type, created_at, customers(name)")
+    .select("id, reference, valid_until, updated_at, status, currency, total_ht, total_cost, installation_type, created_at, customers(name)")
     .order("created_at", { ascending: false });
 
   if (error) {
     return <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">Impossible de charger les statistiques.</p>;
   }
 
-  const rows = (data ?? []) as unknown as (QuoteRow & { reference: string; customers: { name: string } | null })[];
+  const rows = (data ?? []) as unknown as (QuoteRow & { id: string; valid_until: string | null; updated_at: string; reference: string; customers: { name: string } | null })[];
   const used = [...new Set(rows.map((r) => r.currency ?? "EUR"))];
   const currency = typeof cp === "string" && isCurrency(cp) ? cp : used.includes("EUR") || !used.length ? "EUR" : used[0];
   const eur = (v: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
   const s = computeDashboardStats(rows, currency);
+
+  const DAY = 86_400_000;
+  const now = new Date().getTime();
+  const quoteLink = (q: (typeof rows)[number]) => `/quotes/${q.id}`;
+  const stale = rows.filter((q) => ["sent", "viewed"].includes(q.status) && now - new Date(q.updated_at).getTime() >= 7 * DAY);
+  const expiring = rows.filter((q) => ["sent", "viewed"].includes(q.status) && q.valid_until && new Date(q.valid_until).getTime() - now <= 7 * DAY && new Date(q.valid_until).getTime() >= now - DAY);
+  const oldDrafts = rows.filter((q) => ["draft", "pending"].includes(q.status) && now - new Date(q.updated_at).getTime() >= 3 * DAY);
+  const { data: tk } = await supabase.from("service_tickets").select("id, status, due_at");
+  const lateTickets = (tk ?? []).filter((t) => !isFinal(t.status as Status) && isOverdue(t as never)).length;
+  const todo = [
+    { n: stale.length, title: "Devis à relancer", sub: "Sans réponse depuis 7 jours ou plus", href: "/quotes?status=sent", tone: "amber", first: stale[0] },
+    { n: expiring.length, title: "Devis bientôt expirés", sub: "Validité dans 7 jours ou moins", href: "/quotes?status=sent", tone: "red", first: expiring[0] },
+    { n: oldDrafts.length, title: "Brouillons à finaliser", sub: "Non modifiés depuis 3 jours", href: "/quotes?status=draft", tone: "blue", first: oldDrafts[0] },
+    { n: lateTickets, title: "Tickets SAV en retard", sub: "Échéance dépassée", href: "/service", tone: "red" },
+  ].filter((t) => t.n > 0);
+  const TODO_TONE: Record<string, string> = { amber: "bg-amber-100 text-amber-800", red: "bg-rose-100 text-rose-700", blue: "bg-sky-100 text-sky-700" };
+  const openValue = ["draft", "pending", "sent", "viewed", "accepted"].map((st) => ({
+    label: QUOTE_STATUS_LABELS[st as keyof typeof QUOTE_STATUS_LABELS] ?? st,
+    value: Math.round(rows.filter((q) => q.status === st && (q.currency ?? "EUR") === currency).reduce((a, q) => a + Number(q.total_ht || 0), 0)),
+  }));
 
   const pipeline = [
     { label: "Devis au total", href: "/quotes", value: s.total, tone: "bg-gray-100 text-gray-700", bar: "bg-gray-400", icon: "M4 6h16M4 12h16M4 18h10" },
@@ -76,6 +99,25 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
         )}
       </div>
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
+
+      <section className="fade-up rounded-2xl border border-line bg-white shadow-sm" aria-label="À traiter">
+        <h2 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />À traiter aujourd&apos;hui</h2>
+        {todo.length === 0 ? (
+          <p className="px-5 py-6 text-sm text-gray-500">✓ Tout est à jour : aucune relance ni échéance en attente.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {todo.map((t) => (
+              <li key={t.title}>
+                <Link href={t.first ? quoteLink(t.first) : t.href} className="flex items-center gap-4 px-5 py-3 transition hover:bg-solar-soft/60">
+                  <span className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-semibold ${TODO_TONE[t.tone]}`}>{t.n}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{t.title}</span><span className="block text-xs text-gray-500">{t.sub}</span></span>
+                  <span className="text-sm text-solar-dark">Traiter →</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {kpis.length > 0 && (
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs">
@@ -111,6 +153,8 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       </section>
 
       {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
+
+      {stats && <BarList title={`Valeur du pipeline par statut (HT, ${currency})`} data={openValue} unit={` ${currency}`} />}
 
       {stats && <section className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
