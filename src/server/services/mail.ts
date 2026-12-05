@@ -31,7 +31,7 @@ export async function sendMail(m: Mail): Promise<{ error?: string }> {
     replyTo: m.replyTo || undefined,
     subject: m.subject,
     html: m.html,
-    attachments: m.attachments,
+    attachments: m.attachments?.map((a) => ({ filename: a.filename, content: a.content.toString("base64"), contentType: "application/pdf" })),
   });
   return error ? { error: "L'e-mail n'a pas pu être envoyé." } : {};
 }
