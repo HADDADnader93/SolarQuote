@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { canWrite, requireSession } from "@/lib/auth/session";
 import { eur, PRODUCT_CATEGORIES } from "@/lib/constants";
 import { Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
-import { LinkButton, ghostCls } from "@/components/ui/primitives";
+import { LinkButton } from "@/components/ui/primitives";
+import { LiveSearch } from "@/components/forms/live-search";
 import { count, Donut } from "@/components/ui/stats";
 
 export default function CatalogPage(props: PageProps<"/catalog">) {
@@ -51,16 +52,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           <div className="max-w-2xl"><Donut title="Produits par catégorie" centerLabel="produits" data={count(data, (p) => p.category).slice(0, 8)} /></div>
         </>
       )}
-      <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Nom, marque, référence" aria-label="Rechercher un produit" className="rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25" />
-        <select name="category" defaultValue={category} aria-label="Catégorie" className="rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm">
-          <option value="">Toutes les catégories</option>
-          {PRODUCT_CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <button className={ghostCls}><Search className="h-4 w-4" aria-hidden />Filtrer</button>
-      </form>
+      <LiveSearch placeholder="Nom, marque, référence" label="Rechercher un produit" filter={{ name: "category", label: "Toutes les catégories", options: [...PRODUCT_CATEGORIES] }} />
       {error ? (
         <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>
       ) : !data?.length ? (

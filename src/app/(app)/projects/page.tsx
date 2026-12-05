@@ -5,22 +5,27 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { formatDate, INSTALLATION_TYPES } from "@/lib/constants";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
+import { LiveSearch } from "@/components/forms/live-search";
 import { count, Donut } from "@/components/ui/stats";
 
-export default function ProjectsPage() {
+export default function ProjectsPage(props: PageProps<"/projects">) {
   return (
     <Suspense>
-      <Content />
+      <Content searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function Content() {
+async function Content({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { q } = await searchParams;
+  const search = typeof q === "string" ? q.trim().replace(/[%,()]/g, "") : "";
   const { supabase, profile } = await requireSession();
-  const { data, error } = await supabase
+  let query = supabase
     .from("projects")
     .select("id, name, installation_type, connection_type, project_date, sizing, customers(name)")
     .order("created_at", { ascending: false });
+  if (search) query = query.ilike("name", `%${search}%`);
+  const { data, error } = await query;
 
   return (
     <div className="space-y-6">
@@ -35,11 +40,12 @@ async function Content() {
           )
         }
       />
-      {!!data?.length && (
+      {!!data?.length && !search && (
         <>
           <div className="max-w-2xl"><Donut title="Projets par type d'installation" centerLabel="projets" data={count(data, (p) => p.installation_type, INSTALLATION_TYPES)} /></div>
         </>
       )}
+      <LiveSearch placeholder="Rechercher un projet" label="Rechercher un projet" />
       {error ? (
         <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>
       ) : !data?.length ? (
