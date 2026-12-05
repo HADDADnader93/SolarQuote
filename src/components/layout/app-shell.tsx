@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, LifeBuoy, CreditCard, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, Package, Settings, Sun, Users, X } from "lucide-react";
 import { logout } from "@/server/actions/auth";
-import { GlobalSearch, Notifications } from "./header-tools";
+import { Notifications } from "./header-tools";
 
 const NAV = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
@@ -83,9 +83,7 @@ export function AppShell({
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <p className="hidden shrink-0 text-sm font-medium text-gray-700 xl:block">{user.organization}</p>
-          <div className="mx-2 flex-1 lg:mx-6">
-            <GlobalSearch />
-          </div>
+          <div className="flex-1" />
           <div className="flex items-center gap-1 sm:gap-3">
             <Notifications />
             <div className="text-right text-sm leading-tight">
