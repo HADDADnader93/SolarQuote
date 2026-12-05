@@ -146,11 +146,11 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
           Précédent
         </button>
         {step < STEPS.length - 1 ? (
-          <button type="button" onClick={next} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark">
+          <button key="next" type="button" onClick={next} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark">
             Suivant
           </button>
         ) : (
-          <button type="submit" disabled={submitting || check.errors.length > 0} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">
+          <button key="save" type="submit" disabled={submitting || check.errors.length > 0} className="rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60">
             {submitting ? "Patientez…" : "Enregistrer le projet"}
           </button>
         )}
