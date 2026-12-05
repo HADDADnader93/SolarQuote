@@ -28,13 +28,13 @@ export function Combobox({ label, name, options, value, onChange, error, placeho
   };
 
   return (
-    <div className="relative text-sm font-medium text-gray-700">
+    <div className="relative z-30 text-sm font-medium text-gray-700">
       <label htmlFor={id}>{label}</label>
       <input type="hidden" name={name} value={value} required={required} />
       <div className="relative">
         <input
           id={id}
-          type="search"
+          type="text"
           autoComplete="off"
           role="combobox"
           aria-expanded={open}

@@ -61,17 +61,23 @@ export function TicketForm({ customers, projects, people, defaultCustomer }: { c
         </div>
       </FormSection>
 
-      <FormSection n={3} title="Urgence et prise en charge" sub="L'échéance est calculée selon vos délais cibles">
-        <div className="space-y-4">
-          <ChoiceCards name="priority" defaultValue="normal" compact items={[
-            { value: "low", label: "Basse", dot: "bg-gray-400" },
-            { value: "normal", label: "Normale", dot: "bg-sky-500" },
-            { value: "high", label: "Haute", dot: "bg-amber-500" },
-            { value: "urgent", label: "Urgente", dot: "bg-rose-500" },
-          ]} />
-          <div className="max-w-sm"><Select label="Assigner à" name="assigned_to" placeholder="— Non assigné —" options={people} /></div>
-        </div>
-      </FormSection>
+      <section className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-2xl border border-line bg-white p-4 shadow-sm">
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium text-gray-700">Priorité</legend>
+          <div className="inline-flex rounded-lg border border-line bg-gray-50 p-0.5" role="radiogroup">
+            {[["low", "Basse", "bg-gray-400"], ["normal", "Normale", "bg-sky-500"], ["high", "Haute", "bg-amber-500"], ["urgent", "Urgente", "bg-rose-500"]].map(([v, l, dot]) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name="priority" value={v} defaultChecked={v === "normal"} className="peer sr-only" />
+                <span className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-gray-600 transition peer-checked:bg-white peer-checked:font-medium peer-checked:text-gray-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-solar/40">
+                  <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />{l}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="min-w-56 flex-1 sm:max-w-xs"><Select label="Assigner à" name="assigned_to" placeholder="— Non assigné —" options={people} /></div>
+        <p className="basis-full text-xs text-gray-500">L&apos;échéance est calculée selon vos délais cibles.</p>
+      </section>
 
       <div className="flex justify-end"><SubmitButton>Créer le ticket</SubmitButton></div>
     </form>
@@ -80,7 +86,7 @@ export function TicketForm({ customers, projects, people, defaultCustomer }: { c
 
 function FormSection({ n, title, sub, children }: { n: number; title: string; sub: string; children: React.ReactNode }) {
   return (
-    <section className="fade-up rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-solar text-sm font-semibold text-white">{n}</span>
         <div><h2 className="font-semibold text-gray-800">{title}</h2><p className="text-xs text-gray-500">{sub}</p></div>
