@@ -19,22 +19,22 @@ export type Stat = {
   href?: string;
 };
 
-export function StatGrid({ items }: { items: Stat[] }) {
+export function StatGrid({ items, compact }: { items: Stat[]; compact?: boolean }) {
   return (
-    <section className={`grid gap-4 sm:grid-cols-2 ${items.length >= 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
+    <section className={compact ? "grid h-full gap-3 sm:grid-cols-2" : `grid gap-4 sm:grid-cols-2 ${items.length >= 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
       {items.map((s, i) => {
         const tone = TONES[s.tone ?? "green"];
         const inner = (
           <>
             <span className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} />
             <p className="text-sm text-gray-500">{s.label}</p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">
+            <p className={`font-semibold tracking-tight ${compact ? "mt-1 text-2xl" : "mt-2 text-3xl"}`}>
               {typeof s.value === "number" ? <CountUp value={s.value} suffix={s.suffix} /> : s.value}
             </p>
             {s.hint && <p className="mt-1 text-xs text-gray-400">{s.hint}</p>}
           </>
         );
-        const cls = "fade-up relative block overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-sm";
+        const cls = `fade-up relative block overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${compact ? "px-4 py-3" : "p-5"}`;
         const style = { animationDelay: `${i * 70}ms` };
         return s.href ? (
           <Link key={s.label} href={s.href} style={style} className={`${cls} transition duration-200 hover:-translate-y-1 hover:shadow-lg`}>{inner}</Link>
@@ -58,13 +58,13 @@ export function Donut({ title, data, centerLabel }: { title: string; data: Slice
   const c = 2 * Math.PI * r;
   const starts = rows.map((_, i) => rows.slice(0, i).reduce((a, d) => a + (d.value / total) * c, 0));
   return (
-    <div className="fade-up rounded-2xl border border-line bg-white p-5 shadow-sm">
-      <h2 className="mb-4 font-semibold text-gray-800">{title}</h2>
+    <div className="fade-up h-full rounded-2xl border border-line bg-white p-4 shadow-sm">
+      <h2 className="mb-3 text-sm font-semibold text-gray-800">{title}</h2>
       {!total ? (
-        <p className="py-8 text-center text-sm text-gray-500">Aucune donnée pour le moment.</p>
+        <p className="py-6 text-center text-sm text-gray-500">Aucune donnée pour le moment.</p>
       ) : (
-        <div className="flex items-center gap-6">
-          <div className="relative h-32 w-32 shrink-0">
+        <div className="flex items-center gap-5">
+          <div className="relative h-28 w-28 shrink-0">
             <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label={title}>
               <circle cx="50" cy="50" r={r} fill="none" stroke="#f1f5f9" strokeWidth="12" />
               {rows.map((d, i) => {
@@ -131,6 +131,16 @@ export function BarList({ title, data, unit = "" }: { title: string; data: Slice
         </ul>
       )}
     </div>
+  );
+}
+
+// KPI compacts à gauche, graphique à droite : tout tient dans l'écran.
+export function Overview({ items, chart }: { items: Stat[]; chart: React.ReactNode }) {
+  return (
+    <section className="grid gap-3 lg:grid-cols-5">
+      <div className="lg:col-span-3"><StatGrid items={items} compact /></div>
+      <div className="lg:col-span-2">{chart}</div>
+    </section>
   );
 }
 

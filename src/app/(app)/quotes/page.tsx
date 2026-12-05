@@ -7,7 +7,7 @@ import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
+import { count, Donut, Overview } from "@/components/ui/stats";
 
 export default function QuotesPage(props: PageProps<"/quotes">) {
   return (
@@ -42,15 +42,12 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       />
       {list.length > 0 && (
         <>
-          <StatGrid items={[
+          <Overview items={[
             { label: "Devis au total", value: list.length, tone: "gray" },
             { label: "En cours chez le client", value: n(["sent", "viewed"]), tone: "blue", hint: "Envoyés ou consultés" },
             { label: "Acceptés", value: n(["accepted"]), tone: "green" },
             { label: "Taux d'acceptation", value: decided ? Math.round((n(["accepted"]) / decided) * 100) : 0, suffix: " %", tone: "amber", hint: "Acceptés / (acceptés + refusés)" },
-          ]} />
-          <ChartRow>
-            <Donut title="Répartition par statut" centerLabel="devis" data={count(list, (q) => q.status, QUOTE_STATUS_LABELS)} />
-          </ChartRow>
+          ]} chart={<Donut title="Répartition par statut" centerLabel="devis" data={count(list, (q) => q.status, QUOTE_STATUS_LABELS)} />} />
         </>
       )}
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filtrer par statut">

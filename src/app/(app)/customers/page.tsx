@@ -4,7 +4,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { CUSTOMER_TYPES } from "@/lib/constants";
 import { Empty, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
-import { ChartRow, count, Donut, StatGrid } from "@/components/ui/stats";
+import { count, Donut, Overview } from "@/components/ui/stats";
 
 export default function CustomersPage(props: PageProps<"/customers">) {
   return (
@@ -38,14 +38,11 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       />
       {!!data?.length && !search && (
         <>
-          <StatGrid items={[
+          <Overview items={[
             { label: "Clients", value: data.length, tone: "green" },
             { label: "Particuliers", value: data.filter((c) => c.type === "individual").length, tone: "blue" },
             { label: "Entreprises & collectivités", value: data.filter((c) => c.type !== "individual").length, tone: "amber" },
-          ]} />
-          <ChartRow>
-            <Donut title="Répartition par type" centerLabel="clients" data={count(data, (c) => c.type, CUSTOMER_TYPES)} />
-          </ChartRow>
+          ]} chart={<Donut title="Répartition par type" centerLabel="clients" data={count(data, (c) => c.type, CUSTOMER_TYPES)} />} />
         </>
       )}
       <form className="flex gap-2">
