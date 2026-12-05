@@ -5,7 +5,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { formatDate, INSTALLATION_TYPES } from "@/lib/constants";
 import { Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { LinkButton } from "@/components/ui/primitives";
-import { count, Donut, Overview } from "@/components/ui/stats";
+import { count, Donut } from "@/components/ui/stats";
 
 export default function ProjectsPage() {
   return (
@@ -37,11 +37,7 @@ async function Content() {
       />
       {!!data?.length && (
         <>
-          <Overview items={[
-            { label: "Projets", value: data.length, tone: "green" },
-            { label: "Puissance totale étudiée", value: Math.round(data.reduce((a, p) => a + ((p.sizing as { total_kwc?: number } | null)?.total_kwc ?? 0), 0) * 10) / 10, suffix: " kWc", tone: "amber" },
-            { label: "Raccordés en BT", value: data.filter((p) => p.connection_type === "BT").length, tone: "blue" },
-          ]} chart={<Donut title="Projets par type d'installation" centerLabel="projets" data={count(data, (p) => p.installation_type, INSTALLATION_TYPES)} />} />
+          <div className="max-w-2xl"><Donut title="Projets par type d'installation" centerLabel="projets" data={count(data, (p) => p.installation_type, INSTALLATION_TYPES)} /></div>
         </>
       )}
       {error ? (
