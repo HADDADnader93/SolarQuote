@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
 import { formatDate, money } from "@/lib/constants";
-import { isEditableInPlace, nextStatuses, type QuoteStatus } from "@/lib/quote/status";
+import { isEditableInPlace, nextStatuses, QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quote/status";
 import { loadQuoteDocument } from "@/server/services/quote-document";
 import { QuoteActions } from "@/components/forms/quote-actions";
 import { Card, Dl, PageHeader, Table } from "@/components/ui/layout-bits";
@@ -126,7 +126,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           <ul className="space-y-1 text-sm">
             {logs.map((l) => (
               <li key={l.id} className="flex justify-between gap-2">
-                <span>{ACTIONS[l.action] ?? l.action}{l.action === "quote.status_changed" && l.metadata?.to ? ` → ${l.metadata.to}` : ""}</span>
+                <span>{ACTIONS[l.action] ?? l.action}{l.action === "quote.status_changed" && l.metadata?.to ? ` → ${QUOTE_STATUS_LABELS[l.metadata.to as QuoteStatus] ?? l.metadata.to}` : ""}</span>
                 <span className="text-gray-500">{new Date(l.created_at).toLocaleString("fr-FR")}</span>
               </li>
             ))}
@@ -144,6 +144,10 @@ const ACTIONS: Record<string, string> = {
   "quote.status_changed": "Statut modifié",
   "quote.emailed": "Envoyé par e-mail",
   "quote.converted_to_project": "Transformé en projet",
+  "quote.deleted": "Devis supprimé",
+  "quote.customer_accepted": "Accepté par le client",
+  "quote.customer_rejected": "Refusé par le client",
+  "quote.customer_viewed": "Consulté par le client",
 };
 
 function Row({ k, v, bold }: { k: string; v: string; bold?: boolean }) {
