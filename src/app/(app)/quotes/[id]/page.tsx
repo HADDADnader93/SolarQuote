@@ -64,6 +64,12 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
         />
       </Card>
 
+      {doc.quote.customer_response_at && (
+        <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
+          Réponse du client le {formatDate(doc.quote.customer_response_at)} via le portail{doc.quote.customer_response_comment ? ` : « ${doc.quote.customer_response_comment} »` : "."}
+        </p>
+      )}
+
       {!isCurrent && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Vous consultez une ancienne version. <Link className="underline" href={`/quotes/${id}`}>Voir la version actuelle</Link></p>}
 
       <Card title="Actions">

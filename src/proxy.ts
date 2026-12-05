@@ -28,9 +28,10 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
-  if (auth.user && isPublic && !request.nextUrl.pathname.startsWith("/auth/")) {
+  if (auth.user && isPublic && !request.nextUrl.pathname.startsWith("/auth/") && !request.nextUrl.searchParams.has("error")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = "/";
+    url.search = "";
     return NextResponse.redirect(url);
   }
   return response;

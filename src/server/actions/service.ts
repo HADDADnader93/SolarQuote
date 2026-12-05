@@ -104,7 +104,7 @@ export async function addComment(ticketId: string, _: FormState, fd: FormData): 
   const body = String(fd.get("body") ?? "").trim();
   if (!body) return { error: "Message vide.", fieldErrors: { body: "Requis." } };
   if (body.length > 4000) return { error: "Message trop long.", fieldErrors: { body: "4000 caractères max." } };
-  const { error } = await s.supabase.from("ticket_comments").insert({ organization_id: s.profile.organizationId, ticket_id: ticketId, author_id: s.profile.id, body });
+  const { error } = await s.supabase.from("ticket_comments").insert({ organization_id: s.profile.organizationId, ticket_id: ticketId, author_id: s.profile.id, body, visible_to_customer: fd.get("visible_to_customer") === "on" });
   if (error) return { error: "Envoi impossible." };
   revalidatePath(`/service/${ticketId}`);
   return { message: "Commentaire ajouté." };

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { QuoteTotals } from "@/lib/quote/engine";
 
 export type QuoteDocument = {
-  quote: { id: string; reference: string; status: string; current_version: number; valid_until: string | null; currency: string; created_at: string; organization_id: string; project_id: string; customer_id: string };
+  quote: { id: string; reference: string; status: string; current_version: number; valid_until: string | null; currency: string; created_at: string; organization_id: string; project_id: string; customer_id: string; customer_response_at?: string | null; customer_response_comment?: string | null };
   version: { id: string; version: number; is_locked: boolean; created_at: string; notes: string | null; snapshot: Record<string, any>; totals: QuoteTotals & Record<string, unknown> }; // eslint-disable-line @typescript-eslint/no-explicit-any
   items: { label: string; quantity: number; unit: string; unit_sale_ht: number; discount_rate: number; vat_rate: number; line_total_ht: number; cost_category: string; unit_cost_ht: number; margin_rate: number | null; product_snapshot: Record<string, unknown> }[];
 };

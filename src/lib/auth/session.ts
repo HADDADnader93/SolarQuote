@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+import { homePath } from "./home";
 import { type Role, ROLE_LABELS } from "./roles";
 
 export { type Role, ROLE_LABELS };
@@ -19,7 +20,7 @@ export async function requireSession() {
     .limit(1)
     .maybeSingle();
 
-  if (!profile) redirect("/login?error=no-organization");
+  if (!profile) redirect(await homePath(supabase));
 
   const org = profile.organizations as unknown as { name: string } | null;
   return {

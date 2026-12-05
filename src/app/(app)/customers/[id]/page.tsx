@@ -7,6 +7,7 @@ import { STATUSES, ticketRef, type Status } from "@/lib/service/tickets";
 import { deleteCustomer } from "@/server/actions/customers";
 import { Card, Dl, Empty, PageHeader, Table } from "@/components/ui/layout-bits";
 import { DeleteForm, LinkButton } from "@/components/ui/primitives";
+import { CustomerAccess } from "@/components/forms/portal-forms";
 
 const STATUS: Record<string, string> = {
   draft: "Brouillon", pending: "En attente", sent: "Envoyé", viewed: "Consulté", accepted: "Accepté", rejected: "Refusé", expired: "Expiré",
@@ -23,11 +24,12 @@ export default function CustomerPage(props: PageProps<"/customers/[id]">) {
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, profile } = await requireSession();
-  const [{ data: c }, { data: projects }, { data: quotes }, { data: tickets }] = await Promise.all([
+  const [{ data: c }, { data: projects }, { data: quotes }, { data: tickets }, { data: account }] = await Promise.all([
     supabase.from("customers").select("*").eq("id", id).maybeSingle(),
     supabase.from("projects").select("id, name, installation_type, project_date").eq("customer_id", id).order("created_at", { ascending: false }),
     supabase.from("quotes").select("id, reference, status, total_ttc, currency, created_at").eq("customer_id", id).order("created_at", { ascending: false }),
     supabase.from("service_tickets").select("id, ticket_number, title, status").eq("customer_id", id).order("created_at", { ascending: false }).limit(20),
+    supabase.from("customer_accounts").select("email, is_active").eq("customer_id", id).maybeSingle(),
   ]);
   if (!c) notFound();
   const writer = canWrite(profile.role);
@@ -57,6 +59,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           ]}
         />
       </Card>
+      {writer && (
+        <Card title="Accès au portail client">
+          <CustomerAccess customerId={id} email={c.email} account={account} />
+        </Card>
+      )}
       <Card title="Projets">
         {!projects?.length ? (
           <Empty>Aucun projet pour ce client.</Empty>

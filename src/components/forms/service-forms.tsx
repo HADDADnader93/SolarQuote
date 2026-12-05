@@ -81,6 +81,9 @@ export function CommentForm({ ticketId }: { ticketId: string }) {
     <form action={action} className="space-y-2" key={state.message}>
       <Msg s={state} />
       <Textarea label="Ajouter un commentaire" name="body" rows={3} required maxLength={4000} error={state.fieldErrors?.body} />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="visible_to_customer" /> Visible par le client (portail)
+      </label>
       <SubmitButton>Publier</SubmitButton>
     </form>
   );

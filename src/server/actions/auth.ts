@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { homePath } from "@/lib/auth/home";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string };
@@ -36,7 +37,7 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
       member_name: meta.full_name ?? "",
     });
   }
-  redirect("/dashboard");
+  redirect(await homePath(supabase));
 }
 
 export async function signup(_: AuthState, formData: FormData): Promise<AuthState> {
@@ -79,5 +80,5 @@ export async function setPassword(_: AuthState, formData: FormData): Promise<Aut
   if (!data.user) redirect("/login");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "Mise à jour impossible" };
-  redirect("/dashboard");
+  redirect(await homePath(supabase));
 }

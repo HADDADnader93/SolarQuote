@@ -23,7 +23,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!t) notFound();
   const [people, { data: comments }, { data: interventions }, { data: events }] = await Promise.all([
     loadPeople(supabase),
-    supabase.from("ticket_comments").select("id, author_id, body, created_at").eq("ticket_id", id).order("created_at"),
+    supabase.from("ticket_comments").select("id, author_id, body, created_at, visible_to_customer, from_customer").eq("ticket_id", id).order("created_at"),
     supabase.from("interventions").select("id, technician_id, scheduled_at, duration_minutes, status, report").eq("ticket_id", id).order("scheduled_at"),
     supabase.from("ticket_events").select("id, actor_id, event, detail, created_at").eq("ticket_id", id).order("created_at"),
   ]);
@@ -41,6 +41,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <div>
           <p className="font-mono text-xs text-gray-500">{ticketRef(t.ticket_number)}</p>
           <h2 className="text-xl font-semibold">{t.title}</h2>
+          {t.opened_by_customer && <p className="text-xs text-blue-700">Ouvert par le client depuis le portail</p>}
         </div>
         {isAdmin && <DeleteForm action={deleteTicket.bind(null, id)} confirm="Supprimer définitivement ce ticket ?" />}
       </div>
@@ -81,7 +82,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <ul className="space-y-3">
                 {comments.map((c) => (
                   <li key={c.id} className="rounded-lg bg-gray-50 p-3 text-sm">
-                    <p className="text-xs text-gray-500">{who(c.author_id)} · {fmtDateTime(c.created_at)}</p>
+                    <p className="text-xs text-gray-500">
+                      {c.from_customer ? "Client (portail)" : who(c.author_id)} · {fmtDateTime(c.created_at)}
+                      {!c.from_customer && <span className={`ml-2 rounded-full px-2 py-0.5 ${c.visible_to_customer ? "bg-blue-100 text-blue-800" : "bg-gray-200 text-gray-700"}`}>{c.visible_to_customer ? "Visible par le client" : "Interne"}</span>}
+                    </p>
                     <p className="mt-1 whitespace-pre-line">{c.body}</p>
                   </li>
                 ))}
