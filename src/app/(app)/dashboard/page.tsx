@@ -7,17 +7,10 @@ import { getSubscription } from "@/server/services/org-context";
 import { computeDashboardStats, type QuoteRow } from "@/server/services/dashboard-stats";
 import { isCurrency, money } from "@/lib/constants";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
+import { Tabs } from "@/components/ui/tabs";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/layout-bits";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
-
-
-const STATUS_LABELS: Record<string, string> = {
-  draft: "Brouillon",
-  pending: "En attente",
-  sent: "Envoyé",
-  viewed: "Consulté",
-  accepted: "Accepté",
-  rejected: "Refusé",
   expired: "Expiré",
 };
 
@@ -110,8 +103,44 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       ]
     : [];
 
+  const dot: Record<string, string> = { "Devis au total": "bg-gray-400", Brouillons: "bg-slate-400", Envoyés: "bg-sky-500", Acceptés: "bg-emerald-500", Refusés: "bg-rose-500" };
+
+  const recent = (
+    rows.length === 0 ? (
+      <p className="py-6 text-center text-sm text-gray-500">Aucun devis pour le moment.</p>
+    ) : (
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase tracking-wide text-gray-500">
+            <tr><th className="px-3 py-2 font-semibold">Référence</th><th className="px-3 py-2 font-semibold">Client</th><th className="px-3 py-2 font-semibold">Statut</th><th className="px-3 py-2 text-right font-semibold">Total HT</th></tr>
+          </thead>
+          <tbody className="[&>tr]:border-t [&>tr]:border-line [&>tr]:transition-colors [&>tr:hover]:bg-solar-soft/60">
+            {rows.slice(0, 6).map((q) => (
+              <tr key={q.id}>
+                <td className="px-3 py-2.5 font-medium"><Link href={quoteLink(q)} className="text-solar-dark hover:underline">{q.reference}</Link></td>
+                <td className="px-3 py-2.5">{q.customers?.name ?? "—"}</td>
+                <td className="px-3 py-2.5"><StatusBadge status={q.status} /></td>
+                <td className="px-3 py-2.5 text-right tabular-nums">{money(Number(q.total_ht), q.currency ?? "EUR")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="pt-2 text-right"><Link href="/quotes" className="text-sm text-solar-dark hover:underline">Tous les devis →</Link></div>
+      </div>
+    )
+  );
+  const tabs = [
+    { id: "recent", label: "Derniers devis", count: Math.min(rows.length, 6), content: recent },
+    ...(stats
+      ? [
+          { id: "revenue", label: "Chiffre d'affaires", content: <RevenueChart data={s.monthlyRevenue} currency={currency} /> },
+          { id: "types", label: "Types d'installation", content: <TypeChart data={s.byType} /> },
+        ]
+      : []),
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Tableau de bord"
         subtitle="Votre activité en un coup d'œil"
@@ -126,129 +155,86 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       />
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
-      {nextStep && (
-        <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm" aria-label="Démarrage">
-          <div className="flex flex-wrap items-center gap-5 bg-gradient-to-r from-solar-soft to-white p-5">
-            <div className="relative h-16 w-16 shrink-0">
-              <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90" aria-hidden="true">
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e5e7eb" strokeWidth="3.5" />
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--brand-primary, #16a34a)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${pct} 100`} pathLength={100} className="ring-grow" />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">{pct} %</span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <h2 className="font-semibold text-gray-800">Bienvenue ! Lancez votre activité en {steps.length - doneCount} étape{steps.length - doneCount > 1 ? "s" : ""}</h2>
-              <p className="text-sm text-gray-500">{doneCount} sur {steps.length} réalisées. Chaque étape se valide automatiquement.</p>
-            </div>
-            <Link href={nextStep.href} className={buttonCls}>{nextStep.cta} →</Link>
-          </div>
-          <ol className="divide-y divide-line border-t border-line">
-            {steps.map((x) => (
-              <li key={x.title}>
-                <Link href={x.href} className="flex items-center gap-3 px-5 py-3 transition hover:bg-solar-soft/60">
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${x.done ? "bg-solar text-white" : "border border-gray-300 text-transparent"}`}>✓</span>
-                  <span className="min-w-0 flex-1"><span className={`block text-sm font-medium ${x.done ? "text-gray-400 line-through" : ""}`}>{x.title}</span><span className="block text-xs text-gray-500">{x.sub}</span></span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <section className="fade-up rounded-2xl border border-line bg-white shadow-sm" aria-label="À traiter">
-        <h2 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />À traiter aujourd&apos;hui</h2>
-        {todo.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-gray-500">✓ Tout est à jour : aucune relance ni échéance en attente.</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {todo.map((t) => (
-              <li key={t.title}>
-                <Link href={t.first ? quoteLink(t.first) : t.href} className="flex items-center gap-4 px-5 py-3 transition hover:bg-solar-soft/60">
-                  <span className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-semibold ${TODO_TONE[t.tone]}`}>{t.n}</span>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{t.title}</span><span className="block text-xs text-gray-500">{t.sub}</span></span>
-                  <span className="text-sm text-solar-dark">Traiter →</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:grid-cols-5 sm:divide-y-0" aria-label="Suivi des devis">
+        {pipeline.map((c) => (
+          <Link key={c.label} href={c.href} className="group px-4 py-3 transition hover:bg-solar-soft/60">
+            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500"><span className={`h-2 w-2 rounded-full ${dot[c.label]}`} />{c.label}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{c.value}</p>
+          </Link>
+        ))}
       </section>
 
       {kpis.length > 0 && (
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs">
-          {kpis.map((k, i) => (
-            <div key={k.label} style={{ animationDelay: `${i * 80}ms` }} className="fade-up relative overflow-hidden rounded-2xl bg-gradient-to-br from-solar to-solar-dark px-4 py-3 text-white shadow-md">
-              <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
-              <p className="text-xs font-medium uppercase tracking-wide text-white/80">{k.label}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{k.value}</p>
+        <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:grid-cols-4 lg:divide-y-0" aria-label="Indicateurs">
+          {kpis.map((k) => (
+            <div key={k.label} className="px-4 py-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{k.label}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-solar-dark">{k.value}</p>
               {k.ratio !== undefined && (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25">
-                  <div className="bar-grow h-full rounded-full bg-white" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} />
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                  <div className="bar-grow h-full rounded-full bg-solar" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} />
                 </div>
               )}
             </div>
           ))}
         </section>
       )}
-
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Suivi des devis">
-        {pipeline.map((c, i) => (
-          <Link key={c.label} href={c.href} style={{ animationDelay: `${(i + 4) * 80}ms` }} className="fade-up group relative block overflow-hidden rounded-2xl border border-line bg-white px-4 py-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
-            <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} />
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">{c.label}</p>
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full ${c.tone}`}>
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
-              </span>
-            </div>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{c.value}</p>
-          </Link>
-        ))}
-      </section>
-
       {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
 
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3"><Tabs items={tabs} /></div>
 
-      {stats && <section className="grid gap-3 lg:grid-cols-2">
-        <div className="fade-up rounded-2xl border border-line bg-white p-4 shadow-sm">
-          <h2 className="mb-2 text-sm font-semibold text-gray-800">Chiffre d&apos;affaires mensuel (devis acceptés)</h2>
-          <RevenueChart data={s.monthlyRevenue} currency={currency} />
-        </div>
-        <div className="fade-up rounded-2xl border border-line bg-white p-4 shadow-sm">
-          <h2 className="mb-2 text-sm font-semibold text-gray-800">Devis par type d&apos;installation</h2>
-          <TypeChart data={s.byType} />
-        </div>
-      </section>}
+        <div className="space-y-4 lg:col-span-2">
+          {nextStep && (
+            <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm" aria-label="Démarrage">
+              <div className="bg-gradient-to-r from-solar-soft to-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-semibold text-gray-800">Démarrage</h2>
+                  <span className="text-sm font-semibold text-solar-dark">{doneCount}/{steps.length}</span>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/80 ring-1 ring-line">
+                  <div className="bar-grow h-full rounded-full bg-solar" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-3 text-sm font-medium">{nextStep.title}</p>
+                <p className="text-xs text-gray-500">{nextStep.sub}</p>
+                <Link href={nextStep.href} className={`${buttonCls} mt-3`}>{nextStep.cta} →</Link>
+              </div>
+              <details className="group border-t border-line">
+                <summary className="cursor-pointer list-none px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50">Voir toutes les étapes</summary>
+                <ol className="divide-y divide-line border-t border-line">
+                  {steps.map((x) => (
+                    <li key={x.title}>
+                      <Link href={x.href} className="flex items-center gap-3 px-4 py-2 transition hover:bg-solar-soft/60">
+                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${x.done ? "bg-solar text-white" : "border border-gray-300 text-transparent"}`}>✓</span>
+                        <span className={`min-w-0 flex-1 truncate text-sm ${x.done ? "text-gray-400 line-through" : ""}`}>{x.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </section>
+          )}
 
-      <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-line p-5"><h2 className="font-medium">Derniers devis</h2><Link href="/quotes" className="text-sm text-solar-dark hover:underline">Voir tous les devis →</Link></div>
-        {rows.length === 0 ? (
-          <p className="p-5 text-sm text-gray-500">Aucun devis pour le moment.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface text-xs uppercase text-gray-500">
-                <tr>
-                  <th className="px-5 py-3">Référence</th>
-                  <th className="px-5 py-3">Client</th>
-                  <th className="px-5 py-3">Statut</th>
-                  <th className="px-5 py-3 text-right">Total HT</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(0, 5).map((q) => (
-                  <tr key={q.reference} className="border-t border-line">
-                    <td className="px-5 py-3 font-medium">{q.reference}</td>
-                    <td className="px-5 py-3">{q.customers?.name ?? "—"}</td>
-                    <td className="px-5 py-3">{STATUS_LABELS[q.status] ?? q.status}</td>
-                    <td className="px-5 py-3 text-right">{money(Number(q.total_ht), q.currency ?? "EUR")}</td>
-                  </tr>
+          <section className="fade-up rounded-2xl border border-line bg-white shadow-sm" aria-label="À traiter">
+            <h2 className="flex items-center gap-2 border-b border-line px-4 py-3 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />À traiter aujourd&apos;hui</h2>
+            {todo.length === 0 ? (
+              <p className="px-4 py-5 text-sm text-gray-500">✓ Tout est à jour : aucune relance ni échéance en attente.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {todo.map((t) => (
+                  <li key={t.title}>
+                    <Link href={t.first ? quoteLink(t.first) : t.href} className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-solar-soft/60">
+                      <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-sm font-semibold ${TODO_TONE[t.tone]}`}>{t.n}</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{t.title}</span><span className="block truncate text-xs text-gray-500">{t.sub}</span></span>
+                      <span className="text-sm text-solar-dark">→</span>
+                    </Link>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
