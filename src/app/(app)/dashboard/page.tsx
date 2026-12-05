@@ -6,6 +6,7 @@ import { getSubscription } from "@/server/services/org-context";
 import { computeDashboardStats, type QuoteRow } from "@/server/services/dashboard-stats";
 import { isCurrency, money } from "@/lib/constants";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
+import { PageHeader } from "@/components/ui/layout-bits";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
 
 
@@ -110,16 +111,18 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold text-solar-dark">Tableau de bord</h1>
-        {used.length > 1 && (
+      <PageHeader
+        title="Tableau de bord"
+        subtitle="Votre activité en un coup d'œil"
+        actions={
+          used.length > 1 ? (
           <nav className="flex gap-2 text-sm" aria-label="Devise des montants">
             {used.map((c) => (
               <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 ${c === currency ? "border-solar bg-solar text-white" : "border-line bg-white hover:bg-gray-50"}`}>{c}</Link>
             ))}
           </nav>
-        )}
-      </div>
+        ) : undefined}
+      />
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
       {nextStep && (
@@ -171,14 +174,14 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       </section>
 
       {kpis.length > 0 && (
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs">
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicateurs">
           {kpis.map((k, i) => (
-            <div key={k.label} style={{ animationDelay: `${i * 80}ms` }} className="fade-up relative overflow-hidden rounded-2xl bg-gradient-to-br from-solar to-solar-dark p-5 text-white shadow-md">
+            <div key={k.label} style={{ animationDelay: `${i * 80}ms` }} className="fade-up relative overflow-hidden rounded-2xl bg-gradient-to-br from-solar to-solar-dark px-4 py-3 text-white shadow-md">
               <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
               <p className="text-xs font-medium uppercase tracking-wide text-white/80">{k.label}</p>
-              <p className="mt-3 text-3xl font-semibold tabular-nums">{k.value}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">{k.value}</p>
               {k.ratio !== undefined && (
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/25">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/25">
                   <div className="bar-grow h-full rounded-full bg-white" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} />
                 </div>
               )}
@@ -187,9 +190,9 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
         </section>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Suivi des devis">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Suivi des devis">
         {pipeline.map((c, i) => (
-          <Link key={c.label} href={c.href} style={{ animationDelay: `${(i + 4) * 80}ms` }} className="fade-up group relative block overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+          <Link key={c.label} href={c.href} style={{ animationDelay: `${(i + 4) * 80}ms` }} className="fade-up group relative block overflow-hidden rounded-2xl border border-line bg-white px-4 py-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
             <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} />
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500">{c.label}</p>
@@ -197,8 +200,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
               </span>
             </div>
-            <p className="mt-3 text-3xl font-semibold tabular-nums">{c.value}</p>
-            <p className="mt-2 text-xs text-gray-400 transition group-hover:text-solar-dark">Voir la liste →</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{c.value}</p>
           </Link>
         ))}
       </section>
@@ -206,18 +208,18 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
 
 
-      {stats && <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-medium">Chiffre d&apos;affaires mensuel (devis acceptés)</h2>
+      {stats && <section className="grid gap-3 lg:grid-cols-2">
+        <div className="fade-up rounded-2xl border border-line bg-white p-4 shadow-sm">
+          <h2 className="mb-2 text-sm font-semibold text-gray-800">Chiffre d&apos;affaires mensuel (devis acceptés)</h2>
           <RevenueChart data={s.monthlyRevenue} currency={currency} />
         </div>
-        <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-medium">Devis par type d&apos;installation</h2>
+        <div className="fade-up rounded-2xl border border-line bg-white p-4 shadow-sm">
+          <h2 className="mb-2 text-sm font-semibold text-gray-800">Devis par type d&apos;installation</h2>
           <TypeChart data={s.byType} />
         </div>
       </section>}
 
-      <section className="rounded-xl border border-line bg-white shadow-sm">
+      <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-line p-5"><h2 className="font-medium">Derniers devis</h2><Link href="/quotes" className="text-sm text-solar-dark hover:underline">Voir tous les devis →</Link></div>
         {rows.length === 0 ? (
           <p className="p-5 text-sm text-gray-500">Aucun devis pour le moment.</p>
