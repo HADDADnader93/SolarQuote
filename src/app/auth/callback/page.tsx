@@ -21,11 +21,11 @@ export default function CallbackPage() {
     const token_hash = query.get("token_hash");
     const type = query.get("type");
 
-    if (reason) setError(reason.replace(/\+/g, " "));
+    if (reason) Promise.resolve().then(() => setError(reason.replace(/\+/g, " ")));
     else if (access_token && refresh_token) supabase.auth.setSession({ access_token, refresh_token }).then(({ error: e }) => done(e));
     else if (code) supabase.auth.exchangeCodeForSession(code).then(({ error: e }) => done(e));
     else if (token_hash && type) supabase.auth.verifyOtp({ type: type as "invite", token_hash }).then(({ error: e }) => done(e));
-    else setError("Aucun jeton dans le lien (adresse de redirection non autorisée dans Supabase, ou lien déjà utilisé).");
+    else Promise.resolve().then(() => setError("Aucun jeton dans le lien (adresse de redirection non autorisée dans Supabase, ou lien déjà utilisé)."));
   }, []);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-4 text-sm text-gray-600">
