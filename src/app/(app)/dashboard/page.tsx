@@ -7,7 +7,6 @@ import { computeDashboardStats, type QuoteRow } from "@/server/services/dashboar
 import { isCurrency, money } from "@/lib/constants";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
-import { QUOTE_STATUS_LABELS } from "@/lib/quote/status";
 
 
 const STATUS_LABELS: Record<string, string> = {
