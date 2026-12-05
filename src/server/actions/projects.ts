@@ -26,6 +26,11 @@ export async function saveProject(id: string | null, input: unknown): Promise<Fo
     const { data: owner } = await supabase.from("profiles").select("id").eq("id", parsed.data.owner_profile_id).maybeSingle();
     if (!owner) return { error: "Commercial introuvable." };
   }
+  const escaped = parsed.data.name.trim().replace(/[\\%_]/g, "\\$&");
+  let dup = supabase.from("projects").select("id").ilike("name", escaped).limit(1);
+  if (id) dup = dup.neq("id", id);
+  const { data: existing } = await dup;
+  if (existing?.length) return { error: "Un projet portant ce nom existe déjà. Choisissez un nom différent." };
   const { project_date, owner_profile_id, ...rest } = parsed.data;
   const values = { ...rest, sizing, project_date: project_date || null, owner_profile_id: owner_profile_id ?? null };
 

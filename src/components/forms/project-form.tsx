@@ -66,7 +66,10 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
     setServerError(undefined);
     const res = await saveProject(id, values);
     // En cas de succès, l'action redirige : on ne revient ici qu'en cas d'erreur.
-    if (res?.error) setServerError(res.error);
+    if (res?.error) {
+      setServerError(res.error);
+      if (res.error.startsWith("Un projet")) setStep(0);
+    }
     setSubmitting(false);
   });
 
