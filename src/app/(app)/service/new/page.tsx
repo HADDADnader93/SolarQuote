@@ -18,7 +18,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
     loadPeople(supabase),
   ]);
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-4xl">
       <TicketForm
         customers={(customers ?? []).map((c) => ({ value: c.id, label: c.name }))}
         projects={(projects ?? []).map((p) => ({ value: p.id, label: p.name, customer: p.customer_id }))}
