@@ -49,15 +49,15 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
 
   const advanced = ["Chiffre d'affaires potentiel (HT)", "Devis acceptés (HT)", "Marge estimée", "Taux de conversion"];
   const cards = [
-    { label: "Devis au total", value: String(s.total) },
-    { label: "Brouillons", value: String(s.draft) },
-    { label: "Envoyés", value: String(s.sent) },
-    { label: "Acceptés", value: String(s.accepted) },
-    { label: "Refusés", value: String(s.rejected) },
-    { label: "Chiffre d'affaires potentiel (HT)", value: eur(s.potentialRevenue) },
-    { label: "Devis acceptés (HT)", value: eur(s.acceptedTotal) },
-    { label: "Marge estimée", value: eur(s.estimatedMargin) },
-    { label: "Taux de conversion", value: `${(s.conversionRate * 100).toFixed(0)} %` },
+    { label: "Devis au total", href: "/quotes", value: String(s.total) },
+    { label: "Brouillons", href: "/quotes?status=draft", value: String(s.draft) },
+    { label: "Envoyés", href: "/quotes?status=sent", value: String(s.sent) },
+    { label: "Acceptés", href: "/quotes?status=accepted", value: String(s.accepted) },
+    { label: "Refusés", href: "/quotes?status=rejected", value: String(s.rejected) },
+    { label: "Chiffre d'affaires potentiel (HT)", href: "/quotes", value: eur(s.potentialRevenue) },
+    { label: "Devis acceptés (HT)", href: "/quotes?status=accepted", value: eur(s.acceptedTotal) },
+    { label: "Marge estimée", href: "/quotes?status=accepted", value: eur(s.estimatedMargin) },
+    { label: "Taux de conversion", href: "/quotes", value: `${(s.conversionRate * 100).toFixed(0)} %` },
   ].filter((c) => stats || !advanced.includes(c.label));
 
   return (
@@ -76,10 +76,10 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Statistiques">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-xl border border-line bg-white p-5 shadow-sm">
+          <Link key={c.label} href={c.href} className="block rounded-xl border border-line bg-white p-5 shadow-sm transition hover:border-solar hover:shadow-md">
             <p className="text-sm text-gray-500">{c.label}</p>
             <p className="mt-2 text-2xl font-semibold">{c.value}</p>
-          </div>
+          </Link>
         ))}
       </section>
 
@@ -97,7 +97,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       </section>}
 
       <section className="rounded-xl border border-line bg-white shadow-sm">
-        <h2 className="border-b border-line p-5 font-medium">Derniers devis</h2>
+        <div className="flex items-center justify-between border-b border-line p-5"><h2 className="font-medium">Derniers devis</h2><Link href="/quotes" className="text-sm text-solar-dark hover:underline">Voir tous les devis →</Link></div>
         {rows.length === 0 ? (
           <p className="p-5 text-sm text-gray-500">Aucun devis pour le moment.</p>
         ) : (
