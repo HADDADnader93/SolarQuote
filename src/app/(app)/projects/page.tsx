@@ -24,7 +24,11 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
     .from("projects")
     .select("id, name, installation_type, connection_type, project_date, sizing, customers(name)")
     .order("created_at", { ascending: false });
-  if (search) query = query.ilike("name", `%${search}%`);
+  if (search) {
+    const { data: matches } = await supabase.from("customers").select("id").ilike("name", `%${search}%`).limit(200);
+    const ids = (matches ?? []).map((c) => c.id);
+    query = ids.length ? query.or(`name.ilike.%${search}%,customer_id.in.(${ids.join(",")})`) : query.ilike("name", `%${search}%`);
+  }
   const { data, error } = await query;
 
   return (
@@ -45,7 +49,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
           <div className="max-w-2xl"><Donut title="Projets par type d'installation" centerLabel="projets" data={count(data, (p) => p.installation_type, INSTALLATION_TYPES)} /></div>
         </>
       )}
-      <LiveSearch placeholder="Rechercher un projet" label="Rechercher un projet" />
+      <LiveSearch placeholder="Rechercher (projet ou client)" label="Rechercher un projet" />
       {error ? (
         <p role="alert" className="text-sm text-red-700">Chargement impossible.</p>
       ) : !data?.length ? (
