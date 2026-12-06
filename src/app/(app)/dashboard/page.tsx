@@ -9,7 +9,8 @@ import { isCurrency, money } from "@/lib/constants";
 import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
 import { Tabs } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { PageHeader } from "@/components/ui/layout-bits";
+import { Carousel } from "@/components/ui/carousel";
+import { SolarHero } from "@/components/ui/solar-hero";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
@@ -101,6 +102,24 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       ]
     : [];
 
+  const TONE_BG: Record<string, string> = { amber: "from-amber-50", red: "from-rose-50", blue: "from-sky-50" };
+  const slides: React.ReactNode[] = [
+    ...todo.map((t) => (
+      <Link key={t.title} href={t.first ? quoteLink(t.first) : t.href} className={`flex items-center gap-4 rounded-xl bg-gradient-to-r ${TONE_BG[t.tone]} to-white px-4 py-3`}>
+        <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl font-semibold ${TODO_TONE[t.tone]}`}>{t.n}</span>
+        <span><span className="block font-semibold">{t.title}</span><span className="block text-sm text-gray-500">{t.sub}</span><span className="mt-1 block text-sm text-solar-dark">Traiter →</span></span>
+      </Link>
+    )),
+    ...kpis.map((k) => (
+      <div key={k.label} className="px-4 py-3">
+        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{k.label}</p>
+        <p className="mt-1 text-3xl font-semibold tabular-nums text-solar-dark">{k.value}</p>
+        {k.ratio !== undefined && <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-full bg-gray-100"><div className="bar-grow h-full rounded-full bg-solar" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} /></div>}
+      </div>
+    )),
+  ];
+  if (!slides.length) slides.push(<p key="ok" className="px-4 py-6 text-sm text-gray-500">✓ Aucune relance ni échéance en attente.</p>);
+
   const dot: Record<string, string> = { "Devis au total": "bg-gray-400", Brouillons: "bg-slate-400", Envoyés: "bg-sky-500", Acceptés: "bg-emerald-500", Refusés: "bg-rose-500" };
 
   const recent = (
@@ -139,18 +158,17 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Tableau de bord"
-        subtitle="Votre activité en un coup d'œil"
-        actions={
-          used.length > 1 ? (
-          <nav className="flex gap-2 text-sm" aria-label="Devise des montants">
-            {used.map((c) => (
-              <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 ${c === currency ? "border-solar bg-solar text-white" : "border-line bg-white hover:bg-gray-50"}`}>{c}</Link>
-            ))}
-          </nav>
-        ) : undefined}
-      />
+      <SolarHero
+        title={`Bonjour ${profile.fullName?.split(" ")[0] ?? ""}`.trim()}
+        subtitle={todo.length ? `${todo.reduce((a, t) => a + t.n, 0)} point${todo.reduce((a, t) => a + t.n, 0) > 1 ? "s" : ""} à traiter aujourd'hui` : "Tout est à jour. Belle journée !"}
+      >
+        <Link href="/quotes/new" className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-solar-dark shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">+ Nouveau devis</Link>
+        <Link href="/customers/new" className="inline-flex items-center gap-2 rounded-lg border border-white/50 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/15">+ Nouveau client</Link>
+        {used.length > 1 && used.map((c) => (
+          <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 text-xs ${c === currency ? "border-white bg-white text-solar-dark" : "border-white/50 text-white hover:bg-white/15"}`}>{c}</Link>
+        ))}
+      </SolarHero>
+      <Carousel label="Points clés" slides={slides} />
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
       <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:grid-cols-5 sm:divide-y-0" aria-label="Suivi des devis">
@@ -161,22 +179,6 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
           </Link>
         ))}
       </section>
-
-      {kpis.length > 0 && (
-        <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:grid-cols-4 lg:divide-y-0" aria-label="Indicateurs">
-          {kpis.map((k) => (
-            <div key={k.label} className="px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{k.label}</p>
-              <p className="mt-1 text-xl font-semibold tabular-nums text-solar-dark">{k.value}</p>
-              {k.ratio !== undefined && (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                  <div className="bar-grow h-full rounded-full bg-solar" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} />
-                </div>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
       {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
 
       <div className="grid gap-4 lg:grid-cols-5">
