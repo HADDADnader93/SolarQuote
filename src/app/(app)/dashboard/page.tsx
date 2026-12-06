@@ -11,8 +11,6 @@ import { Tabs } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader } from "@/components/ui/layout-bits";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
-  expired: "Expiré",
-};
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
