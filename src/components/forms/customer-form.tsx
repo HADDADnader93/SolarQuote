@@ -23,7 +23,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
       submitLabel="Enregistrer le client"
       steps={[
         {
-          title: "Qui est le client ?", subtitle: "Type et nom", icon: UserRound, fields: ["type", "name"],
+          title: "Identité", subtitle: "Type de client et dénomination", icon: UserRound, fields: ["type", "name"],
           content: (
             <>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -38,7 +38,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
           ),
         },
         {
-          title: "Comment le joindre ?", subtitle: "E-mail et téléphone", icon: Phone, fields: ["email", "phone"],
+          title: "Coordonnées", subtitle: "E-mail et téléphone", icon: Phone, fields: ["email", "phone"],
           content: (
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Email" name="email" type="email" defaultValue={v("email")} error={e.email} />
@@ -47,7 +47,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
           ),
         },
         {
-          title: "Où habite-t-il ?", subtitle: "Adresse postale", icon: MapPin, fields: ["address", "postal_code", "city"],
+          title: "Adresse", subtitle: "Adresse postale", icon: MapPin, fields: ["address", "postal_code", "city"],
           content: (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2"><Input label="Adresse" name="address" defaultValue={v("address")} error={e.address} /></div>
@@ -57,7 +57,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
           ),
         },
         {
-          title: "Pour finir", subtitle: "Informations facultatives", icon: ClipboardList, fields: ["siret", "notes"],
+          title: "Compléments", subtitle: "Informations facultatives", icon: ClipboardList, fields: ["siret", "notes"],
           content: (
             <>
               <Input label="SIRET (entreprises)" name="siret" inputMode="numeric" defaultValue={v("siret")} error={e.siret} />

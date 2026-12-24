@@ -13,7 +13,7 @@ import { StepFooter, StepHeader, type WizardStep } from "@/components/ui/wizard"
 
 const STEPS: WizardStep[] = [
   { title: "Informations générales", subtitle: "Client, nom et chantier", icon: ClipboardList },
-  { title: "Type d'installation", subtitle: "Choisissez le type de projet", icon: Sun },
+  { title: "Type d'installation", subtitle: "Nature de l'installation", icon: Sun },
   { title: "Raccordement", subtitle: "Basse ou haute tension", icon: Plug },
   { title: "Dimensionnement", subtitle: "Panneaux, onduleurs, stockage", icon: Ruler },
 ];

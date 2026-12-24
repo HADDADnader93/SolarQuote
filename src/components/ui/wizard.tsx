@@ -27,22 +27,19 @@ export function StepHeader({ steps, step, onGo }: { steps: WizardStep[]; step: n
                 disabled={!done || !onGo}
                 onClick={() => onGo?.(i)}
                 aria-label={`${i + 1}. ${s.title}`}
-                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm transition ${i === step ? "scale-110 border-solar bg-solar text-white shadow-md" : done ? "border-solar bg-solar-soft text-solar-dark hover:bg-solar hover:text-white" : "border-line bg-white text-gray-400"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-md border text-sm transition ${i === step ? "border-solar bg-solar text-white" : done ? "border-solar bg-solar-soft text-solar-dark hover:bg-solar hover:text-white" : "border-line bg-white text-gray-400"}`}
               >
                 {done ? <Check className="h-4 w-4" aria-hidden /> : <SIcon className="h-4 w-4" aria-hidden />}
               </button>
-              <span className={`hidden text-center text-[11px] leading-tight sm:block ${i === step ? "font-semibold text-solar-dark" : "text-gray-500"}`}>{s.title}</span>
+              <span className={`hidden text-center text-xs leading-tight sm:block ${i === step ? "font-semibold text-solar-dark" : "text-gray-500"}`}>{s.title}</span>
             </li>
           );
         })}
       </ol>
-      <div key={step} className="fade-up mt-5 flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-solar-soft text-solar-dark"><Icon className="h-5 w-5" aria-hidden /></span>
-        <div>
-          <p className="text-xs text-gray-500">Étape {step + 1} sur {steps.length}</p>
-          <h2 className="text-lg font-semibold leading-tight">{cur.title}</h2>
-          {cur.subtitle && <p className="text-sm text-gray-500">{cur.subtitle}</p>}
-        </div>
+      <div key={step} className="fade-up mt-5 border-b border-line pb-3">
+        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Étape {step + 1} / {steps.length}</p>
+        <h2 className="mt-0.5 flex items-center gap-2 text-lg font-semibold leading-tight"><Icon className="h-4 w-4 text-solar-dark" aria-hidden />{cur.title}</h2>
+        {cur.subtitle && <p className="mt-0.5 text-sm text-gray-500">{cur.subtitle}</p>}
       </div>
     </div>
   );
