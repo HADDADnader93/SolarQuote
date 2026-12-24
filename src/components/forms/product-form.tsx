@@ -11,7 +11,7 @@ type Product = Record<string, string | number | null | undefined>;
 export function ProductForm({ id, product, suppliers }: { id: string | null; product?: Product; suppliers: { id: string; name: string }[] }) {
   const [state, action] = useActionState<FormState, FormData>(saveProduct.bind(null, id), {});
   const e = state.fieldErrors ?? {};
-  const v = (k: string) => (product?.[k] ?? "") as string | number;
+  const v = (k: string) => (state.values?.[k] ?? product?.[k] ?? "") as string | number;
   return (
     <form action={action} className="space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm">
       <ErrorBox>{state.error}</ErrorBox>

@@ -14,7 +14,7 @@ export async function saveProduct(id: string | null, _: FormState, fd: FormData)
   const file = fd.get("datasheet");
   fd.delete("datasheet");
   const parsed = productSchema.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return zodState(parsed.error);
+  if (!parsed.success) return zodState(parsed.error, fd);
 
   const hasFile = file instanceof File && file.size > 0;
   if (hasFile) {

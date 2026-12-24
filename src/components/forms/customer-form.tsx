@@ -11,7 +11,7 @@ type Customer = Partial<Record<"type" | "name" | "address" | "postal_code" | "ci
 export function CustomerForm({ id, customer }: { id: string | null; customer?: Customer }) {
   const [state, action] = useActionState<FormState, FormData>(saveCustomer.bind(null, id), {});
   const e = state.fieldErrors ?? {};
-  const v = (k: keyof Customer) => customer?.[k] ?? "";
+  const v = (k: keyof Customer) => state.values?.[k] ?? customer?.[k] ?? "";
   return (
     <form action={action} className="space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm">
       <ErrorBox>{state.error}</ErrorBox>

@@ -33,7 +33,7 @@ export async function saveCustomer(id: string | null, _: FormState, fd: FormData
   const session = await writerSession();
   if (!session) return FORBIDDEN;
   const parsed = customerSchema.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return zodState(parsed.error);
+  if (!parsed.success) return zodState(parsed.error, fd);
 
   const { supabase, profile } = session;
   let customerId = id;
