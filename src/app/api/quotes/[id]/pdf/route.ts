@@ -16,7 +16,13 @@ export async function GET(request: Request, ctx: RouteContext<"/api/quotes/[id]/
   const doc = await loadQuoteDocument(supabase, id, versionNumber);
   if (!doc) return new Response("Not found", { status: 404 });
 
-  const pdf = await renderQuotePdf(supabase, doc);
+  let pdf: Buffer;
+  try {
+    pdf = await renderQuotePdf(supabase, doc);
+  } catch (e) {
+    console.error("PDF generation failed", e);
+    return new Response(`Génération du PDF impossible : ${e instanceof Error ? e.message : "erreur inconnue"}`, { status: 500 });
+  }
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
