@@ -88,7 +88,7 @@ export function AppShell({
           <div className="flex items-center gap-1 sm:gap-3">
             <Notifications />
             <div className="text-right text-sm leading-tight">
-              <p className="font-medium">{user.name || "Utilisateur"}</p>
+              <p className="max-w-[7rem] truncate font-medium sm:max-w-none">{user.name || "Utilisateur"}</p>
               <p className="text-xs text-gray-500">{user.role}</p>
             </div>
             <form action={logout}>

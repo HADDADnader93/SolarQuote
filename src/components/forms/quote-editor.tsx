@@ -93,7 +93,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
         </Panel>
 
         <Panel title="Lignes du devis">
-          <div className="overflow-x-auto">
+          <div className="scroll-shadow overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead className="text-left text-xs uppercase text-gray-500">
                 <tr>

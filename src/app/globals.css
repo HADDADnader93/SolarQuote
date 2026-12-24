@@ -38,3 +38,14 @@ body {
 .drift-x { animation: drift-x 9s ease-in-out infinite; }
 .slide-in { animation: slide-in 0.45s ease-out; }
 @media (prefers-reduced-motion: reduce) { .spin-slow, .float-y, .drift-x, .slide-in { animation: none; } }
+
+/* Ombres latérales : indiquent qu'un tableau défile horizontalement (visibles seulement s'il reste du contenu). */
+.scroll-shadow {
+  background:
+    linear-gradient(to right, #fff 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, transparent) right center / 2rem 100% no-repeat local,
+    linear-gradient(to right, rgb(0 0 0 / 0.14), transparent) left center / 0.75rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.14), transparent) right center / 0.75rem 100% no-repeat scroll,
+    #fff;
+  -webkit-overflow-scrolling: touch;
+}

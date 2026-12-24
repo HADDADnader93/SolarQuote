@@ -27,8 +27,10 @@ export function Empty({ children }: { children: React.ReactNode }) {
 
 export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className="fade-up overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
+    <div className="fade-up">
+      <p className="mb-1.5 flex items-center justify-end gap-1 text-xs text-gray-400 md:hidden" aria-hidden>Faire glisser pour voir la suite →</p>
+      <div className="scroll-shadow overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+      <table className="w-full min-w-[40rem] whitespace-nowrap text-left text-sm">
         <thead className="bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500">
           <tr>
             {head.map((h) => (
@@ -40,6 +42,7 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
         </thead>
         <tbody className="[&>tr]:border-t [&>tr]:border-line [&>tr]:transition-colors [&>tr:hover]:bg-solar-soft/60">{children}</tbody>
       </table>
+      </div>
     </div>
   );
 }

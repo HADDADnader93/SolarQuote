@@ -126,7 +126,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
     rows.length === 0 ? (
       <p className="py-6 text-center text-sm text-gray-500">Aucun devis pour le moment.</p>
     ) : (
-      <div className="overflow-x-auto">
+      <div className="scroll-shadow overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-gray-500">
             <tr><th className="px-3 py-2 font-semibold">Référence</th><th className="px-3 py-2 font-semibold">Client</th><th className="px-3 py-2 font-semibold">Statut</th><th className="px-3 py-2 text-right font-semibold">Total HT</th></tr>
