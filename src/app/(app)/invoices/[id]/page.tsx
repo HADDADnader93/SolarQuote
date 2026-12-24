@@ -4,6 +4,8 @@ import { requireSession } from "@/lib/auth/session";
 import { canInvoice } from "@/lib/auth/roles";
 import { formatDate, money } from "@/lib/constants";
 import { lineVat, paymentSummary, type InvoiceLine, type InvoiceStatus } from "@/lib/invoice/summary";
+import { loadAccounting } from "@/server/services/invoice-accounting";
+import { ghostCls } from "@/components/ui/primitives";
 import { InvoiceActions, InvoiceForm } from "@/components/forms/invoice-forms";
 import { Card, Dl, Loading, PageHeader, Table } from "@/components/ui/layout-bits";
 import { InvoiceBadge } from "@/components/ui/status-badge";
@@ -29,6 +31,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const customer = inv.customers as { id: string; name: string } | null;
   const quote = inv.quotes as { id: string; reference: string } | null;
   const write = canInvoice(profile.role);
+  const acc = profile.role === "admin" || profile.role === "accountant" ? await loadAccounting(supabase, inv.quote_id, inv.quote_version) : null;
 
   return (
     <div className="space-y-4">
@@ -69,6 +72,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Net à payer</dt><dd>{m(pay.net)}</dd></div>
         </dl>
       </Card>
+
+      {acc && (
+        <Card title="Synthèse comptable (interne)">
+          <Dl
+            items={[
+              ["Total achats / coûts", m(acc.totalCost)],
+              ["Total vente HT", m(acc.totalHt)],
+              ["Marge HT", `${m(acc.margin)}${acc.marginRate != null ? ` (${acc.marginRate.toFixed(1)} %)` : ""}`],
+              ["TVA collectée", m(acc.totalVat)],
+            ]}
+          />
+          <a className={`${ghostCls} mt-4`} href={`/api/invoices/${id}/accounting`}>Télécharger la fiche comptable (PDF)</a>
+        </Card>
+      )}
 
       {write && status === "draft" ? (
         <Card title="Informations de la facture">
