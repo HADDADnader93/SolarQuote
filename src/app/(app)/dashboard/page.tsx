@@ -185,9 +185,9 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       {!stats && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Statistiques détaillées (chiffre d&apos;affaires, marge, conversion, graphiques) : formule Pro ou supérieure.</p>}
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3"><Tabs items={tabs} /></div>
+        <div className="min-w-0 lg:col-span-3"><Tabs items={tabs} /></div>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           {nextStep && (
             <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm" aria-label="Démarrage">
               <div className="bg-gradient-to-r from-solar-soft to-white p-4">

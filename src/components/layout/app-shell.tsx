@@ -98,7 +98,7 @@ export function AppShell({
             </form>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 space-y-6 p-4 lg:p-8">{children}</main>
       </div>
     </div>
   );
