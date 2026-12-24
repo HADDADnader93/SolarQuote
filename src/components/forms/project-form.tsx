@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ClipboardList, Plug, Ruler, Sun } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,9 +8,15 @@ import { projectSchema, type ProjectInput } from "@/lib/validation/schemas";
 import { computeKwc, validateSizing } from "@/lib/solar/sizing";
 import { CONNECTION_TYPES, INSTALLATION_TYPES, ORIENTATIONS } from "@/lib/constants";
 import { saveProject } from "@/server/actions/projects";
-import { ErrorBox, FieldWrap, Input, Select, Textarea, buttonCls, ghostCls } from "@/components/ui/primitives";
+import { ErrorBox, FieldWrap, Input, Select, Textarea } from "@/components/ui/primitives";
+import { StepFooter, StepHeader, type WizardStep } from "@/components/ui/wizard";
 
-const STEPS = ["Informations générales", "Type d'installation", "Raccordement", "Dimensionnement"];
+const STEPS: WizardStep[] = [
+  { title: "Informations générales", subtitle: "Client, nom et chantier", icon: ClipboardList },
+  { title: "Type d'installation", subtitle: "Choisissez le type de projet", icon: Sun },
+  { title: "Raccordement", subtitle: "Basse ou haute tension", icon: Plug },
+  { title: "Dimensionnement", subtitle: "Panneaux, onduleurs, stockage", icon: Ruler },
+];
 const STEP_FIELDS: (keyof ProjectInput)[][] = [
   ["customer_id", "name", "site_address", "project_date", "owner_profile_id", "description"],
   ["installation_type"],
@@ -79,13 +85,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
 
   return (
     <form onSubmit={onSubmit} className="space-y-5 rounded-xl border border-line bg-white p-5 shadow-sm">
-      <ol className="flex flex-wrap gap-2 text-sm" aria-label="Étapes">
-        {STEPS.map((label, i) => (
-          <li key={label} aria-current={i === step ? "step" : undefined} className={`rounded-full px-3 py-1 ${i === step ? "bg-solar text-white" : i < step ? "bg-solar-soft text-solar-dark" : "bg-gray-100 text-gray-500"}`}>
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
+      <StepHeader steps={STEPS} step={step} onGo={setStep} />
 
       <ErrorBox>{serverError}</ErrorBox>
 
@@ -145,20 +145,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
         {check.warnings.map((m) => <p key={m} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{m}</p>)}
       </div>
 
-      <div className="flex justify-between border-t border-line pt-4">
-        <button type="button" disabled={step === 0} onClick={() => setStep((n) => n - 1)} className={ghostCls}>
-          <ChevronLeft className="h-4 w-4" aria-hidden />Précédent
-        </button>
-        {step < STEPS.length - 1 ? (
-          <button key="next" type="button" onClick={next} className={buttonCls}>
-            Suivant<ChevronRight className="h-4 w-4" aria-hidden />
-          </button>
-        ) : (
-          <button key="save" type="submit" disabled={submitting || check.errors.length > 0} className={buttonCls}>
-            {submitting ? "Patientez…" : "Enregistrer le projet"}
-          </button>
-        )}
-      </div>
+      <StepFooter step={step} last={step === STEPS.length - 1} onBack={() => setStep((n) => n - 1)} onNext={next} submitLabel="Enregistrer le projet" submitDisabled={check.errors.length > 0} busy={submitting} />
     </form>
   );
 }
