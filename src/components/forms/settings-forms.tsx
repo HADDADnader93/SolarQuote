@@ -176,7 +176,7 @@ export function TemplateManager({ templates, allowed }: { templates: Template[];
           <ul className="divide-y divide-line rounded-xl border border-line bg-white">
             {!templates.length && <li className="p-4 text-sm text-gray-500">Aucun modèle.</li>}
             {templates.map((t) => (
-              <li key={t.id} className="flex items-center justify-between gap-2 p-4 text-sm">
+              <li key={t.id} className="flex flex-col gap-2 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <span><span className="font-medium">{t.name}</span> <span className="text-gray-500">· {t.connection_type === "BT" ? "BT" : "HTA"} · {t.lines.length} lignes</span></span>
                 {allowed && (
                   <span className="flex gap-2">

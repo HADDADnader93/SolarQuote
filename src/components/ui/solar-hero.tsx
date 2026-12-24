@@ -2,7 +2,7 @@
 export function SolarHero({ title, subtitle, children }: { title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
     <section className="fade-up relative overflow-hidden rounded-2xl bg-gradient-to-br from-solar via-solar to-solar-dark p-6 text-white shadow-md sm:p-8">
-      <svg className="pointer-events-none absolute inset-y-0 right-0 h-full w-[60%] min-w-[320px]" viewBox="0 0 420 220" preserveAspectRatio="xMaxYMid slice" aria-hidden>
+      <svg className="pointer-events-none absolute inset-y-0 right-0 h-full w-[60%] min-w-[320px] opacity-30 sm:opacity-100" viewBox="0 0 420 220" preserveAspectRatio="xMaxYMid slice" aria-hidden>
         <g className="spin-slow" opacity="0.9">
           <circle cx="330" cy="62" r="26" fill="#fde68a" />
           {Array.from({ length: 12 }, (_, i) => (

@@ -126,8 +126,10 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
     rows.length === 0 ? (
       <p className="py-6 text-center text-sm text-gray-500">Aucun devis pour le moment.</p>
     ) : (
-      <div className="scroll-shadow overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div>
+        <p className="mb-1 text-right text-xs text-gray-400 md:hidden" aria-hidden>Faire glisser pour voir la suite →</p>
+        <div className="scroll-shadow overflow-x-auto">
+        <table className="w-full min-w-[30rem] whitespace-nowrap text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-gray-500">
             <tr><th className="px-3 py-2 font-semibold">Référence</th><th className="px-3 py-2 font-semibold">Client</th><th className="px-3 py-2 font-semibold">Statut</th><th className="px-3 py-2 text-right font-semibold">Total HT</th></tr>
           </thead>
@@ -142,6 +144,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
             ))}
           </tbody>
         </table>
+        </div>
         <div className="pt-2 text-right"><Link href="/quotes" className="text-sm text-solar-dark hover:underline">Tous les devis →</Link></div>
       </div>
     )
@@ -171,7 +174,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
       <Carousel label="Points clés" slides={slides} />
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
-      <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:grid-cols-5 sm:divide-y-0" aria-label="Suivi des devis">
+      <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:grid-cols-5 sm:divide-y-0 [&>a:last-child:nth-child(odd)]:col-span-2 sm:[&>a:last-child:nth-child(odd)]:col-span-1" aria-label="Suivi des devis">
         {pipeline.map((c) => (
           <Link key={c.label} href={c.href} className="group px-4 py-3 transition hover:bg-solar-soft/60">
             <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500"><span className={`h-2 w-2 rounded-full ${dot[c.label]}`} />{c.label}</p>

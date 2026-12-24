@@ -33,7 +33,7 @@ export function Carousel({ slides, interval = 6000, label }: { slides: React.Rea
         touch.current = null;
       }}
     >
-      <div key={i} className="slide-in min-h-[7.5rem] p-5 pb-10" aria-live={paused ? "polite" : "off"}>{slides[i % n]}</div>
+      <div key={i} className="slide-in min-h-[7.5rem] px-11 py-5 pb-10 sm:px-5" aria-live={paused ? "polite" : "off"}>{slides[i % n]}</div>
       {n > 1 && (
         <>
           <button type="button" onClick={() => go(-1)} aria-label="Précédent" className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-line bg-white/90 p-1.5 text-gray-600 shadow-sm transition hover:bg-white hover:text-solar-dark"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
