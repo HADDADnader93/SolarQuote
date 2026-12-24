@@ -6,3 +6,5 @@ export const ROLE_LABELS: Record<Role, string> = {
   technician: "Technicien",
   accountant: "Comptable",
 };
+
+export const canInvoice = (role: Role) => role === "admin" || role === "commercial" || role === "accountant";

@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { canWrite, requireSession } from "@/lib/auth/session";
+import { canInvoice } from "@/lib/auth/roles";
 import { formatDate, money } from "@/lib/constants";
 import { isEditableInPlace, nextStatuses, QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quote/status";
 import { loadQuoteDocument } from "@/server/services/quote-document";
@@ -27,12 +28,13 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   const doc = await loadQuoteDocument(supabase, id, requested);
   if (!doc) notFound();
 
-  const [{ data: versions }, { data: logs }, { data: project }, { data: customer }, { data: account }] = await Promise.all([
+  const [{ data: versions }, { data: logs }, { data: project }, { data: customer }, { data: account }, { data: invoice }] = await Promise.all([
     supabase.from("quote_versions").select("version, is_locked, created_at, totals").eq("quote_id", id).order("version", { ascending: false }),
     supabase.from("audit_logs").select("id, action, metadata, created_at").eq("entity_type", "quote").eq("entity_id", id).order("created_at", { ascending: false }).limit(30),
     supabase.from("projects").select("id, name, accepted_quote_id").eq("id", doc.quote.project_id).maybeSingle(),
     supabase.from("customers").select("id, name, email").eq("id", doc.quote.customer_id).maybeSingle(),
     supabase.from("customer_accounts").select("is_active").eq("customer_id", doc.quote.customer_id).maybeSingle(),
+    supabase.from("invoices").select("id").eq("quote_id", id).maybeSingle(),
   ]);
 
   const status = doc.quote.status as QuoteStatus;
@@ -83,6 +85,8 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           version={doc.version.version}
           customerEmail={customer?.email}
           converted={project?.accepted_quote_id === id}
+          invoiceId={invoice?.id}
+          canInvoice={canInvoice(profile.role)}
           portal={!account ? "none" : account.is_active ? "active" : "suspended"}
         />
       </Card>

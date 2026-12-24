@@ -6,6 +6,8 @@ import { useState, useTransition } from "react";
 import { changeQuoteStatus, convertQuoteToProject, deleteQuote, duplicateQuote } from "@/server/actions/quotes";
 import { sendQuoteEmail } from "@/server/actions/quote-email";
 import type { QuoteStatus } from "@/lib/quote/status";
+import Link from "next/link";
+import { CreateInvoiceButton } from "./invoice-forms";
 import { buttonCls, ghostCls } from "@/components/ui/primitives";
 
 type Props = {
@@ -17,11 +19,13 @@ type Props = {
   customerEmail?: string | null;
   converted: boolean;
   portal: "active" | "none" | "suspended";
+  invoiceId?: string | null;
+  canInvoice?: boolean;
 };
 
 const menuCls = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-gray-50 disabled:opacity-60";
 
-export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted, portal }: Props) {
+export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted, portal, invoiceId, canInvoice }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -64,6 +68,8 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
             <FolderPlus className="h-4 w-4" aria-hidden /> Transformer en projet
           </button>
         )}
+        {status === "accepted" && invoiceId && <Link className={buttonCls} href={`/invoices/${invoiceId}`}>Voir la facture</Link>}
+        {status === "accepted" && !invoiceId && canInvoice && <CreateInvoiceButton quoteId={quoteId} />}
         <a className={ghostCls} href={`/api/quotes/${quoteId}/pdf?v=${version}`}>
           <Download className="h-4 w-4" aria-hidden /> Télécharger le PDF
         </a>

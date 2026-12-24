@@ -1,3 +1,4 @@
+import { INVOICE_STATUS_LABELS, type InvoiceStatus } from "@/lib/invoice/summary";
 import { QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quote/status";
 
 const TONE: Record<QuoteStatus, string> = {
@@ -41,3 +42,14 @@ export function Pill({ tone, children }: { tone?: string; children: React.ReactN
 
 export const TicketStatusPill = ({ status, label }: { status: string; label: string }) => <Pill tone={TICKET_TONE[status]}>{label}</Pill>;
 export const PriorityPill = ({ priority, label }: { priority: string; label: string }) => <Pill tone={PRIO_TONE[priority]}>{label}</Pill>;
+
+const INVOICE_TONE: Record<string, string> = {
+  draft: "bg-gray-100 text-gray-700",
+  issued: "bg-blue-100 text-blue-800",
+  paid: "bg-green-100 text-green-800",
+  cancelled: "bg-red-100 text-red-700",
+};
+
+export function InvoiceBadge({ status }: { status: string }) {
+  return <Pill tone={INVOICE_TONE[status]}>{INVOICE_STATUS_LABELS[status as InvoiceStatus] ?? status}</Pill>;
+}
