@@ -23,7 +23,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
       submitLabel="Enregistrer le client"
       steps={[
         {
-          title: "Identité", subtitle: "Type de client et dénomination", icon: UserRound, fields: ["type", "name"],
+          title: "Identité", subtitle: "Type de client et dénomination", icon: UserRound, fields: ["type", "name"], recap: [{ name: "type", label: "Type" }, { name: "name", label: "Dénomination" }], 
           content: (
             <>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -38,7 +38,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
           ),
         },
         {
-          title: "Coordonnées", subtitle: "E-mail et téléphone", icon: Phone, fields: ["email", "phone"],
+          title: "Coordonnées", subtitle: "E-mail et téléphone", icon: Phone, fields: ["email", "phone"], recap: [{ name: "email", label: "E-mail" }, { name: "phone", label: "Téléphone" }], 
           content: (
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Email" name="email" type="email" defaultValue={v("email")} error={e.email} />
@@ -47,7 +47,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
           ),
         },
         {
-          title: "Adresse", subtitle: "Adresse postale", icon: MapPin, fields: ["address", "postal_code", "city"],
+          title: "Adresse", subtitle: "Adresse postale", icon: MapPin, fields: ["address", "postal_code", "city"], recap: [{ name: "address", label: "Adresse" }, { name: "postal_code", label: "Code postal" }, { name: "city", label: "Ville" }], 
           content: (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2"><Input label="Adresse" name="address" defaultValue={v("address")} error={e.address} /></div>
@@ -57,7 +57,7 @@ export function CustomerForm({ id, customer }: { id: string | null; customer?: C
           ),
         },
         {
-          title: "Compléments", subtitle: "Informations facultatives", icon: ClipboardList, fields: ["siret", "notes"],
+          title: "Compléments", subtitle: "Informations facultatives", icon: ClipboardList, fields: ["siret", "notes"], recap: [{ name: "siret", label: "SIRET" }, { name: "notes", label: "Informations complémentaires" }, ...(id ? [] : [{ name: "invite_portal", label: "Invitation à l'espace client" }])], 
           content: (
             <>
               <Input label="SIRET (entreprises)" name="siret" inputMode="numeric" defaultValue={v("siret")} error={e.siret} />

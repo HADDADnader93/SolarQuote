@@ -22,7 +22,7 @@ export function ProductForm({ id, product, suppliers }: { id: string | null; pro
       submitLabel="Enregistrer le produit"
       steps={[
         {
-          title: "Identification", subtitle: "Désignation, catégorie et fournisseur", icon: Package, fields: ["name", "category", "brand", "reference", "supplier_id"],
+          title: "Identification", subtitle: "Désignation, catégorie et fournisseur", icon: Package, fields: ["name", "category", "brand", "reference", "supplier_id"], recap: [{ name: "name", label: "Désignation" }, { name: "category", label: "Catégorie" }, { name: "brand", label: "Marque" }, { name: "reference", label: "Référence" }, { name: "supplier_id", label: "Fournisseur" }], 
           content: (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2"><Input label="Nom" name="name" required defaultValue={v("name")} error={e.name} /></div>
@@ -34,7 +34,7 @@ export function ProductForm({ id, product, suppliers }: { id: string | null; pro
           ),
         },
         {
-          title: "Tarification", subtitle: "Unité, prix et TVA", icon: Euro, fields: ["unit", "purchase_price_ht", "sale_price_ht", "vat_rate"],
+          title: "Tarification", subtitle: "Unité, prix et TVA", icon: Euro, fields: ["unit", "purchase_price_ht", "sale_price_ht", "vat_rate"], recap: [{ name: "unit", label: "Unité" }, { name: "purchase_price_ht", label: "Prix d'achat HT" }, { name: "sale_price_ht", label: "Prix de vente HT" }, { name: "vat_rate", label: "TVA (%)" }], 
           content: (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -48,7 +48,7 @@ export function ProductForm({ id, product, suppliers }: { id: string | null; pro
           ),
         },
         {
-          title: "Documentation", subtitle: "Description et fiche technique", icon: FileText, fields: ["description", "datasheet"],
+          title: "Documentation", subtitle: "Description et fiche technique", icon: FileText, fields: ["description", "datasheet"], recap: [{ name: "description", label: "Description" }, { name: "datasheet", label: "Fiche technique" }], 
           content: (
             <>
               <Textarea label="Description" name="description" defaultValue={v("description")} error={e.description} />

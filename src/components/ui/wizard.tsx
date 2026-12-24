@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ListChecks, type LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { ErrorBox, buttonCls, ghostCls } from "@/components/ui/primitives";
@@ -64,7 +64,46 @@ function PendingSubmit({ label, disabled, busy }: { label: string; disabled?: bo
   return <button key="save" type="submit" disabled={wait || disabled} className={buttonCls}>{wait ? "Patientez…" : label}</button>;
 }
 
-type Step = WizardStep & { fields: string[]; content: React.ReactNode };
+type RecapField = { name: string; label: string };
+type Step = WizardStep & { fields: string[]; content: React.ReactNode; recap?: RecapField[] };
+
+function display(form: HTMLFormElement, name: string): string {
+  const el = form.elements.namedItem(name);
+  if (!el) return "";
+  if (el instanceof RadioNodeList) {
+    const checked = Array.from(el).find((x) => (x as HTMLInputElement).checked) as HTMLInputElement | undefined;
+    return checked?.closest("label")?.textContent?.trim() ?? "";
+  }
+  if (el instanceof HTMLSelectElement) return el.value ? (el.selectedOptions[0]?.text ?? "") : "";
+  if (el instanceof HTMLInputElement) {
+    if (el.type === "checkbox") return el.checked ? "Oui" : "Non";
+    if (el.type === "file") return el.files?.[0]?.name ?? "";
+  }
+  return (el as HTMLInputElement).value.trim();
+}
+
+export function RecapList({ rows }: { rows: { title: string; items: [string, string][]; onEdit?: () => void }[] }) {
+  return (
+    <div className="space-y-4">
+      {rows.map((g) => (
+        <section key={g.title} className="rounded-xl border border-line">
+          <header className="flex items-center justify-between border-b border-line bg-gray-50 px-4 py-2">
+            <h3 className="text-sm font-semibold text-gray-700">{g.title}</h3>
+            {g.onEdit && <button type="button" onClick={g.onEdit} className="text-sm text-solar-dark hover:underline">Modifier</button>}
+          </header>
+          <dl className="divide-y divide-line text-sm">
+            {g.items.map(([k, v]) => (
+              <div key={k} className="flex flex-col gap-0.5 px-4 py-2 sm:flex-row sm:gap-4">
+                <dt className="text-gray-500 sm:w-48 sm:shrink-0">{k}</dt>
+                <dd className="min-w-0 break-words font-medium">{v || <span className="font-normal text-gray-400">Non renseigné</span>}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  );
+}
 
 // Formulaire en étapes pour les server actions : toutes les étapes restent montées dans le même <form>
 // (les valeurs saisies sont conservées) ; seule l'étape courante est visible.
@@ -94,8 +133,19 @@ export function Wizard({ steps, action, error, fieldErrors, submitLabel, childre
     }
     return true;
   }
-  const next = () => { if (validCurrent()) setStep((n) => Math.min(n + 1, steps.length - 1)); };
-  const last = step === steps.length - 1;
+  const [recap, setRecap] = useState<{ title: string; items: [string, string][]; onEdit: () => void }[]>([]);
+  const total = steps.length + 1;
+  const next = () => {
+    if (!validCurrent()) return;
+    const n = step + 1;
+    if (n === steps.length && ref.current) {
+      const form = ref.current;
+      setRecap(steps.map((st, i) => ({ title: st.title, onEdit: () => setStep(i), items: (st.recap ?? []).map((f) => [f.label, display(form, f.name)] as [string, string]) })));
+    }
+    setStep(Math.min(n, total - 1));
+  };
+  const last = step === total - 1;
+  const all: WizardStep[] = [...steps, { title: "Récapitulatif", subtitle: "Vérifiez les informations avant l'enregistrement", icon: ListChecks }];
 
   return (
     <form
@@ -107,11 +157,12 @@ export function Wizard({ steps, action, error, fieldErrors, submitLabel, childre
       }}
       className="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6"
     >
-      <StepHeader steps={steps} step={step} onGo={setStep} />
+      <StepHeader steps={all} step={step} onGo={setStep} />
       <ErrorBox>{error}</ErrorBox>
       {steps.map((s, i) => (
         <div key={s.title} data-step={i} hidden={i !== step} className={i === step ? "fade-up space-y-4" : undefined}>{s.content}</div>
       ))}
+      <div hidden={!last} className={last ? "fade-up" : undefined}><RecapList rows={recap} /></div>
       {last && children}
       <StepFooter step={step} last={last} onBack={() => setStep((n) => Math.max(0, n - 1))} onNext={next} submitLabel={submitLabel} />
     </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Plug, Ruler, Sun } from "lucide-react";
+import { ClipboardList, ListChecks, Plug, Ruler, Sun } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,13 +9,14 @@ import { computeKwc, validateSizing } from "@/lib/solar/sizing";
 import { CONNECTION_TYPES, INSTALLATION_TYPES, ORIENTATIONS } from "@/lib/constants";
 import { saveProject } from "@/server/actions/projects";
 import { ErrorBox, FieldWrap, Input, Select, Textarea } from "@/components/ui/primitives";
-import { StepFooter, StepHeader, type WizardStep } from "@/components/ui/wizard";
+import { RecapList, StepFooter, StepHeader, type WizardStep } from "@/components/ui/wizard";
 
 const STEPS: WizardStep[] = [
   { title: "Informations générales", subtitle: "Client, nom et chantier", icon: ClipboardList },
   { title: "Type d'installation", subtitle: "Nature de l'installation", icon: Sun },
   { title: "Raccordement", subtitle: "Basse ou haute tension", icon: Plug },
   { title: "Dimensionnement", subtitle: "Panneaux, onduleurs, stockage", icon: Ruler },
+  { title: "Récapitulatif", subtitle: "Vérifiez les informations avant l'enregistrement", icon: ListChecks },
 ];
 const STEP_FIELDS: (keyof ProjectInput)[][] = [
   ["customer_id", "name", "site_address", "project_date", "owner_profile_id", "description"],
@@ -80,6 +81,21 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
     setSubmitting(false);
   });
 
+  const values = form.getValues();
+  const recapRows = step === 4 ? [
+    { title: STEPS[0].title, onEdit: () => setStep(0), items: [
+      ["Client", customers.find((c) => c.id === values.customer_id)?.name ?? ""], ["Nom du projet", values.name ?? ""], ["Adresse du chantier", values.site_address ?? ""],
+      ["Date du projet", values.project_date ?? ""], ["Commercial responsable", members.find((m) => m.id === values.owner_profile_id)?.full_name ?? ""], ["Description", values.description ?? ""],
+    ] as [string, string][] },
+    { title: STEPS[1].title, onEdit: () => setStep(1), items: [["Type", values.installation_type ? INSTALLATION_TYPES[values.installation_type] : ""]] as [string, string][] },
+    { title: STEPS[2].title, onEdit: () => setStep(2), items: [["Raccordement", values.connection_type ? CONNECTION_TYPES[values.connection_type] : ""]] as [string, string][] },
+    { title: STEPS[3].title, onEdit: () => setStep(3), items: [
+      ["Panneaux", sizing?.panel_count ? `${sizing.panel_count} × ${sizing.panel_unit_power_wc ?? "?"} Wc` : ""], ["Puissance totale", computed ?? sizing?.total_kwc ? `${computed ?? sizing?.total_kwc} kWc` : ""],
+      ["Onduleurs", sizing?.inverter_count ? `${sizing.inverter_count} × ${sizing.inverter_power_kw ?? "?"} kW ${sizing.inverter_type ?? ""}`.trim() : ""], ["Batteries", sizing?.battery_description ?? ""], ["Stockage", sizing?.storage_power_kw ? `${sizing.storage_power_kw} kW` : ""],
+      ["Surface disponible", sizing?.available_area_m2 ? `${sizing.available_area_m2} m²` : ""], ["Toiture / terrain", sizing?.roof_type ?? ""], ["Orientation", sizing?.orientation ?? ""], ["Inclinaison", sizing?.tilt_deg != null ? `${sizing.tilt_deg}°` : ""],
+    ] as [string, string][] },
+  ] : [];
+
   const n = (key: keyof NonNullable<ProjectInput["sizing"]>) => register(`sizing.${key}`, { setValueAs: num });
   const t = (key: keyof NonNullable<ProjectInput["sizing"]>) => register(`sizing.${key}`, { setValueAs: str });
 
@@ -143,6 +159,11 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
         </div>
         {check.errors.map((m) => <p key={m} role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{m}</p>)}
         {check.warnings.map((m) => <p key={m} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{m}</p>)}
+      </div>
+
+      <div className={step === 4 ? "fade-up" : "hidden"}>
+        {step === 4 && <RecapList rows={recapRows} />}
+        {check.errors.map((m) => <p key={m} role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{m}</p>)}
       </div>
 
       <StepFooter step={step} last={step === STEPS.length - 1} onBack={() => setStep((n) => n - 1)} onNext={next} submitLabel="Enregistrer le projet" submitDisabled={check.errors.length > 0} busy={submitting} />
