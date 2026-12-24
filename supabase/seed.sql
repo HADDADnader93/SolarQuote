@@ -1,13 +1,14 @@
 -- GÉNÉRÉ par scripts/generate-seed.ts : ne pas modifier à la main.
 -- Entreprise de démonstration 100 % fictive (is_demo = true) : prix, clients et coordonnées sont inventés.
 -- Compte de démo : demo@solarquote.example / Demo-SolarQuote-2025  (à supprimer en production).
+-- Espace client : client1@exemple-demo.example / Demo-SolarQuote-2025
 -- Rejouable : les données de démo précédentes sont d'abord supprimées.
 begin;
 
 alter table quote_items disable trigger quote_items_lock;
 alter table connection_costs disable trigger connection_costs_lock;
 delete from organizations where id = 'a0000001-0000-4000-8000-000000000001';
-delete from auth.users where id = 'a0000002-0000-4000-8000-000000000001';
+delete from auth.users where id in ('a0000002-0000-4000-8000-000000000001', 'a0000002-0000-4000-8000-000000000002');
 alter table quote_items enable trigger quote_items_lock;
 alter table connection_costs enable trigger connection_costs_lock;
 
@@ -19,6 +20,16 @@ values ('00000000-0000-0000-0000-000000000000', 'a0000002-0000-4000-8000-0000000
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
 values ('a0000002-0000-4000-8000-000000000001', 'a0000002-0000-4000-8000-000000000001', 'a0000002-0000-4000-8000-000000000001', 'email', '{"sub":"a0000002-0000-4000-8000-000000000001","email":"demo@solarquote.example","email_verified":true}'::jsonb, now(), now(), now());
+
+-- Compte client (espace client) : client1@exemple-demo.example / Demo-SolarQuote-2025
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000', 'a0000002-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'client1@exemple-demo.example',
+  extensions.crypt('Demo-SolarQuote-2025', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}'::jsonb,
+  '{}'::jsonb, now(), now(), '', '', '', '');
+
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+values ('a0000002-0000-4000-8000-000000000002', 'a0000002-0000-4000-8000-000000000002', 'a0000002-0000-4000-8000-000000000002', 'email', '{"sub":"a0000002-0000-4000-8000-000000000002","email":"client1@exemple-demo.example","email_verified":true}'::jsonb, now(), now(), now());
 
 insert into organizations (id, name, siret, email, phone, address, postal_code, city, is_demo) values
   ('a0000001-0000-4000-8000-000000000001', 'SolarDémo Énergies (données fictives)', '00000000000000', 'demo@solarquote.example', '01 00 00 00 00', '1 rue de la Démo', '69000', 'Lyon', true);
@@ -81,6 +92,9 @@ insert into customers (id, organization_id, type, name, address, postal_code, ci
   ('b0000002-0000-4000-8000-000000000008', 'a0000001-0000-4000-8000-000000000001', 'company', 'Industries Mécaniques Rhône', '90 boulevard de l''Industrie', '61177', 'Valence', 'client8@exemple-demo.example', '01 00 00 01 17', '10000008641969', 'Client fictif de démonstration.'),
   ('b0000002-0000-4000-8000-000000000009', 'a0000001-0000-4000-8000-000000000001', 'public_body', 'Commune de Val-Clair', '1 place de la Mairie', '68488', 'Val-Clair', 'client9@exemple-demo.example', '01 00 00 01 18', '10000009876536', 'Client fictif de démonstration.'),
   ('b0000002-0000-4000-8000-00000000000a', 'a0000001-0000-4000-8000-000000000001', 'public_body', 'Communauté de communes des Collines', '2 rue du Conseil', '75799', 'Saint-Aubin', 'client10@exemple-demo.example', '01 00 00 01 19', '10000011111103', 'Client fictif de démonstration.');
+
+insert into customer_accounts (id, organization_id, customer_id, auth_user_id, email, is_active) values
+  ('b0000011-0000-4000-8000-000000000001', 'a0000001-0000-4000-8000-000000000001', 'b0000002-0000-4000-8000-000000000001', 'a0000002-0000-4000-8000-000000000002', 'client1@exemple-demo.example', true);
 
 insert into projects (id, organization_id, customer_id, owner_profile_id, name, site_address, project_date, installation_type, connection_type, description, status, sizing) values
   ('b0000004-0000-4000-8000-000000000001', 'a0000001-0000-4000-8000-000000000001', 'b0000002-0000-4000-8000-000000000001', 'a0000003-0000-4000-8000-000000000001', 'Toiture villa Durand', '12 rue des Lilas, Lyon', '2025-01-10', 'residential', 'BT', 'Projet fictif de démonstration.', 'in_progress', '{"total_kwc":5.4,"panel_count":12,"panel_unit_power_wc":450,"panel_brand":"DemoSun","panel_reference":"DS-450M","inverter_type":"Onduleur string 5 kW monophasé","inverter_power_kw":5,"inverter_count":1,"roof_type":"Toiture","orientation":"Sud-Ouest","tilt_deg":15}'::jsonb),

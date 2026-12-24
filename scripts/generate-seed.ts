@@ -5,6 +5,7 @@ import { writeFileSync } from "node:fs";
 import { computeQuote, type CostCategory } from "../src/lib/quote/engine";
 
 const DEMO_EMAIL = "demo@solarquote.example";
+const PORTAL_EMAIL = "client1@exemple-demo.example";
 const DEMO_PASSWORD = "Demo-SolarQuote-2025";
 const VAT = 20;
 const MARKUP = 0.25;
@@ -25,6 +26,7 @@ const uid = (kind: string, n: number) => `${kind}-0000-4000-8000-${n.toString(16
 const ORG = uid("a0000001", 1);
 const USER = uid("a0000002", 1);
 const PROFILE = uid("a0000003", 1);
+const PORTAL_USER = uid("a0000002", 2);
 
 // Expression SQL brute (dates relatives, références) insérée telle quelle.
 type Raw = { sql: string };
@@ -270,13 +272,14 @@ statuses.forEach((status, idx) => {
 out.push(`-- GÉNÉRÉ par scripts/generate-seed.ts : ne pas modifier à la main.
 -- Entreprise de démonstration 100 % fictive (is_demo = true) : prix, clients et coordonnées sont inventés.
 -- Compte de démo : ${DEMO_EMAIL} / ${DEMO_PASSWORD}  (à supprimer en production).
+-- Espace client : ${PORTAL_EMAIL} / ${DEMO_PASSWORD}
 -- Rejouable : les données de démo précédentes sont d'abord supprimées.
 begin;
 
 alter table quote_items disable trigger quote_items_lock;
 alter table connection_costs disable trigger connection_costs_lock;
 delete from organizations where id = ${q(ORG)};
-delete from auth.users where id = ${q(USER)};
+delete from auth.users where id in (${q(USER)}, ${q(PORTAL_USER)});
 alter table quote_items enable trigger quote_items_lock;
 alter table connection_costs enable trigger connection_costs_lock;
 
@@ -287,7 +290,17 @@ values ('00000000-0000-0000-0000-000000000000', ${q(USER)}, 'authenticated', 'au
   '{"full_name":"Démo SolarQuote"}'::jsonb, now(), now(), '', '', '', '');
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
-values (${q(USER)}, ${q(USER)}, ${q(USER)}, 'email', ${q({ sub: USER, email: DEMO_EMAIL, email_verified: true })}, now(), now(), now());`);
+values (${q(USER)}, ${q(USER)}, ${q(USER)}, 'email', ${q({ sub: USER, email: DEMO_EMAIL, email_verified: true })}, now(), now(), now());
+
+-- Compte client (espace client) : ${PORTAL_EMAIL} / ${DEMO_PASSWORD}
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+values ('00000000-0000-0000-0000-000000000000', ${q(PORTAL_USER)}, 'authenticated', 'authenticated', ${q(PORTAL_EMAIL)},
+  extensions.crypt(${q(DEMO_PASSWORD)}, extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}'::jsonb,
+  '{}'::jsonb, now(), now(), '', '', '', '');
+
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+values (${q(PORTAL_USER)}, ${q(PORTAL_USER)}, ${q(PORTAL_USER)}, 'email', ${q({ sub: PORTAL_USER, email: PORTAL_EMAIL, email_verified: true })}, now(), now(), now());`);
 
 insert("organizations", [{ id: ORG, name: "SolarDémo Énergies (données fictives)", siret: "00000000000000", email: DEMO_EMAIL, phone: "01 00 00 00 00", address: "1 rue de la Démo", postal_code: "69000", city: "Lyon", is_demo: true }]);
 insert("profiles", [{ id: PROFILE, auth_user_id: USER, organization_id: ORG, full_name: "Démo SolarQuote", role: "admin", is_active: true }]);
@@ -300,6 +313,7 @@ insert("subscriptions", [{ organization_id: ORG, plan: "business", status: "acti
 insert("suppliers", suppliers);
 insert("products", products);
 insert("customers", customers);
+insert("customer_accounts", [{ id: uid("b0000011", 1), organization_id: ORG, customer_id: customers[0].id, auth_user_id: PORTAL_USER, email: PORTAL_EMAIL, is_active: true }]);
 insert("projects", projects.map((p) => p.row));
 insert("cost_templates", costTemplates);
 insert("quotes", quotes);
