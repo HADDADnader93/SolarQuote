@@ -10,6 +10,7 @@ import { RevenueChart, TypeChart } from "@/components/dashboard/charts";
 import { Tabs } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Carousel } from "@/components/ui/carousel";
+import { AppGrid } from "@/components/layout/app-grid";
 import { SolarHero } from "@/components/ui/solar-hero";
 import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
 
@@ -171,6 +172,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
           <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 text-xs ${c === currency ? "border-white bg-white text-solar-dark" : "border-white/50 text-white hover:bg-white/15"}`}>{c}</Link>
         ))}
       </SolarHero>
+      <AppGrid role={profile.role} badges={{ "/quotes": stale.length + expiring.length + oldDrafts.length, "/service": lateTickets }} />
       <Carousel label="Points clés" slides={slides} />
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
