@@ -49,6 +49,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
   const stale = rows.filter((q) => ["sent", "viewed"].includes(q.status) && now - new Date(q.updated_at).getTime() >= 7 * DAY);
   const expiring = rows.filter((q) => ["sent", "viewed"].includes(q.status) && q.valid_until && new Date(q.valid_until).getTime() - now <= 7 * DAY && new Date(q.valid_until).getTime() >= now - DAY);
   const oldDrafts = rows.filter((q) => ["draft", "pending"].includes(q.status) && now - new Date(q.updated_at).getTime() >= 3 * DAY);
+  const { count: newLeads } = await supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new");
   const [{ count: nCustomers }, { count: nProducts }, { count: nProjects }, { count: nAccounts }, { data: org }] = await Promise.all([
     supabase.from("customers").select("id", { count: "exact", head: true }),
     supabase.from("products").select("id", { count: "exact", head: true }),
@@ -172,7 +173,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
           <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 text-xs ${c === currency ? "border-white bg-white text-solar-dark" : "border-white/50 text-white hover:bg-white/15"}`}>{c}</Link>
         ))}
       </SolarHero>
-      <AppGrid role={profile.role} badges={{ "/quotes": stale.length + expiring.length + oldDrafts.length, "/service": lateTickets }} />
+      <AppGrid role={profile.role} badges={{ "/quotes": stale.length + expiring.length + oldDrafts.length, "/service": lateTickets, "/leads": newLeads ?? 0 }} />
       <Carousel label="Points clés" slides={slides} />
       {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 

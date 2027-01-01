@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
 import { deleteCostTemplate, removeLogo, saveCompany, saveCostTemplate, saveQuoteSettings, savePdfSettings, uploadLogo } from "@/server/actions/settings";
+import { saveSiteSettings } from "@/server/actions/site";
 import type { FormState } from "@/server/actions/helpers";
 import { CONNECTION_ITEMS, CONNECTION_SOURCES } from "@/lib/quote/connection";
 import { ErrorBox, Input, Select, SubmitButton, Textarea, buttonCls, ghostCls } from "@/components/ui/primitives";
@@ -190,5 +191,42 @@ export function TemplateManager({ templates, allowed }: { templates: Template[];
         </>
       )}
     </div>
+  );
+}
+
+export function SiteForm({ s, publicUrl }: { s: Row; publicUrl: string | null }) {
+  const [state, action] = useActionState<FormState, FormData>(saveSiteSettings, {});
+  const e = state.fieldErrors ?? {};
+  const v = (k: string) => String(state.values?.[k] ?? s[k] ?? "");
+  const enabled = state.values ? state.values.site_enabled === "on" : Boolean(s.site_enabled);
+  return (
+    <form action={action} className="space-y-5">
+      <div className={box}>
+        <Feedback state={state} />
+        <h2 className="font-semibold">Publication</h2>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="site_enabled" defaultChecked={enabled} className="h-4 w-4" /> Publier mon site web</label>
+        <Input label="Adresse du site" name="site_slug" defaultValue={v("site_slug")} error={e.site_slug} hint="Lettres minuscules, chiffres et tirets. Ex. : mon-entreprise" />
+        {publicUrl && enabled && <p className="text-sm">Votre site : <a href={publicUrl} target="_blank" rel="noreferrer" className="font-medium text-solar-dark underline">{publicUrl}</a></p>}
+        <p className="text-xs text-gray-500">Le logo, les couleurs, le slogan, l&apos;adresse, le téléphone et l&apos;e-mail proviennent de vos pages Entreprise et Apparence.</p>
+      </div>
+      <div className={box}>
+        <h2 className="font-semibold">Contenu</h2>
+        <Input label="Titre d'accroche" name="site_headline" defaultValue={v("site_headline")} error={e.site_headline} />
+        <Textarea label="Prestations (une par ligne, 8 max)" name="site_services" defaultValue={v("site_services")} error={e.site_services} />
+        <Textarea label="À propos" name="site_about" defaultValue={v("site_about")} error={e.site_about} />
+        <Input label="Disponibilités des experts" name="site_expert_hours" defaultValue={v("site_expert_hours")} error={e.site_expert_hours} hint="Ex. : du lundi au vendredi, 9 h – 18 h" />
+      </div>
+      <div className={box}>
+        <h2 className="font-semibold">Hypothèses de l&apos;estimation</h2>
+        <p className="text-sm text-gray-600">Ces valeurs sont les vôtres : l&apos;application n&apos;en impose aucune. Tant qu&apos;une valeur manque, le site ne chiffre pas l&apos;estimation et se limite à la prise de rendez-vous.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label="Production annuelle (kWh par kWc)" name="est_yield_kwh_kwc" type="number" step="any" min="0" defaultValue={v("est_yield_kwh_kwc")} error={e.est_yield_kwh_kwc} />
+          <Input label="Prix d'installation par kWc" name="est_price_per_kwc" type="number" step="any" min="0" defaultValue={v("est_price_per_kwc")} error={e.est_price_per_kwc} hint="Montant affiché au visiteur comme budget indicatif" />
+          <Input label="Prix de l'électricité (par kWh)" name="est_elec_price_kwh" type="number" step="any" min="0" defaultValue={v("est_elec_price_kwh")} error={e.est_elec_price_kwh} />
+          <Input label="Surface nécessaire par kWc (m²)" name="est_m2_per_kwc" type="number" step="any" min="0" defaultValue={v("est_m2_per_kwc")} error={e.est_m2_per_kwc} />
+        </div>
+      </div>
+      <SubmitButton>Enregistrer</SubmitButton>
+    </form>
   );
 }

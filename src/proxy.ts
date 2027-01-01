@@ -23,6 +23,9 @@ export async function proxy(request: NextRequest) {
   const { data: auth } = await supabase.auth.getUser();
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
 
+  // Site vitrine des entreprises : accessible à tous, connectés ou non.
+  if (request.nextUrl.pathname.startsWith("/s/")) return response;
+
   if (!auth.user && !isPublic) {
     const url = request.nextUrl.clone();
     const target = request.nextUrl.pathname + request.nextUrl.search;

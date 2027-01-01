@@ -8,6 +8,7 @@ const TABS = [
   ["/settings", "Entreprise"],
   ["/settings/quotes", "Devis"],
   ["/settings/branding", "Apparence"],
+  ["/settings/site", "Site web"],
   ["/settings/pdf", "PDF"],
   ["/settings/templates", "Raccordement"],
   ["/settings/team", "Équipe"],
