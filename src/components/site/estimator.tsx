@@ -35,7 +35,7 @@ export function Estimator({ slug, cfg, currency, expertHours }: { slug: string; 
       <div className="rounded-2xl border border-line bg-white p-8 text-center shadow-sm" role="status">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-solar-soft text-solar-dark"><CalendarClock className="h-6 w-6" aria-hidden /></span>
         <h3 className="mt-4 text-xl font-semibold">Demande envoyée</h3>
-        <p className="mt-2 text-slate-600">{state.message} Un expert vous recontactera très prochainement.</p>
+        <p className="mt-2 text-gray-600">{state.message} Un expert vous recontactera très prochainement.</p>
       </div>
     );
   }
@@ -85,21 +85,21 @@ export function Estimator({ slug, cfg, currency, expertHours }: { slug: string; 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[["Puissance conseillée", `${est.kwc} kWc`], ["Production annuelle", `${est.annualProductionKwh.toLocaleString("fr-FR")} kWh`], ["Économies estimées", `${money(est.annualSavings)} / an`], ["Budget indicatif", money(est.cost)]].map(([k, val]) => (
                 <div key={k} className="rounded-xl border border-line bg-solar-soft/40 p-3">
-                  <p className="text-xs text-slate-500">{k}</p>
+                  <p className="text-xs text-gray-500">{k}</p>
                   <p className="mt-1 text-lg font-semibold tabular-nums text-solar-dark">{val}</p>
                 </div>
               ))}
             </div>
-            <ul className="space-y-1 text-sm text-slate-600">
+            <ul className="space-y-1 text-sm text-gray-600">
               <li>Couverture de votre consommation : <b>{est.coveragePct} %</b></li>
               {est.paybackYears && <li>Retour sur investissement indicatif : <b>{est.paybackYears.toLocaleString("fr-FR")} ans</b></li>}
               {est.limitedBy === "toiture" && <li>La puissance est limitée par la surface disponible.</li>}
             </ul>
           </>
         ) : (
-          <p className="rounded-lg bg-gray-50 p-4 text-sm text-slate-600">{cfg ? "Renseignez votre consommation à l'étape 1 pour obtenir une estimation." : "L'estimation chiffrée sera établie par notre expert à partir des informations que vous avez indiquées."}</p>
+          <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-600">{cfg ? "Renseignez votre consommation à l'étape 1 pour obtenir une estimation." : "L'estimation chiffrée sera établie par notre expert à partir des informations que vous avez indiquées."}</p>
         )}
-        <p className="text-xs text-slate-500">Estimation indicative non contractuelle, établie à partir de vos données et d&apos;hypothèses moyennes. Un expert affinera l&apos;étude avec vous.</p>
+        <p className="text-xs text-gray-500">Estimation indicative non contractuelle, établie à partir de vos données et d&apos;hypothèses moyennes. Un expert affinera l&apos;étude avec vous.</p>
       </div>
 
       <div {...pane(3)}>
@@ -112,7 +112,7 @@ export function Estimator({ slug, cfg, currency, expertHours }: { slug: string; 
           <Select label="Créneau" name="preferred_slot" defaultValue={v("preferred_slot")} placeholder="Peu importe" options={[{ value: "morning", label: "Matin" }, { value: "afternoon", label: "Après-midi" }, { value: "evening", label: "Fin de journée" }]} />
         </div>
         <Textarea label="Message (facultatif)" name="message" defaultValue={v("message")} />
-        <label className="flex items-start gap-2 text-sm text-slate-700">
+        <label className="flex items-start gap-2 text-sm text-gray-700">
           <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4" />
           J&apos;accepte d&apos;être recontacté au sujet de ma demande ; mes données ne servent qu&apos;à cet échange.
         </label>

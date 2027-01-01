@@ -63,12 +63,12 @@ export function TicketForm({ customers, projects, people, defaultCustomer }: { c
 
       <section className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-2xl border border-line bg-white p-4 shadow-sm">
         <fieldset>
-          <legend className="mb-1 text-sm font-medium text-slate-700">Priorité</legend>
+          <legend className="mb-1 text-sm font-medium text-gray-700">Priorité</legend>
           <div className="inline-flex rounded-lg border border-line bg-gray-50 p-0.5" role="radiogroup">
             {[["low", "Basse", "bg-gray-400"], ["normal", "Normale", "bg-sky-500"], ["high", "Haute", "bg-amber-500"], ["urgent", "Urgente", "bg-rose-500"]].map(([v, l, dot]) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="priority" value={v} defaultChecked={v === "normal"} className="peer sr-only" />
-                <span className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-slate-600 transition peer-checked:bg-white peer-checked:font-medium peer-checked:text-gray-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-solar/40">
+                <span className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-gray-600 transition peer-checked:bg-white peer-checked:font-medium peer-checked:text-gray-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-solar/40">
                   <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />{l}
                 </span>
               </label>
@@ -76,7 +76,7 @@ export function TicketForm({ customers, projects, people, defaultCustomer }: { c
           </div>
         </fieldset>
         <div className="min-w-56 flex-1 sm:max-w-xs"><Select label="Assigner à" name="assigned_to" placeholder="— Non assigné —" options={people} /></div>
-        <p className="basis-full text-xs text-slate-500">L&apos;échéance est calculée selon vos délais cibles.</p>
+        <p className="basis-full text-xs text-gray-500">L&apos;échéance est calculée selon vos délais cibles.</p>
       </section>
 
       <div className="flex justify-end"><SubmitButton>Créer le ticket</SubmitButton></div>
@@ -89,7 +89,7 @@ function FormSection({ n, title, sub, children }: { n: number; title: string; su
     <section className="rounded-2xl border border-line bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-solar text-sm font-semibold text-white">{n}</span>
-        <div><h2 className="font-semibold text-slate-800">{title}</h2><p className="text-xs text-slate-500">{sub}</p></div>
+        <div><h2 className="font-semibold text-gray-800">{title}</h2><p className="text-xs text-gray-500">{sub}</p></div>
       </div>
       {children}
     </section>
@@ -105,7 +105,7 @@ function ChoiceCards({ name, items, defaultValue, compact }: { name: string; def
           <span className="flex items-center gap-3 rounded-xl border border-line bg-white p-3 text-sm shadow-sm transition hover:border-solar peer-checked:border-solar peer-checked:bg-solar-soft peer-checked:ring-2 peer-checked:ring-solar/30 peer-focus-visible:ring-2">
             {it.icon && <span className="text-xl" aria-hidden>{it.icon}</span>}
             {it.dot && <span className={`h-3 w-3 rounded-full ${it.dot}`} aria-hidden />}
-            <span><span className="block font-medium">{it.label}</span>{it.hint && <span className="block text-xs text-slate-500">{it.hint}</span>}</span>
+            <span><span className="block font-medium">{it.label}</span>{it.hint && <span className="block text-xs text-gray-500">{it.hint}</span>}</span>
           </span>
         </label>
       ))}

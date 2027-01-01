@@ -17,7 +17,7 @@ async function Content() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-600">{active} salarié{active > 1 ? "s" : ""} actif{active > 1 ? "s" : ""}</p>
+        <p className="text-sm text-gray-600">{active} salarié{active > 1 ? "s" : ""} actif{active > 1 ? "s" : ""}</p>
         {profile.role === "admin" && <LinkButton href="/hr/new"><Plus className="h-4 w-4" /> Nouveau salarié</LinkButton>}
       </div>
       {!!data?.length && (

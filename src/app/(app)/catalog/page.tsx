@@ -65,7 +65,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
               <tr key={p.id}>
                 <td className="px-4 py-3">
                   <Link href={`/catalog/${p.id}`} className="font-medium text-solar-dark hover:underline">{p.name}</Link>
-                  <p className="text-xs text-slate-500">{[p.brand, p.reference].filter(Boolean).join(" · ")}</p>
+                  <p className="text-xs text-gray-500">{[p.brand, p.reference].filter(Boolean).join(" · ")}</p>
                 </td>
                 <td className="px-4 py-3">{p.category}</td>
                 <td className="px-4 py-3">{supplier?.name ?? "—"}</td>

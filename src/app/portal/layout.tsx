@@ -23,7 +23,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Chargement…</p>}>
+    <Suspense fallback={<p className="p-8 text-sm text-gray-500">Chargement…</p>}>
       <Shell>{children}</Shell>
     </Suspense>
   );

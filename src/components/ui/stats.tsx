@@ -26,17 +26,18 @@ export function StatGrid({ items, compact }: { items: Stat[]; compact?: boolean 
         const tone = TONES[s.tone ?? "green"];
         const inner = (
           <>
-            <p className="flex items-center gap-2 text-sm text-slate-500"><span className={`h-2 w-2 rounded-full ${tone.bar}`} />{s.label}</p>
+            <span className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} />
+            <p className="text-sm text-gray-500">{s.label}</p>
             <p className={`font-semibold tracking-tight ${compact ? "mt-1 text-2xl" : "mt-2 text-3xl"}`}>
               {typeof s.value === "number" ? <CountUp value={s.value} suffix={s.suffix} /> : s.value}
             </p>
-            {s.hint && <p className="mt-1 text-xs text-slate-400">{s.hint}</p>}
+            {s.hint && <p className="mt-1 text-xs text-gray-400">{s.hint}</p>}
           </>
         );
-        const cls = `fade-up relative block overflow-hidden rounded-xl border border-line bg-white shadow-xs ${compact ? "px-4 py-3" : "p-5"}`;
+        const cls = `fade-up relative block overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${compact ? "px-4 py-3" : "p-5"}`;
         const style = { animationDelay: `${i * 70}ms` };
         return s.href ? (
-          <Link key={s.label} href={s.href} style={style} className={`${cls} transition hover:border-slate-300 hover:shadow-sm`}>{inner}</Link>
+          <Link key={s.label} href={s.href} style={style} className={`${cls} transition duration-200 hover:-translate-y-1 hover:shadow-lg`}>{inner}</Link>
         ) : (
           <div key={s.label} style={style} className={cls}>{inner}</div>
         );
@@ -58,9 +59,9 @@ export function Donut({ title, data, centerLabel }: { title: string; data: Slice
   const starts = rows.map((_, i) => rows.slice(0, i).reduce((a, d) => a + (d.value / total) * c, 0));
   return (
     <div className="fade-up h-full rounded-2xl border border-line bg-white p-4 shadow-sm">
-      <h2 className="mb-3 text-sm font-semibold text-slate-800">{title}</h2>
+      <h2 className="mb-3 text-sm font-semibold text-gray-800">{title}</h2>
       {!total ? (
-        <p className="py-6 text-center text-sm text-slate-500">Aucune donnée pour le moment.</p>
+        <p className="py-6 text-center text-sm text-gray-500">Aucune donnée pour le moment.</p>
       ) : (
         <div className="flex items-center gap-5">
           <div className="relative h-28 w-28 shrink-0">
@@ -87,14 +88,14 @@ export function Donut({ title, data, centerLabel }: { title: string; data: Slice
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-xl font-semibold"><CountUp value={total} /></span>
-              {centerLabel && <span className="text-[10px] uppercase tracking-wide text-slate-400">{centerLabel}</span>}
+              {centerLabel && <span className="text-[10px] uppercase tracking-wide text-gray-400">{centerLabel}</span>}
             </div>
           </div>
           <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
             {rows.map((d, i) => (
               <li key={d.label} className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />
-                <span className="min-w-0 flex-1 truncate text-slate-600">{d.label}</span>
+                <span className="min-w-0 flex-1 truncate text-gray-600">{d.label}</span>
                 <span className="font-medium tabular-nums">{d.value}</span>
               </li>
             ))}
@@ -111,15 +112,15 @@ export function BarList({ title, data, unit = "" }: { title: string; data: Slice
   const max = Math.max(1, ...rows.map((d) => d.value));
   return (
     <div className="fade-up rounded-2xl border border-line bg-white p-5 shadow-sm">
-      <h2 className="mb-4 font-semibold text-slate-800">{title}</h2>
+      <h2 className="mb-4 font-semibold text-gray-800">{title}</h2>
       {!rows.length ? (
-        <p className="py-8 text-center text-sm text-slate-500">Aucune donnée pour le moment.</p>
+        <p className="py-8 text-center text-sm text-gray-500">Aucune donnée pour le moment.</p>
       ) : (
         <ul className="space-y-3">
           {rows.map((d, i) => (
             <li key={d.label}>
               <div className="mb-1 flex justify-between text-sm">
-                <span className="truncate text-slate-600">{d.label}</span>
+                <span className="truncate text-gray-600">{d.label}</span>
                 <span className="font-medium tabular-nums">{d.value.toLocaleString("fr-FR")}{unit}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-gray-100">

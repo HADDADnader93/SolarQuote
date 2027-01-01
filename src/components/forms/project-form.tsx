@@ -117,7 +117,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
       </div>
 
       <fieldset className={step === 1 ? "space-y-2" : "hidden"}>
-        <legend className="mb-2 text-sm font-medium text-slate-700">Type d&apos;installation</legend>
+        <legend className="mb-2 text-sm font-medium text-gray-700">Type d&apos;installation</legend>
         {Object.entries(INSTALLATION_TYPES).map(([value, label]) => (
           <label key={value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-line p-3 text-sm has-[:checked]:border-solar has-[:checked]:bg-solar-soft">
             <input type="radio" value={value} {...register("installation_type")} /> {label}
@@ -127,15 +127,15 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
       </fieldset>
 
       <fieldset className={step === 2 ? "space-y-2" : "hidden"}>
-        <legend className="mb-2 text-sm font-medium text-slate-700">Raccordement électrique</legend>
+        <legend className="mb-2 text-sm font-medium text-gray-700">Raccordement électrique</legend>
         {Object.entries(CONNECTION_TYPES).map(([value, label]) => (
           <label key={value} className="flex cursor-pointer items-center gap-3 rounded-lg border border-line p-3 text-sm has-[:checked]:border-solar has-[:checked]:bg-solar-soft">
             <input type="radio" value={value} {...register("connection_type")} /> {label}
           </label>
         ))}
         {errors.connection_type && <p role="alert" className="text-xs text-red-600">{errors.connection_type.message}</p>}
-        <p className="text-xs text-slate-500">Les postes de coûts de raccordement sont saisis lors de la création du devis : aucun tarif n&apos;est appliqué automatiquement.</p>
-        {connection && <p className="text-xs text-slate-500">Sélection : {CONNECTION_TYPES[connection]}</p>}
+        <p className="text-xs text-gray-500">Les postes de coûts de raccordement sont saisis lors de la création du devis : aucun tarif n&apos;est appliqué automatiquement.</p>
+        {connection && <p className="text-xs text-gray-500">Sélection : {CONNECTION_TYPES[connection]}</p>}
       </fieldset>
 
       <div className={step === 3 ? "space-y-4" : "hidden"}>

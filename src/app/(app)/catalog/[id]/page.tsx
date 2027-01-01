@@ -41,7 +41,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {writer ? (
         <ProductForm id={id} product={product} suppliers={suppliers ?? []} />
       ) : (
-        <p className="text-sm text-slate-600">Lecture seule pour votre rôle.</p>
+        <p className="text-sm text-gray-600">Lecture seule pour votre rôle.</p>
       )}
     </div>
   );

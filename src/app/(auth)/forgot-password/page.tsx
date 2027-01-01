@@ -15,7 +15,7 @@ export default function ForgotPasswordPage() {
         <SubmitButton>Envoyer le lien</SubmitButton>
       </form>
       <p className="mt-4 text-center text-sm">
-        <Link href="/login" className="text-slate-600 hover:underline">Retour à la connexion</Link>
+        <Link href="/login" className="text-gray-600 hover:underline">Retour à la connexion</Link>
       </p>
     </AuthShell>
   );

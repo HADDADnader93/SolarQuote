@@ -9,7 +9,7 @@ import { portalTicket } from "@/server/queries/portal";
 
 export default function Page(props: PageProps<"/portal/tickets/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
       <Content params={props.params} />
     </Suspense>
   );
@@ -52,7 +52,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <ul className="space-y-3">
             {t.comments.map((c) => (
               <li key={c.id} className={`rounded-2xl p-3 text-sm ${c.from_customer ? "ml-8 rounded-tr-sm bg-solar-soft" : "mr-8 rounded-tl-sm bg-gray-100"}`}>
-                <p className="text-xs text-slate-500">{c.from_customer ? "Vous" : "Support"} · {fmtDateTime(c.created_at)}</p>
+                <p className="text-xs text-gray-500">{c.from_customer ? "Vous" : "Support"} · {fmtDateTime(c.created_at)}</p>
                 <p className="mt-1 whitespace-pre-line">{c.body}</p>
               </li>
             ))}

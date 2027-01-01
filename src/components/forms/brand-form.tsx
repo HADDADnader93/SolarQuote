@@ -39,7 +39,7 @@ export function BrandForm({ initial, logoUrl }: { initial: Brand; logoUrl: strin
             options={Object.entries(RADII).map(([value, r]) => ({ value, label: r.label }))} error={e.brand_radius} />
         </div>
         {issues.map((i) => <p key={i} role="alert" className="text-sm text-amber-700">{i}</p>)}
-        <p className="text-xs text-slate-500">Le logo se règle dans l&apos;onglet « Entreprise » ; il apparaît dans la barre latérale et sur les devis.</p>
+        <p className="text-xs text-gray-500">Le logo se règle dans l&apos;onglet « Entreprise » ; il apparaît dans la barre latérale et sur les devis.</p>
         <SubmitButton>Enregistrer</SubmitButton>
       </form>
 

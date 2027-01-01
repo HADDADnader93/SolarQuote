@@ -40,7 +40,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     <div className="max-w-4xl space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-mono text-xs text-slate-500">{ticketRef(t.ticket_number)}</p>
+          <p className="font-mono text-xs text-gray-500">{ticketRef(t.ticket_number)}</p>
           <h2 className="text-xl font-semibold tracking-tight">{t.title}</h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <TicketStatusPill status={t.status} label={STATUSES[t.status as Status]} />
@@ -63,7 +63,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               ["Échéance", t.due_at ? <span key="d" className={isOverdue(t) ? "font-medium text-red-700" : ""}>{fmtDateTime(t.due_at)}{isOverdue(t) && " (en retard)"}</span> : "—"],
               ["Résolu le", t.resolved_at ? fmtDateTime(t.resolved_at) : "—"],
             ]} />
-            {t.description && <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{t.description}</p>}
+            {t.description && <p className="mt-3 whitespace-pre-line text-sm text-gray-700">{t.description}</p>}
           </Card>
 
           <Card title="Interventions">
@@ -72,7 +72,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 {interventions.map((i) => (
                   <li key={i.id} className="rounded-lg border border-line p-3 text-sm">
                     <p className="font-medium">{fmtDateTime(i.scheduled_at)} · {who(i.technician_id)} · {INTERVENTION_STATUS[i.status as keyof typeof INTERVENTION_STATUS]}{i.duration_minutes ? ` · ${i.duration_minutes} min` : ""}</p>
-                    {i.report && <p className="mt-1 whitespace-pre-line text-slate-600">{i.report}</p>}
+                    {i.report && <p className="mt-1 whitespace-pre-line text-gray-600">{i.report}</p>}
                     {i.status === "planned" && (manager || (profile.role === "technician" && i.technician_id === profile.id)) && (
                       <div className="mt-2"><InterventionActions id={i.id} ticketId={id} minutes={i.duration_minutes} /></div>
                     )}
@@ -88,9 +88,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               <ul className="space-y-3">
                 {comments.map((c) => (
                   <li key={c.id} className={`rounded-2xl p-3 text-sm ${c.from_customer ? "mr-8 rounded-tl-sm bg-solar-soft" : c.visible_to_customer ? "ml-8 rounded-tr-sm bg-blue-50" : "ml-8 rounded-tr-sm bg-gray-100"}`}>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-gray-500">
                       {c.from_customer ? "Client (portail)" : who(c.author_id)} · {fmtDateTime(c.created_at)}
-                      {!c.from_customer && <span className={`ml-2 rounded-full px-2 py-0.5 ${c.visible_to_customer ? "bg-blue-100 text-blue-800" : "bg-gray-200 text-slate-700"}`}>{c.visible_to_customer ? "Visible par le client" : "Interne"}</span>}
+                      {!c.from_customer && <span className={`ml-2 rounded-full px-2 py-0.5 ${c.visible_to_customer ? "bg-blue-100 text-blue-800" : "bg-gray-200 text-gray-700"}`}>{c.visible_to_customer ? "Visible par le client" : "Interne"}</span>}
                     </p>
                     <p className="mt-1 whitespace-pre-line">{c.body}</p>
                   </li>
@@ -113,7 +113,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               {(events ?? []).map((e) => (
                 <li key={e.id} className="relative"><span className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-solar ring-2 ring-white" />
                   <p>{EVENT_LABELS({ event: e.event, detail: e.detail }, who)}</p>
-                  <p className="text-xs text-slate-500">{who(e.actor_id)} · {fmtDateTime(e.created_at)}</p>
+                  <p className="text-xs text-gray-500">{who(e.actor_id)} · {fmtDateTime(e.created_at)}</p>
                 </li>
               ))}
             </ul>

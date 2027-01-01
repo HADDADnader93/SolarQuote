@@ -11,7 +11,7 @@ import { portalQuote } from "@/server/queries/portal";
 
 export default function Page(props: PageProps<"/portal/quotes/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
       <Content params={props.params} />
     </Suspense>
   );
@@ -75,7 +75,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex justify-between"><dt>TVA</dt><dd>{money(q.total_vat, cur)}</dd></div>
           <div className="flex justify-between border-t border-line pt-1 text-base font-semibold"><dt>Total TTC</dt><dd>{money(q.total_ttc, cur)}</dd></div>
         </dl>
-        {q.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-600">{q.notes}</p>}
+        {q.notes && <p className="mt-4 whitespace-pre-line text-sm text-gray-600">{q.notes}</p>}
       </Card>
 
       {(org?.phone || org?.email) && (

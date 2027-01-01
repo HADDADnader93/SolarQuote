@@ -52,7 +52,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           ["Responsable", mgr?.full_name ?? "—"], ["Embauche", e.hire_date ? fr(e.hire_date) : "—"], ["Fin", e.end_date ? fr(e.end_date) : "—"],
           ["Email", e.email ?? "—"], ["Téléphone", e.phone ?? "—"],
         ]} />
-        {e.notes && <p className="mt-3 whitespace-pre-line text-sm text-slate-600">{e.notes}</p>}
+        {e.notes && <p className="mt-3 whitespace-pre-line text-sm text-gray-600">{e.notes}</p>}
       </Card>
         </div>
         <div className="space-y-4 lg:col-span-2">

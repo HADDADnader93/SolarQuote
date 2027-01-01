@@ -31,7 +31,7 @@ export function GlobalSearch() {
 
   return (
     <div ref={ref} className="relative w-full max-w-xs">
-      <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" aria-hidden />
+      <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" aria-hidden />
       <input
         type="search"
         value={q}
@@ -47,15 +47,15 @@ export function GlobalSearch() {
       {open && q.trim().length >= 2 && (
         <div className="absolute z-40 mt-1 w-full min-w-72 rounded-lg border border-line bg-white p-1 shadow-lg">
           {hits.length === 0 ? (
-            <p className="p-3 text-sm text-slate-500">{pending ? "Recherche…" : "Aucun résultat."}</p>
+            <p className="p-3 text-sm text-gray-500">{pending ? "Recherche…" : "Aucun résultat."}</p>
           ) : (
             hits.map((h) => (
               <Link key={h.href} href={h.href} onClick={() => setOpen(false)} className="flex items-center justify-between gap-2 rounded px-3 py-2 text-sm hover:bg-gray-100">
                 <span className="truncate">
                   {h.label}
-                  {h.sub && <span className="text-slate-500"> · {h.sub}</span>}
+                  {h.sub && <span className="text-gray-500"> · {h.sub}</span>}
                 </span>
-                <span className="shrink-0 text-xs text-slate-500">{h.kind}</span>
+                <span className="shrink-0 text-xs text-gray-500">{h.kind}</span>
               </Link>
             ))
           )}
@@ -82,14 +82,14 @@ export function Notifications() {
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="relative rounded-lg p-2 text-slate-600 hover:bg-gray-100" aria-label="Notifications">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="relative rounded-lg p-2 text-gray-600 hover:bg-gray-100" aria-label="Notifications">
         <Bell className="h-5 w-5" />
         {!!notices?.length && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
       </button>
       {open && (
         <div className="absolute right-0 z-40 mt-1 w-80 rounded-lg border border-line bg-white p-1 shadow-lg">
           {!notices?.length ? (
-            <p className="p-3 text-sm text-slate-500">{notices ? "Aucune notification." : "Chargement…"}</p>
+            <p className="p-3 text-sm text-gray-500">{notices ? "Aucune notification." : "Chargement…"}</p>
           ) : (
             notices.map((n) => (
               <Link key={n.id} href={n.href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded px-3 py-2 text-sm hover:bg-gray-100">

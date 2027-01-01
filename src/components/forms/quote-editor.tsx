@@ -89,13 +89,13 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
             <Labeled label="Marge par défaut (%)"><input type="number" step="0.01" min="0" className={input} {...register("default_margin_pct", { setValueAs: num })} /></Labeled>
             <Labeled label="TVA par défaut des nouvelles lignes (%)"><input type="number" step="0.01" min="0" max="100" className={input} {...register("default_vat", { setValueAs: num })} /></Labeled>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Aucun taux n&apos;est prérempli : renseignez la marge et la TVA applicables à ce projet.</p>
+          <p className="mt-2 text-xs text-gray-500">Aucun taux n&apos;est prérempli : renseignez la marge et la TVA applicables à ce projet.</p>
         </Panel>
 
         <Panel title="Lignes du devis">
           <div className="scroll-shadow overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
-              <thead className="text-left text-xs uppercase text-slate-500">
+              <thead className="text-left text-xs uppercase text-gray-500">
                 <tr>
                   <th className="pb-2 pr-2">Catégorie</th><th className="pb-2 pr-2">Libellé</th><th className="pb-2 pr-2 w-20">Qté</th>
                   <th className="pb-2 pr-2 w-20">Unité</th><th className="pb-2 pr-2 w-28">Coût unit. HT</th>
@@ -119,13 +119,13 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" max="100" className={input} aria-label="Remise" {...register(`lines.${i}.discount_pct`, { setValueAs: num })} /></td>
                     <td className="pr-2 pb-2"><input type="number" step="any" min="0" max="100" className={input} aria-label="TVA" placeholder={values.default_vat?.toString() ?? ""} {...register(`lines.${i}.vat_rate`, { setValueAs: num })} /></td>
                     <td className="pr-2 pb-2 pt-2 text-right tabular-nums">{summaryLine(summary, values, i, eur)}</td>
-                    <td className="pb-2"><button type="button" onClick={() => lines.remove(i)} className="rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600" aria-label="Supprimer la ligne"><Trash2 className="h-4 w-4" /></button></td>
+                    <td className="pb-2"><button type="button" onClick={() => lines.remove(i)} className="rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600" aria-label="Supprimer la ligne"><Trash2 className="h-4 w-4" /></button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {lines.fields.length === 0 && <p className="py-4 text-center text-sm text-slate-500">Aucune ligne. Ajoutez du matériel, de la main-d&apos;œuvre ou d&apos;autres coûts.</p>}
+          {lines.fields.length === 0 && <p className="py-4 text-center text-sm text-gray-500">Aucune ligne. Ajoutez du matériel, de la main-d&apos;œuvre ou d&apos;autres coûts.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => addLine()} className={smallCls}><Plus className="h-4 w-4" /> Ligne libre</button>
             <select aria-label="Ajouter un produit du catalogue" value="" onChange={(e) => {
@@ -142,7 +142,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
         </Panel>
 
         <Panel title="Raccordement électrique">
-          <p className="mb-3 text-sm text-slate-600">Renseignez uniquement les montants issus de vos études ou des propositions reçues. Un poste laissé vide est exclu du devis.</p>
+          <p className="mb-3 text-sm text-gray-600">Renseignez uniquement les montants issus de vos études ou des propositions reçues. Un poste laissé vide est exclu du devis.</p>
           {templates.length > 0 && advancedConnection && (
             <select aria-label="Appliquer une grille" value="" onChange={(e) => applyTemplate(e.target.value)} className="mb-3 rounded-lg border border-line bg-white px-3 py-1.5 text-sm">
               <option value="">Appliquer une grille de coûts…</option>
@@ -161,7 +161,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
                   </select>
                 </Labeled>
                 <Labeled label={i === 0 ? "Référence / note" : ""}><input className={input} aria-label="Note" {...register(`connection.${i}.notes`)} /></Labeled>
-                <button type="button" onClick={() => connection.remove(i)} className="mb-1 rounded-lg p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600" aria-label="Supprimer le poste"><Trash2 className="h-4 w-4" /></button>
+                <button type="button" onClick={() => connection.remove(i)} className="mb-1 rounded-lg p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-600" aria-label="Supprimer le poste"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
@@ -170,7 +170,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
 
         {advancedMargins && (
           <Panel title="Marges par catégorie (optionnel)">
-            <p className="mb-3 text-xs text-slate-500">Une marge de catégorie remplace la marge par défaut ; une marge de ligne remplace celle de la catégorie.</p>
+            <p className="mb-3 text-xs text-gray-500">Une marge de catégorie remplace la marge par défaut ; une marge de ligne remplace celle de la catégorie.</p>
             <div className="grid gap-3 sm:grid-cols-3">
               {Object.entries(COST_CATEGORIES).map(([k, l]) => (
                 <Labeled key={k} label={`${l} (%)`}><input type="number" step="0.01" min="0" className={input} {...register(`category_margin_pct.${k as CostCategory}`, { setValueAs: num })} /></Labeled>
@@ -236,7 +236,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block text-xs font-medium text-slate-600">
+    <label className="block text-xs font-medium text-gray-600">
       {label && <span className="mb-1 block">{label}</span>}
       {children}
     </label>
@@ -245,7 +245,7 @@ function Labeled({ label, children }: { label: string; children: React.ReactNode
 
 function Row({ label, value, strong, muted }: { label: string; value: string; strong?: boolean; muted?: boolean }) {
   return (
-    <div className={`flex justify-between gap-2 ${strong ? "font-semibold" : ""} ${muted ? "text-slate-600" : ""}`}>
+    <div className={`flex justify-between gap-2 ${strong ? "font-semibold" : ""} ${muted ? "text-gray-600" : ""}`}>
       <dt>{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>

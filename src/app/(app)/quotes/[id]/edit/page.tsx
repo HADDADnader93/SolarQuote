@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/layout-bits";
 
 export default function EditQuotePage(props: PageProps<"/quotes/[id]/edit">) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
       <Content params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );

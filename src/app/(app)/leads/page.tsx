@@ -6,7 +6,7 @@ import { LeadStatus } from "@/components/forms/lead-status";
 import type { Estimate } from "@/lib/site/estimate";
 
 export default function Page() {
-  return <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}><Content /></Suspense>;
+  return <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}><Content /></Suspense>;
 }
 
 const SLOTS: Record<string, string> = { morning: "Matin", afternoon: "Après-midi", evening: "Fin de journée" };
@@ -34,16 +34,16 @@ async function Content() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold">{l.name}</p>
-                      <p className="text-sm text-slate-600"><a className="hover:underline" href={`mailto:${l.email}`}>{l.email}</a>{l.phone && <> · <a className="hover:underline" href={`tel:${l.phone}`}>{l.phone}</a></>}</p>
-                      <p className="text-xs text-slate-500">Reçue le {new Date(l.created_at).toLocaleDateString("fr-FR")}{l.city && ` · ${l.postal_code ?? ""} ${l.city}`}</p>
+                      <p className="text-sm text-gray-600"><a className="hover:underline" href={`mailto:${l.email}`}>{l.email}</a>{l.phone && <> · <a className="hover:underline" href={`tel:${l.phone}`}>{l.phone}</a></>}</p>
+                      <p className="text-xs text-gray-500">Reçue le {new Date(l.created_at).toLocaleDateString("fr-FR")}{l.city && ` · ${l.postal_code ?? ""} ${l.city}`}</p>
                     </div>
                     <LeadStatus id={l.id} status={l.status} />
                   </div>
                   <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                    <div><dt className="inline text-slate-500">Rendez-vous souhaité : </dt><dd className="inline font-medium">{[l.preferred_date && new Date(l.preferred_date).toLocaleDateString("fr-FR"), SLOTS[l.preferred_slot ?? ""]].filter(Boolean).join(" · ") || "à convenir"}</dd></div>
-                    <div><dt className="inline text-slate-500">Consommation : </dt><dd className="inline font-medium">{l.annual_kwh ? `${l.annual_kwh} kWh/an` : l.monthly_bill ? `${money(Number(l.monthly_bill))}/mois` : "—"}</dd></div>
-                    <div><dt className="inline text-slate-500">Site : </dt><dd className="inline font-medium">{[l.area_m2 && `${l.area_m2} m²`, l.roof_type, l.orientation].filter(Boolean).join(" · ") || "—"}</dd></div>
-                    {est && <div><dt className="inline text-slate-500">Estimation : </dt><dd className="inline font-medium">{est.kwc} kWc · {money(est.cost)} · {money(est.annualSavings)}/an</dd></div>}
+                    <div><dt className="inline text-gray-500">Rendez-vous souhaité : </dt><dd className="inline font-medium">{[l.preferred_date && new Date(l.preferred_date).toLocaleDateString("fr-FR"), SLOTS[l.preferred_slot ?? ""]].filter(Boolean).join(" · ") || "à convenir"}</dd></div>
+                    <div><dt className="inline text-gray-500">Consommation : </dt><dd className="inline font-medium">{l.annual_kwh ? `${l.annual_kwh} kWh/an` : l.monthly_bill ? `${money(Number(l.monthly_bill))}/mois` : "—"}</dd></div>
+                    <div><dt className="inline text-gray-500">Site : </dt><dd className="inline font-medium">{[l.area_m2 && `${l.area_m2} m²`, l.roof_type, l.orientation].filter(Boolean).join(" · ") || "—"}</dd></div>
+                    {est && <div><dt className="inline text-gray-500">Estimation : </dt><dd className="inline font-medium">{est.kwc} kWc · {money(est.cost)} · {money(est.annualSavings)}/an</dd></div>}
                   </dl>
                   {l.message && <p className="mt-2 rounded-lg bg-gray-50 p-3 text-sm">{l.message}</p>}
                 </Card>

@@ -44,7 +44,7 @@ async function Content() {
               <tr key={r.id}>
                 <td className="px-4 py-3">{empName.get(r.employee_id)}</td>
                 <td className="px-4 py-3">{typeName.get(r.leave_type_id)}</td>
-                <td className="px-4 py-3">{fr(r.start_date)} → {fr(r.end_date)}{r.reason && <span className="block text-xs text-slate-500">{r.reason}</span>}</td>
+                <td className="px-4 py-3">{fr(r.start_date)} → {fr(r.end_date)}{r.reason && <span className="block text-xs text-gray-500">{r.reason}</span>}</td>
                 <td className="px-4 py-3">{r.days}</td>
                 <td className="px-4 py-3"><ReviewButtons id={r.id} /></td>
               </tr>
@@ -61,7 +61,7 @@ async function Content() {
                 <td className="px-4 py-3">{typeName.get(r.leave_type_id)}</td>
                 <td className="px-4 py-3">{fr(r.start_date)} → {fr(r.end_date)}</td>
                 <td className="px-4 py-3">{r.days}</td>
-                <td className="px-4 py-3">{LEAVE_STATUS[r.status as LeaveStatus]}{r.review_comment && <span className="block text-xs text-slate-500">{r.review_comment}</span>}</td>
+                <td className="px-4 py-3">{LEAVE_STATUS[r.status as LeaveStatus]}{r.review_comment && <span className="block text-xs text-gray-500">{r.review_comment}</span>}</td>
                 <td className="px-4 py-3">{(r.status === "pending" || (r.status === "approved" && r.start_date > today)) && <CancelLeaveButton id={r.id} />}</td>
               </tr>
             ))}

@@ -62,7 +62,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       {sub.stripeCustomerId && (
         <section className="space-y-2">
           <h2 className="text-sm font-semibold">Factures</h2>
-          {invoiceError ? <p role="alert" className="text-sm text-red-700">Factures indisponibles pour le moment.</p> : !invoices.length ? <p className="text-sm text-slate-500">Aucune facture.</p> : (
+          {invoiceError ? <p role="alert" className="text-sm text-red-700">Factures indisponibles pour le moment.</p> : !invoices.length ? <p className="text-sm text-gray-500">Aucune facture.</p> : (
             <Table head={["N°", "Date", "Montant", "Statut", ""]}>
               {invoices.map((i) => (
                 <tr key={i.id}>
