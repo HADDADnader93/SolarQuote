@@ -39,8 +39,21 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
   const eur = (v: number | string | null | undefined) => money(v, values.currency ?? defaults.currency);
   const summary = useMemo(() => liveSummary({ ...defaults, ...values, lines: values.lines ?? [], connection: values.connection ?? [], category_margin_pct: values.category_margin_pct ?? {} }), [values, defaults]);
 
-  const addLine = (l: Partial<QuoteFormValues["lines"][number]> = {}) =>
+  // Un produit (ou un poste prédéfini) déjà présent dans le devis voit sa quantité augmenter au lieu d'ajouter une ligne.
+  const addLine = (l: Partial<QuoteFormValues["lines"][number]> = {}) => {
+    const current = getValues("lines") ?? [];
+    const idx = l.product_id
+      ? current.findIndex((x) => x.product_id === l.product_id)
+      : l.label
+        ? current.findIndex((x) => !x.product_id && x.category === l.category && x.label === l.label)
+        : -1;
+    if (idx >= 0) {
+      const q = Number(current[idx].quantity);
+      setValue(`lines.${idx}.quantity`, (Number.isFinite(q) ? q : 0) + Number(l.quantity ?? 1), { shouldDirty: true });
+      return;
+    }
     lines.append({ category: "material", label: "", quantity: 1, unit: "unité", ...l });
+  };
 
   const onSubmit = handleSubmit(async (v) => {
     setError(undefined);
