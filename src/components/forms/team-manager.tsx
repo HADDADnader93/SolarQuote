@@ -31,7 +31,7 @@ export function TeamManager({ members, selfId, allowed }: { members: Member[]; s
       <ul className="divide-y divide-line rounded-xl border border-line bg-white">
         {members.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-            <span className="font-medium">{m.full_name || "—"}{m.id === selfId && " (vous)"}{!m.is_active && <span className="ml-2 text-gray-500">désactivé</span>}</span>
+            <span className="font-medium">{m.full_name || "—"}{m.id === selfId && " (vous)"}{!m.is_active && <span className="ml-2 text-slate-500">désactivé</span>}</span>
             <span className="flex items-center gap-2">
               <select aria-label={`Rôle de ${m.full_name}`} disabled={!allowed || pending || m.id === selfId} value={m.role}
                 onChange={(e) => run(() => changeMemberRole(m.id, e.target.value))} className="rounded-lg border border-line px-2 py-1">

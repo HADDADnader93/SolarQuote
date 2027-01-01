@@ -50,7 +50,7 @@ export function LogoForm({ logoUrl }: { logoUrl: string | null }) {
     <form action={action} className={box}>
       <Feedback state={state} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {logoUrl ? <img src={logoUrl} alt="Logo actuel" className="max-h-20" /> : <p className="text-sm text-gray-500">Aucun logo.</p>}
+      {logoUrl ? <img src={logoUrl} alt="Logo actuel" className="max-h-20" /> : <p className="text-sm text-slate-500">Aucun logo.</p>}
       <Input label="Logo (PNG ou JPEG, 2 Mo max)" name="logo" type="file" accept="image/png,image/jpeg" required />
       <div className="flex gap-2">
         <SubmitButton>Téléverser</SubmitButton>
@@ -175,10 +175,10 @@ export function TemplateManager({ templates, allowed }: { templates: Template[];
         <>
           {allowed && <button type="button" className={ghostCls} onClick={() => setEditing("new")}>Nouveau modèle</button>}
           <ul className="divide-y divide-line rounded-xl border border-line bg-white">
-            {!templates.length && <li className="p-4 text-sm text-gray-500">Aucun modèle.</li>}
+            {!templates.length && <li className="p-4 text-sm text-slate-500">Aucun modèle.</li>}
             {templates.map((t) => (
               <li key={t.id} className="flex flex-col gap-2 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-                <span><span className="font-medium">{t.name}</span> <span className="text-gray-500">· {t.connection_type === "BT" ? "BT" : "HTA"} · {t.lines.length} lignes</span></span>
+                <span><span className="font-medium">{t.name}</span> <span className="text-slate-500">· {t.connection_type === "BT" ? "BT" : "HTA"} · {t.lines.length} lignes</span></span>
                 {allowed && (
                   <span className="flex gap-2">
                     <button type="button" className={ghostCls} onClick={() => setEditing(t)}>Modifier</button>
@@ -207,7 +207,7 @@ export function SiteForm({ s, publicUrl }: { s: Row; publicUrl: string | null })
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="site_enabled" defaultChecked={enabled} className="h-4 w-4" /> Publier mon site web</label>
         <Input label="Adresse du site" name="site_slug" defaultValue={v("site_slug")} error={e.site_slug} hint="Lettres minuscules, chiffres et tirets. Ex. : mon-entreprise" />
         {publicUrl && enabled && <p className="text-sm">Votre site : <a href={publicUrl} target="_blank" rel="noreferrer" className="font-medium text-solar-dark underline">{publicUrl}</a></p>}
-        <p className="text-xs text-gray-500">Le logo, les couleurs, le slogan, l&apos;adresse, le téléphone et l&apos;e-mail proviennent de vos pages Entreprise et Apparence.</p>
+        <p className="text-xs text-slate-500">Le logo, les couleurs, le slogan, l&apos;adresse, le téléphone et l&apos;e-mail proviennent de vos pages Entreprise et Apparence.</p>
       </div>
       <div className={box}>
         <h2 className="font-semibold">Contenu</h2>
@@ -218,7 +218,7 @@ export function SiteForm({ s, publicUrl }: { s: Row; publicUrl: string | null })
       </div>
       <div className={box}>
         <h2 className="font-semibold">Hypothèses de l&apos;estimation</h2>
-        <p className="text-sm text-gray-600">Ces valeurs sont les vôtres : l&apos;application n&apos;en impose aucune. Tant qu&apos;une valeur manque, le site ne chiffre pas l&apos;estimation et se limite à la prise de rendez-vous.</p>
+        <p className="text-sm text-slate-600">Ces valeurs sont les vôtres : l&apos;application n&apos;en impose aucune. Tant qu&apos;une valeur manque, le site ne chiffre pas l&apos;estimation et se limite à la prise de rendez-vous.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Production annuelle (kWh par kWc)" name="est_yield_kwh_kwc" type="number" step="any" min="0" defaultValue={v("est_yield_kwh_kwc")} error={e.est_yield_kwh_kwc} />
           <Input label="Prix d'installation par kWc" name="est_price_per_kwc" type="number" step="any" min="0" defaultValue={v("est_price_per_kwc")} error={e.est_price_per_kwc} hint="Montant affiché au visiteur comme budget indicatif" />

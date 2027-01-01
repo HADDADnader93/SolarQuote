@@ -20,7 +20,7 @@ async function Content() {
       {(data ?? []).map((t) => (
         <div key={t.id} className="space-y-2">
           <LeaveTypeForm type={{ ...t, annual_days: t.annual_days == null ? null : Number(t.annual_days) }} />
-          <div className="flex items-center gap-2 text-sm text-gray-600">{t.is_active ? "Actif" : "Désactivé"} <ActiveToggle id={t.id} active={t.is_active} kind="type" /></div>
+          <div className="flex items-center gap-2 text-sm text-slate-600">{t.is_active ? "Actif" : "Désactivé"} <ActiveToggle id={t.id} active={t.is_active} kind="type" /></div>
         </div>
       ))}
     </div>

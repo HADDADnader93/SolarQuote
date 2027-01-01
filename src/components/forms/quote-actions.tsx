@@ -83,7 +83,7 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
                 <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} aria-hidden />
                 <div role="menu" className="absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-white py-1 shadow-xl" onClick={() => setMenu(false)}>
                   <button type="button" role="menuitem" disabled={pending} className={menuCls} onClick={() => run(() => duplicateQuote(quoteId))}>
-                    <Copy className="h-4 w-4 shrink-0 text-gray-500" aria-hidden /><span>Dupliquer le devis</span>
+                    <Copy className="h-4 w-4 shrink-0 text-slate-500" aria-hidden /><span>Dupliquer le devis</span>
                   </button>
                   {manual.map(([s, label, confirmText]) => (
                     <button key={s} type="button" role="menuitem" disabled={pending} className={menuCls} onClick={() => run(() => changeQuoteStatus(quoteId, s), undefined, confirmText)}>
@@ -133,7 +133,7 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
           )}
           {portal === "suspended" && <p className="text-xs text-orange-700">L&apos;accès du client à son espace est suspendu : l&apos;e-mail ne contiendra pas de lien.</p>}
           <button type="submit" disabled={pending} className={buttonCls}><Send className="h-4 w-4" aria-hidden />{pending ? "Envoi…" : "Envoyer le devis"}</button>
-          <p className="text-xs text-gray-500">Le PDF de la version {version} est joint. Un devis non envoyé passe au statut « Envoyé » et se verrouille.</p>
+          <p className="text-xs text-slate-500">Le PDF de la version {version} est joint. Un devis non envoyé passe au statut « Envoyé » et se verrouille.</p>
         </form>
       )}
       {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}

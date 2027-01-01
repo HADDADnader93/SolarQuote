@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 
 export default function QuotePage(props: PageProps<"/quotes/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
       <Content params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
@@ -119,7 +119,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
             {(versions ?? []).map((ver) => (
               <li key={ver.version} className="flex justify-between">
                 <Link className="text-solar-dark hover:underline" href={`/quotes/${id}?v=${ver.version}`}>Version {ver.version}{ver.version === doc.quote.current_version ? " (actuelle)" : ""}</Link>
-                <span className="text-gray-500">{formatDate(ver.created_at)} · {money((ver.totals as { totalTtc?: number }).totalTtc, (ver.totals as { currency?: string }).currency ?? doc.quote.currency)}</span>
+                <span className="text-slate-500">{formatDate(ver.created_at)} · {money((ver.totals as { totalTtc?: number }).totalTtc, (ver.totals as { currency?: string }).currency ?? doc.quote.currency)}</span>
               </li>
             ))}
           </ul>
@@ -127,12 +127,12 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
       </div>
 
       <Card title="Historique">
-        {!logs?.length ? <p className="text-sm text-gray-500">Aucun événement.</p> : (
+        {!logs?.length ? <p className="text-sm text-slate-500">Aucun événement.</p> : (
           <ul className="space-y-1 text-sm">
             {logs.map((l) => (
               <li key={l.id} className="flex justify-between gap-2">
                 <span>{ACTIONS[l.action] ?? l.action}{l.action === "quote.status_changed" && l.metadata?.to ? ` → ${QUOTE_STATUS_LABELS[l.metadata.to as QuoteStatus] ?? l.metadata.to}` : ""}</span>
-                <span className="text-gray-500">{new Date(l.created_at).toLocaleString("fr-FR")}</span>
+                <span className="text-slate-500">{new Date(l.created_at).toLocaleString("fr-FR")}</span>
               </li>
             ))}
           </ul>

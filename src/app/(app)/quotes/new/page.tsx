@@ -10,7 +10,7 @@ import { Empty, PageHeader } from "@/components/ui/layout-bits";
 
 export default function NewQuotePage(props: PageProps<"/quotes/new">) {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
       <Content searchParams={props.searchParams} />
     </Suspense>
   );
@@ -35,7 +35,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
               <li key={p.id}>
                 <Link href={`/quotes/new?project=${p.id}`} className="flex justify-between gap-2 p-4 text-sm hover:bg-gray-50">
                   <span className="font-medium">{p.name}</span>
-                  <span className="text-gray-500">{(p.customers as unknown as { name: string } | null)?.name} · {INSTALLATION_TYPES[p.installation_type as keyof typeof INSTALLATION_TYPES]}</span>
+                  <span className="text-slate-500">{(p.customers as unknown as { name: string } | null)?.name} · {INSTALLATION_TYPES[p.installation_type as keyof typeof INSTALLATION_TYPES]}</span>
                 </Link>
               </li>
             ))}

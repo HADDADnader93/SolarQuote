@@ -28,7 +28,7 @@ export function Combobox({ label, name, options, value, onChange, error, placeho
   };
 
   return (
-    <div className="relative z-30 text-sm font-medium text-gray-700">
+    <div className="relative z-30 text-sm font-medium text-slate-700">
       <label htmlFor={id}>{label}</label>
       <input type="hidden" name={name} value={value} required={required} />
       <div className="relative">
@@ -51,12 +51,12 @@ export function Combobox({ label, name, options, value, onChange, error, placeho
             else if (e.key === "Enter" && open && matches[active]) { e.preventDefault(); pick(matches[active]); }
             else if (e.key === "Escape") setOpen(false);
           }}
-          className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm font-normal shadow-sm transition placeholder:text-gray-400 focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25"
+          className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm font-normal shadow-sm transition placeholder:text-slate-400 focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25"
         />
         {open && (
           <ul id={`${id}-list`} role="listbox" className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-line bg-white p-1 shadow-lg">
             {matches.length === 0 ? (
-              <li className="px-3 py-2 text-sm font-normal text-gray-500">Aucun résultat</li>
+              <li className="px-3 py-2 text-sm font-normal text-slate-500">Aucun résultat</li>
             ) : matches.map((o, i) => (
               <li key={o.value} role="option" aria-selected={o.value === value}>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} onMouseEnter={() => setActive(i)}

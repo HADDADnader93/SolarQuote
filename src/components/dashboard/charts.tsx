@@ -37,5 +37,5 @@ export function TypeChart({ data }: { data: { type: string; count: number }[] })
 }
 
 function EmptyChart() {
-  return <p className="py-16 text-center text-sm text-gray-500">Aucune donnée pour le moment.</p>;
+  return <p className="py-16 text-center text-sm text-slate-500">Aucune donnée pour le moment.</p>;
 }

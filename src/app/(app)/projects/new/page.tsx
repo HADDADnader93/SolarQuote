@@ -21,7 +21,7 @@ async function Content() {
     <div className="max-w-3xl space-y-4">
       <PageHeader title="Nouveau projet" />
       {customers.length === 0 ? (
-        <p className="text-sm text-gray-600">Créez d&apos;abord un client pour pouvoir créer un projet.</p>
+        <p className="text-sm text-slate-600">Créez d&apos;abord un client pour pouvoir créer un projet.</p>
       ) : (
         <ProjectForm id={null} customers={customers} members={members} defaultOwner={session.profile.id} />
       )}

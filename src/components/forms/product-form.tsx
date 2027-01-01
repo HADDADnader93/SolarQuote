@@ -43,7 +43,7 @@ export function ProductForm({ id, product, suppliers }: { id: string | null; pro
                 <Input label="Prix de vente HT (facultatif)" name="sale_price_ht" type="number" step="0.0001" min="0" defaultValue={v("sale_price_ht")} error={e.sale_price_ht} />
                 <Input label="TVA applicable (%)" name="vat_rate" type="number" step="0.01" min="0" max="100" required defaultValue={v("vat_rate")} error={e.vat_rate} hint="Taux à renseigner selon les règles fiscales applicables au produit et au projet." />
               </div>
-              <p className="text-xs text-gray-500">Modifier un prix n&apos;affecte pas les devis déjà créés : chaque devis conserve son propre instantané.</p>
+              <p className="text-xs text-slate-500">Modifier un prix n&apos;affecte pas les devis déjà créés : chaque devis conserve son propre instantané.</p>
             </>
           ),
         },

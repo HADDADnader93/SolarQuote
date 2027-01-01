@@ -28,7 +28,7 @@ export default function CallbackPage() {
     else Promise.resolve().then(() => setError("Aucun jeton dans le lien (adresse de redirection non autorisée dans Supabase, ou lien déjà utilisé)."));
   }, []);
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-4 text-sm text-gray-600">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-4 text-sm text-slate-600">
       {error ? (
         <>
           <p className="max-w-md text-center text-red-700">Lien invalide : {error}</p>

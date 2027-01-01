@@ -37,7 +37,7 @@ export function ServiceFilters({ people }: { people: { value: string; label: str
         {people.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
       </select>
       {(sp.get("priority") || sp.get("assignee") || (sp.get("status") && sp.get("status") !== "active")) && (
-        <button type="button" onClick={() => start(() => router.replace(pathname, { scroll: false }))} className="text-sm text-gray-500 underline hover:text-gray-700">Réinitialiser</button>
+        <button type="button" onClick={() => start(() => router.replace(pathname, { scroll: false }))} className="text-sm text-slate-500 underline hover:text-slate-700">Réinitialiser</button>
       )}
     </div>
   );

@@ -22,7 +22,7 @@ export function Carousel({ slides, interval = 6000, label }: { slides: React.Rea
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className="fade-up relative overflow-hidden rounded-2xl border border-line bg-white shadow-sm"
+      className="fade-up relative overflow-hidden rounded-xl border border-line bg-white shadow-xs"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
@@ -36,8 +36,8 @@ export function Carousel({ slides, interval = 6000, label }: { slides: React.Rea
       <div key={i} className="slide-in min-h-[7.5rem] px-11 py-5 pb-10 sm:px-5" aria-live={paused ? "polite" : "off"}>{slides[i % n]}</div>
       {n > 1 && (
         <>
-          <button type="button" onClick={() => go(-1)} aria-label="Précédent" className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-line bg-white/90 p-1.5 text-gray-600 shadow-sm transition hover:bg-white hover:text-solar-dark"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-          <button type="button" onClick={() => go(1)} aria-label="Suivant" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-line bg-white/90 p-1.5 text-gray-600 shadow-sm transition hover:bg-white hover:text-solar-dark"><ChevronRight className="h-4 w-4" aria-hidden /></button>
+          <button type="button" onClick={() => go(-1)} aria-label="Précédent" className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-line bg-white/90 p-1.5 text-slate-600 shadow-sm transition hover:bg-white hover:text-solar-dark"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
+          <button type="button" onClick={() => go(1)} aria-label="Suivant" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-line bg-white/90 p-1.5 text-slate-600 shadow-sm transition hover:bg-white hover:text-solar-dark"><ChevronRight className="h-4 w-4" aria-hidden /></button>
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
             {slides.map((_, k) => (
               <button key={k} type="button" onClick={() => setI(k)} aria-label={`Diapositive ${k + 1}`} aria-current={k === i} className={`h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-solar" : "w-1.5 bg-gray-300 hover:bg-gray-400"}`} />

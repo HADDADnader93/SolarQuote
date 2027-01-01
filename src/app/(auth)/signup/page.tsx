@@ -16,7 +16,7 @@ export default function SignupPage() {
         <Field label="Mot de passe (10 caractères min.)" name="password" type="password" autoComplete="new-password" />
         <SubmitButton>Créer mon compte</SubmitButton>
       </form>
-      <p className="mt-4 text-center text-sm text-gray-600">
+      <p className="mt-4 text-center text-sm text-slate-600">
         Déjà inscrit ?{" "}
         <Link href="/login" className="font-medium text-solar-dark hover:underline">
           Se connecter

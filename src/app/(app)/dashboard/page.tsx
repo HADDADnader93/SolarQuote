@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonCls } from "@/components/ui/primitives";
+import { buttonCls, ghostCls } from "@/components/ui/primitives";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/auth/session";
 import { hasFeature } from "@/lib/billing/plans";
@@ -16,7 +16,7 @@ import { isOverdue, isFinal, type Status } from "@/lib/service/tickets";
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Chargement des statistiques…</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500">Chargement des statistiques…</p>}>
       <DashboardContent searchParams={props.searchParams} />
     </Suspense>
   );
@@ -89,7 +89,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
   const TODO_TONE: Record<string, string> = { amber: "bg-amber-100 text-amber-800", red: "bg-rose-100 text-rose-700", blue: "bg-sky-100 text-sky-700" };
 
   const pipeline = [
-    { label: "Devis au total", href: "/quotes", value: s.total, tone: "bg-gray-100 text-gray-700", bar: "bg-gray-400", icon: "M4 6h16M4 12h16M4 18h10" },
+    { label: "Devis au total", href: "/quotes", value: s.total, tone: "bg-gray-100 text-slate-700", bar: "bg-gray-400", icon: "M4 6h16M4 12h16M4 18h10" },
     { label: "Brouillons", href: "/quotes?status=draft", value: s.draft, tone: "bg-slate-100 text-slate-700", bar: "bg-slate-400", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" },
     { label: "Envoyés", href: "/quotes?status=sent", value: s.sent, tone: "bg-sky-100 text-sky-700", bar: "bg-sky-500", icon: "M22 2L11 13M22 2l-7 20-4-9-9-4z" },
     { label: "Acceptés", href: "/quotes?status=accepted", value: s.accepted, tone: "bg-emerald-100 text-emerald-700", bar: "bg-emerald-500", icon: "M20 6L9 17l-5-5" },
@@ -109,30 +109,30 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
     ...todo.map((t) => (
       <Link key={t.title} href={t.first ? quoteLink(t.first) : t.href} className={`flex items-center gap-4 rounded-xl bg-gradient-to-r ${TONE_BG[t.tone]} to-white px-4 py-3`}>
         <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl font-semibold ${TODO_TONE[t.tone]}`}>{t.n}</span>
-        <span><span className="block font-semibold">{t.title}</span><span className="block text-sm text-gray-500">{t.sub}</span><span className="mt-1 block text-sm text-solar-dark">Traiter →</span></span>
+        <span><span className="block font-semibold">{t.title}</span><span className="block text-sm text-slate-500">{t.sub}</span><span className="mt-1 block text-sm text-solar-dark">Traiter →</span></span>
       </Link>
     )),
     ...kpis.map((k) => (
       <div key={k.label} className="px-4 py-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{k.label}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{k.label}</p>
         <p className="mt-1 text-3xl font-semibold tabular-nums text-solar-dark">{k.value}</p>
         {k.ratio !== undefined && <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-full bg-gray-100"><div className="bar-grow h-full rounded-full bg-solar" style={{ width: `${Math.min(100, Math.round(k.ratio * 100))}%` }} /></div>}
       </div>
     )),
   ];
-  if (!slides.length) slides.push(<p key="ok" className="px-4 py-6 text-sm text-gray-500">✓ Aucune relance ni échéance en attente.</p>);
+  if (!slides.length) slides.push(<p key="ok" className="px-4 py-6 text-sm text-slate-500">✓ Aucune relance ni échéance en attente.</p>);
 
   const dot: Record<string, string> = { "Devis au total": "bg-gray-400", Brouillons: "bg-slate-400", Envoyés: "bg-sky-500", Acceptés: "bg-emerald-500", Refusés: "bg-rose-500" };
 
   const recent = (
     rows.length === 0 ? (
-      <p className="py-6 text-center text-sm text-gray-500">Aucun devis pour le moment.</p>
+      <p className="py-6 text-center text-sm text-slate-500">Aucun devis pour le moment.</p>
     ) : (
       <div>
-        <p className="mb-1 text-right text-xs text-gray-400 md:hidden" aria-hidden>Faire glisser pour voir la suite →</p>
+        <p className="mb-1 text-right text-xs text-slate-400 md:hidden" aria-hidden>Faire glisser pour voir la suite →</p>
         <div className="scroll-shadow overflow-x-auto">
         <table className="w-full min-w-[30rem] whitespace-nowrap text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-gray-500">
+          <thead className="text-xs uppercase tracking-wide text-slate-500">
             <tr><th className="px-3 py-2 font-semibold">Référence</th><th className="px-3 py-2 font-semibold">Client</th><th className="px-3 py-2 font-semibold">Statut</th><th className="px-3 py-2 text-right font-semibold">Total HT</th></tr>
           </thead>
           <tbody className="[&>tr]:border-t [&>tr]:border-line [&>tr]:transition-colors [&>tr:hover]:bg-solar-soft/60">
@@ -167,20 +167,20 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
         title={`Bonjour ${profile.fullName?.split(" ")[0] ?? ""}`.trim()}
         subtitle={todo.length ? `${todo.reduce((a, t) => a + t.n, 0)} point${todo.reduce((a, t) => a + t.n, 0) > 1 ? "s" : ""} à traiter aujourd'hui` : "Tout est à jour. Belle journée !"}
       >
-        <Link href="/quotes/new" className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-solar-dark shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">+ Nouveau devis</Link>
-        <Link href="/customers/new" className="inline-flex items-center gap-2 rounded-lg border border-white/50 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/15">+ Nouveau client</Link>
+        <Link href="/quotes/new" className={buttonCls}>+ Nouveau devis</Link>
+        <Link href="/customers/new" className={ghostCls}>+ Nouveau client</Link>
         {used.length > 1 && used.map((c) => (
-          <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 text-xs ${c === currency ? "border-white bg-white text-solar-dark" : "border-white/50 text-white hover:bg-white/15"}`}>{c}</Link>
+          <Link key={c} href={`/dashboard?currency=${c}`} className={`rounded-full border px-3 py-1 text-xs ${c === currency ? "border-solar bg-solar text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}>{c}</Link>
         ))}
       </SolarHero>
       <AppGrid role={profile.role} badges={{ "/quotes": stale.length + expiring.length + oldDrafts.length, "/service": lateTickets, "/leads": newLeads ?? 0 }} />
       <Carousel label="Points clés" slides={slides} />
-      {used.length > 1 && <p className="text-xs text-gray-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
+      {used.length > 1 && <p className="text-xs text-slate-500">Les montants sont affichés dans une seule devise à la fois (aucune conversion). Les nombres de devis incluent toutes les devises.</p>}
 
-      <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-sm sm:grid-cols-5 sm:divide-y-0 [&>a:last-child:nth-child(odd)]:col-span-2 sm:[&>a:last-child:nth-child(odd)]:col-span-1" aria-label="Suivi des devis">
+      <section className="fade-up grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-xl border border-line bg-white shadow-xs sm:grid-cols-5 sm:divide-y-0 [&>a:last-child:nth-child(odd)]:col-span-2 sm:[&>a:last-child:nth-child(odd)]:col-span-1" aria-label="Suivi des devis">
         {pipeline.map((c) => (
           <Link key={c.label} href={c.href} className="group px-4 py-3 transition hover:bg-solar-soft/60">
-            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500"><span className={`h-2 w-2 rounded-full ${dot[c.label]}`} />{c.label}</p>
+            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-500"><span className={`h-2 w-2 rounded-full ${dot[c.label]}`} />{c.label}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">{c.value}</p>
           </Link>
         ))}
@@ -192,27 +192,27 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
 
         <div className="min-w-0 space-y-4 lg:col-span-2">
           {nextStep && (
-            <section className="fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-sm" aria-label="Démarrage">
-              <div className="bg-gradient-to-r from-solar-soft to-white p-4">
+            <section className="fade-up overflow-hidden rounded-xl border border-line bg-white shadow-xs" aria-label="Démarrage">
+              <div className="bg-solar-soft/50 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-semibold text-gray-800">Démarrage</h2>
+                  <h2 className="font-semibold text-slate-800">Démarrage</h2>
                   <span className="text-sm font-semibold text-solar-dark">{doneCount}/{steps.length}</span>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/80 ring-1 ring-line">
                   <div className="bar-grow h-full rounded-full bg-solar" style={{ width: `${pct}%` }} />
                 </div>
                 <p className="mt-3 text-sm font-medium">{nextStep.title}</p>
-                <p className="text-xs text-gray-500">{nextStep.sub}</p>
+                <p className="text-xs text-slate-500">{nextStep.sub}</p>
                 <Link href={nextStep.href} className={`${buttonCls} mt-3`}>{nextStep.cta} →</Link>
               </div>
               <details className="group border-t border-line">
-                <summary className="cursor-pointer list-none px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50">Voir toutes les étapes</summary>
+                <summary className="cursor-pointer list-none px-4 py-2.5 text-sm text-slate-600 hover:bg-gray-50">Voir toutes les étapes</summary>
                 <ol className="divide-y divide-line border-t border-line">
                   {steps.map((x) => (
                     <li key={x.title}>
                       <Link href={x.href} className="flex items-center gap-3 px-4 py-2 transition hover:bg-solar-soft/60">
                         <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${x.done ? "bg-solar text-white" : "border border-gray-300 text-transparent"}`}>✓</span>
-                        <span className={`min-w-0 flex-1 truncate text-sm ${x.done ? "text-gray-400 line-through" : ""}`}>{x.title}</span>
+                        <span className={`min-w-0 flex-1 truncate text-sm ${x.done ? "text-slate-400 line-through" : ""}`}>{x.title}</span>
                       </Link>
                     </li>
                   ))}
@@ -221,17 +221,17 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
             </section>
           )}
 
-          <section className="fade-up rounded-2xl border border-line bg-white shadow-sm" aria-label="À traiter">
-            <h2 className="flex items-center gap-2 border-b border-line px-4 py-3 font-semibold text-gray-800"><span className="h-4 w-1 rounded-full bg-solar" />À traiter aujourd&apos;hui</h2>
+          <section className="fade-up rounded-xl border border-line bg-white shadow-xs" aria-label="À traiter">
+            <h2 className="border-b border-line px-4 py-3 text-[0.95rem] font-semibold text-slate-900">À traiter aujourd&apos;hui</h2>
             {todo.length === 0 ? (
-              <p className="px-4 py-5 text-sm text-gray-500">✓ Tout est à jour : aucune relance ni échéance en attente.</p>
+              <p className="px-4 py-5 text-sm text-slate-500">✓ Tout est à jour : aucune relance ni échéance en attente.</p>
             ) : (
               <ul className="divide-y divide-line">
                 {todo.map((t) => (
                   <li key={t.title}>
                     <Link href={t.first ? quoteLink(t.first) : t.href} className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-solar-soft/60">
                       <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-sm font-semibold ${TODO_TONE[t.tone]}`}>{t.n}</span>
-                      <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{t.title}</span><span className="block truncate text-xs text-gray-500">{t.sub}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{t.title}</span><span className="block truncate text-xs text-slate-500">{t.sub}</span></span>
                       <span className="text-sm text-solar-dark">→</span>
                     </Link>
                   </li>

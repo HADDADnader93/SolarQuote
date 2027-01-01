@@ -23,7 +23,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="max-w-3xl space-y-4">
       <PageHeader title={data.name} actions={writer && <DeleteForm action={deleteSupplier.bind(null, id)} confirm="Supprimer ce fournisseur ? Les produits associés seront conservés sans fournisseur." />} />
-      {writer ? <SupplierForm id={id} supplier={data} /> : <p className="text-sm text-gray-600">Lecture seule pour votre rôle.</p>}
+      {writer ? <SupplierForm id={id} supplier={data} /> : <p className="text-sm text-slate-600">Lecture seule pour votre rôle.</p>}
     </div>
   );
 }

@@ -101,5 +101,5 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
 }
 
 function Row({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between"><dt className="text-gray-500">{k}</dt><dd className="font-medium">{v}</dd></div>;
+  return <div className="flex justify-between"><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>;
 }

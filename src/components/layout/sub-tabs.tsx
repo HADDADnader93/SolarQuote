@@ -10,7 +10,7 @@ export function SubTabs({ tabs, label }: { tabs: string[][]; label: string }) {
       {tabs.map(([href, text]) => {
         const active = pathname === href;
         return (
-          <Link key={href} href={href} className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2 transition ${active ? "border-solar font-medium text-solar-dark" : "border-transparent text-gray-500 hover:text-gray-800"}`}>{text}</Link>
+          <Link key={href} href={href} className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2 transition ${active ? "border-solar font-medium text-solar-dark" : "border-transparent text-slate-500 hover:text-slate-800"}`}>{text}</Link>
         );
       })}
     </nav>

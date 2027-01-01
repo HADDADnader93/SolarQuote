@@ -9,7 +9,7 @@ import { Estimator } from "@/components/site/estimator";
 
 export default function SitePage(props: PageProps<"/s/[slug]">) {
   return (
-    <Suspense fallback={<p className="p-8 text-sm text-gray-500">Chargement…</p>}>
+    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Chargement…</p>}>
       <Site params={props.params} />
     </Suspense>
   );
@@ -81,19 +81,19 @@ async function Site({ params }: { params: Promise<{ slug: string }> }) {
 
       <section id="estimation" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-12" aria-label="Estimation">
         <h2 className="text-2xl font-semibold">Estimez votre installation</h2>
-        <p className="mt-1 mb-6 text-gray-600">Quelques informations, une estimation indicative, puis un échange avec l&apos;un de nos experts.</p>
+        <p className="mt-1 mb-6 text-slate-600">Quelques informations, une estimation indicative, puis un échange avec l&apos;un de nos experts.</p>
         <Estimator slug={slug.toLowerCase()} cfg={cfg} currency={st.est_currency ?? "EUR"} expertHours={st.site_expert_hours} />
       </section>
 
       {st.site_about && (
         <section className="mx-auto max-w-3xl px-4 pb-12" aria-label="À propos">
           <h2 className="text-2xl font-semibold">À propos</h2>
-          <p className="mt-3 whitespace-pre-line text-gray-700">{st.site_about}</p>
+          <p className="mt-3 whitespace-pre-line text-slate-700">{st.site_about}</p>
         </section>
       )}
 
       <footer className="border-t border-line bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-8 text-sm text-gray-600 sm:flex-row sm:flex-wrap sm:gap-6">
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-8 text-sm text-slate-600 sm:flex-row sm:flex-wrap sm:gap-6">
           <span className="font-medium text-gray-900">{name}</span>
           {address && <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden />{address}</span>}
           {org?.phone && <a href={`tel:${org.phone.replace(/\s/g, "")}`} className="flex items-center gap-1.5 hover:underline"><Phone className="h-4 w-4" aria-hidden />{org.phone}</a>}

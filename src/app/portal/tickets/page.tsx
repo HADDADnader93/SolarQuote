@@ -10,7 +10,7 @@ import Link from "next/link";
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
       <Content />
     </Suspense>
   );

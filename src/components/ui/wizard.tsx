@@ -27,19 +27,19 @@ export function StepHeader({ steps, step, onGo }: { steps: WizardStep[]; step: n
                 disabled={!done || !onGo}
                 onClick={() => onGo?.(i)}
                 aria-label={`${i + 1}. ${s.title}`}
-                className={`flex h-9 w-9 items-center justify-center rounded-md border text-sm transition ${i === step ? "border-solar bg-solar text-white" : done ? "border-solar bg-solar-soft text-solar-dark hover:bg-solar hover:text-white" : "border-line bg-white text-gray-400"}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-md border text-sm transition ${i === step ? "border-solar bg-solar text-white" : done ? "border-solar bg-solar-soft text-solar-dark hover:bg-solar hover:text-white" : "border-line bg-white text-slate-400"}`}
               >
                 {done ? <Check className="h-4 w-4" aria-hidden /> : <SIcon className="h-4 w-4" aria-hidden />}
               </button>
-              <span className={`hidden text-center text-xs leading-tight sm:block ${i === step ? "font-semibold text-solar-dark" : "text-gray-500"}`}>{s.title}</span>
+              <span className={`hidden text-center text-xs leading-tight sm:block ${i === step ? "font-semibold text-solar-dark" : "text-slate-500"}`}>{s.title}</span>
             </li>
           );
         })}
       </ol>
       <div key={step} className="fade-up mt-5 border-b border-line pb-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Étape {step + 1} / {steps.length}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Étape {step + 1} / {steps.length}</p>
         <h2 className="mt-0.5 flex items-center gap-2 text-lg font-semibold leading-tight"><Icon className="h-4 w-4 text-solar-dark" aria-hidden />{cur.title}</h2>
-        {cur.subtitle && <p className="mt-0.5 text-sm text-gray-500">{cur.subtitle}</p>}
+        {cur.subtitle && <p className="mt-0.5 text-sm text-slate-500">{cur.subtitle}</p>}
       </div>
     </div>
   );
@@ -88,14 +88,14 @@ export function RecapList({ rows }: { rows: { title: string; items: [string, str
       {rows.map((g) => (
         <section key={g.title} className="rounded-xl border border-line">
           <header className="flex items-center justify-between border-b border-line bg-gray-50 px-4 py-2">
-            <h3 className="text-sm font-semibold text-gray-700">{g.title}</h3>
+            <h3 className="text-sm font-semibold text-slate-700">{g.title}</h3>
             {g.onEdit && <button type="button" onClick={g.onEdit} className="text-sm text-solar-dark hover:underline">Modifier</button>}
           </header>
           <dl className="divide-y divide-line text-sm">
             {g.items.map(([k, v]) => (
               <div key={k} className="flex flex-col gap-0.5 px-4 py-2 sm:flex-row sm:gap-4">
-                <dt className="text-gray-500 sm:w-48 sm:shrink-0">{k}</dt>
-                <dd className="min-w-0 break-words font-medium">{v || <span className="font-normal text-gray-400">Non renseigné</span>}</dd>
+                <dt className="text-slate-500 sm:w-48 sm:shrink-0">{k}</dt>
+                <dd className="min-w-0 break-words font-medium">{v || <span className="font-normal text-slate-400">Non renseigné</span>}</dd>
               </div>
             ))}
           </dl>

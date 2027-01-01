@@ -80,7 +80,7 @@ export function CustomerAccess({ customerId, email, account }: { customerId: str
       <Msg s={state} />
       {!account ? (
         <>
-          <p className="text-gray-600">
+          <p className="text-slate-600">
             {email ? <>Le client recevra une invitation à <strong>{email}</strong> pour consulter ses devis, ses projets et ouvrir des demandes d&apos;assistance.</> : "Renseignez une adresse e-mail sur la fiche client pour pouvoir l'inviter."}
           </p>
           <button type="button" disabled={pending || !email} className={btn} onClick={() => run(() => inviteCustomer(customerId))}>{pending ? "Envoi…" : "Inviter sur le portail"}</button>

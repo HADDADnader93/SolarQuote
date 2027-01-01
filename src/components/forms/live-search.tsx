@@ -34,7 +34,7 @@ export function LiveSearch({ placeholder, label, filter }: { placeholder: string
   return (
     <div className="flex flex-wrap items-center gap-2" role="search">
       <div className="relative w-full max-w-sm">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
         <input
           type="search"
           value={text}
@@ -44,7 +44,7 @@ export function LiveSearch({ placeholder, label, filter }: { placeholder: string
           className={`${field} w-full pl-9 pr-8`}
         />
         {text && (
-          <button type="button" aria-label="Effacer la recherche" onClick={() => { setText(""); apply("q", ""); }} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-700">
+          <button type="button" aria-label="Effacer la recherche" onClick={() => { setText(""); apply("q", ""); }} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700">
             <X className="h-3.5 w-3.5" aria-hidden />
           </button>
         )}

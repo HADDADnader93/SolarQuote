@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 
 export default function ProjectPage(props: PageProps<"/projects/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Chargement…</p>}>
+    <Suspense fallback={<p className="text-sm text-slate-500">Chargement…</p>}>
       <Content params={props.params} />
     </Suspense>
   );

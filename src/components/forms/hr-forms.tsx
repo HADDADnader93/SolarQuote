@@ -83,7 +83,7 @@ export function LeaveRequestForm({ employees, types }: { employees: Opt[]; types
         <Input label="Du" name="start_date" type="date" required onChange={(ev) => setRange((r) => ({ ...r, start: ev.target.value }))} error={e.start_date} />
         <Input label="Au (inclus)" name="end_date" type="date" required onChange={(ev) => setRange((r) => ({ ...r, end: ev.target.value }))} error={e.end_date} />
       </div>
-      <p className="text-sm text-gray-600">{days > 0 ? `${days} jour${days > 1 ? "s" : ""} ouvré${days > 1 ? "s" : ""} (hors jours fériés)` : "Choisissez la période."}</p>
+      <p className="text-sm text-slate-600">{days > 0 ? `${days} jour${days > 1 ? "s" : ""} ouvré${days > 1 ? "s" : ""} (hors jours fériés)` : "Choisissez la période."}</p>
       <Textarea label="Motif (facultatif)" name="reason" rows={2} error={e.reason} />
       <SubmitButton>Envoyer la demande</SubmitButton>
     </form>

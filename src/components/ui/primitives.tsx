@@ -4,14 +4,14 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 
 const inputCls =
-  "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-sm transition placeholder:text-gray-400 hover:border-gray-300 focus:border-solar focus:outline-none focus:ring-2 focus:ring-solar/25";
+  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 hover:border-slate-400 focus:border-solar focus:outline-none focus:ring-4 focus:ring-solar/15";
 
 export function FieldWrap({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label className="block text-sm font-medium text-gray-700">
+    <label className="block text-sm font-medium text-slate-700">
       {label}
       {children}
-      {hint && !error && <span className="mt-1 block text-xs font-normal text-gray-500">{hint}</span>}
+      {hint && !error && <span className="mt-1 block text-xs font-normal text-slate-500">{hint}</span>}
       {error && <span role="alert" className="mt-1 block text-xs font-normal text-red-600">{error}</span>}
     </label>
   );
@@ -70,12 +70,12 @@ export function SubmitButton({ children, danger }: { children: React.ReactNode; 
   );
 }
 
-export const buttonCls = "inline-flex items-center gap-2 rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-solar-dark hover:shadow-md active:scale-[0.98] disabled:opacity-60";
-export const ghostCls = "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60";
+export const buttonCls = "inline-flex items-center justify-center gap-2 rounded-lg bg-solar px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-solar-dark active:scale-[0.98] disabled:opacity-60";
+export const ghostCls = "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60";
 
-export const dangerCls = "inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 hover:shadow-md active:scale-[0.98] disabled:opacity-60";
-export const dangerGhostCls = "inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:opacity-60";
-export const smallCls = "inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium shadow-sm transition hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60";
+export const dangerCls = "inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-red-700 active:scale-[0.98] disabled:opacity-60";
+export const dangerGhostCls = "inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-xs transition hover:bg-red-50 active:scale-[0.98] disabled:opacity-60";
+export const smallCls = "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-60";
 
 export function LinkButton({ href, children, ghost }: { href: string; children: React.ReactNode; ghost?: boolean }) {
   return (
