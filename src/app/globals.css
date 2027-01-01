@@ -73,3 +73,6 @@ main > .fade-up:nth-child(n+6), main > * > .fade-up:nth-child(n+6) { animation-d
 @keyframes gradient-pan { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 .gradient-pan { background-size: 200% 200%; animation: gradient-pan 14s ease infinite; }
 @media (prefers-reduced-motion: reduce) { .fade-up.rounded-2xl:hover { transform: none; } .btn-shine::after, .blob, .pulse-ring, .gradient-pan { animation: none; transition: none; } }
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

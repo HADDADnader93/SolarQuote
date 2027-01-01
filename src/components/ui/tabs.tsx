@@ -10,7 +10,7 @@ export function Tabs({ items }: { items: TabItem[] }) {
   const current = items.find((t) => t.id === active) ?? items[0];
   return (
     <section className="fade-up rounded-2xl border border-line bg-white shadow-sm">
-      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">
+      <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">
         {items.map((t) => {
           const on = t.id === current?.id;
           return (
