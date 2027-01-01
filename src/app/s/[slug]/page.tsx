@@ -18,7 +18,9 @@ export default function SitePage(props: PageProps<"/s/[slug]">) {
 async function Site({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const admin = createAdminClient();
-  const { data: st } = await admin.from("organization_settings").select("*").eq("site_slug", slug.toLowerCase()).eq("site_enabled", true).maybeSingle();
+  const { data: st, error } = await admin.from("organization_settings").select("*").eq("site_slug", slug.toLowerCase()).eq("site_enabled", true).maybeSingle();
+  // Une erreur de base (clé de service invalide, migration absente) ne doit pas se confondre avec un site inexistant.
+  if (error) throw new Error(`Site public : lecture impossible (${error.code ?? ""} ${error.message})`);
   if (!st) notFound();
   const [{ data: org }, { brand, logoUrl }] = await Promise.all([
     admin.from("organizations").select("name, email, phone, address, postal_code, city").eq("id", st.organization_id).maybeSingle(),
