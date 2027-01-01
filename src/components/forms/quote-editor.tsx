@@ -60,9 +60,14 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
     const { payload, errors } = toPayload(v, { quoteId, projectId, newVersion });
     if (errors.length) return setError(errors.join(" · "));
     setSaving(true);
-    const res = await saveQuote(payload);
-    if (res?.error) setError(res.error); // en cas de succès, l'action redirige
-    setSaving(false);
+    try {
+      const res = await saveQuote(payload);
+      if (res?.error) setError(res.error); // en cas de succès, l'action redirige
+    } catch {
+      setError("L'enregistrement a échoué (connexion ou serveur). Vos données sont conservées : réessayez.");
+    } finally {
+      setSaving(false);
+    }
   });
 
   function applyTemplate(id: string) {
