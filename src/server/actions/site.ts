@@ -33,11 +33,18 @@ export async function saveSiteSettings(_: FormState, fd: FormData): Promise<Form
   if (!p.success) return zodState(p.error, fd);
   if (p.data.site_enabled && !p.data.site_slug) return { error: "Choisissez une adresse pour publier le site.", fieldErrors: { site_slug: "Adresse requise." }, values: formValues(fd) };
   const clean = Object.fromEntries(Object.entries(p.data).map(([k, v]) => [k, v ?? null]));
-  const { error } = await s.supabase.from("organization_settings").update(clean).eq("organization_id", s.profile.organizationId);
+  const { data: rows, error } = await s.supabase.from("organization_settings").update(clean).eq("organization_id", s.profile.organizationId).select("organization_id");
   if (error) {
-    return error.code === "23505"
-      ? { error: "Cette adresse est déjà utilisée.", fieldErrors: { site_slug: "Adresse déjà prise." }, values: formValues(fd) }
-      : { error: "Enregistrement impossible, réessayez.", values: formValues(fd) };
+    if (error.code === "23505") return { error: "Cette adresse est déjà utilisée.", fieldErrors: { site_slug: "Adresse déjà prise." }, values: formValues(fd) };
+    const missing = error.code === "42703" || error.code === "PGRST204" || /column|schema cache/i.test(error.message);
+    return {
+      error: missing ? "La base n'est pas à jour : exécutez la migration 0010_public_site.sql dans Supabase (SQL Editor)." : `Enregistrement impossible : ${error.message}`,
+      values: formValues(fd),
+    };
+  }
+  if (!rows?.length) {
+    const { error: insErr } = await createAdminClient().from("organization_settings").upsert({ organization_id: s.profile.organizationId, ...clean });
+    if (insErr) return { error: `Enregistrement impossible : ${insErr.message}`, values: formValues(fd) };
   }
   await audit(s.supabase, s.profile.organizationId, "update", "site_settings", null);
   revalidatePath("/settings/site");
