@@ -12,7 +12,12 @@
 }
 
 body {
-  background: var(--color-surface);
+  background:
+    radial-gradient(900px 500px at 100% -10%, color-mix(in srgb, var(--color-solar) 14%, transparent), transparent 60%),
+    radial-gradient(700px 420px at -10% 30%, rgb(56 189 248 / 0.12), transparent 60%),
+    radial-gradient(700px 500px at 60% 110%, rgb(251 191 36 / 0.12), transparent 60%),
+    var(--color-surface);
+  background-attachment: fixed;
   color: #111827;
   font-family: var(--brand-font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
 }
@@ -49,3 +54,22 @@ body {
     #fff;
   -webkit-overflow-scrolling: touch;
 }
+
+/* Effets : cartes vivantes, apparition échelonnée, reflets sur les boutons */
+.fade-up.rounded-2xl { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.fade-up.rounded-2xl:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--color-solar) 35%, transparent); border-color: color-mix(in srgb, var(--color-solar) 30%, var(--color-line)); }
+main > .fade-up:nth-child(2), main > * > .fade-up:nth-child(2) { animation-delay: 70ms; }
+main > .fade-up:nth-child(3), main > * > .fade-up:nth-child(3) { animation-delay: 140ms; }
+main > .fade-up:nth-child(4), main > * > .fade-up:nth-child(4) { animation-delay: 210ms; }
+main > .fade-up:nth-child(5), main > * > .fade-up:nth-child(5) { animation-delay: 280ms; }
+main > .fade-up:nth-child(n+6), main > * > .fade-up:nth-child(n+6) { animation-delay: 340ms; }
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%); transform: translateX(-120%); transition: transform 0.7s ease; }
+.btn-shine:hover::after { transform: translateX(120%); }
+@keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(40px, -30px) scale(1.15); } 66% { transform: translate(-30px, 30px) scale(0.9); } }
+.blob { animation: blob 16s ease-in-out infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.5); } 100% { box-shadow: 0 0 0 10px rgb(255 255 255 / 0); } }
+.pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+@keyframes gradient-pan { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.gradient-pan { background-size: 200% 200%; animation: gradient-pan 14s ease infinite; }
+@media (prefers-reduced-motion: reduce) { .fade-up.rounded-2xl:hover { transform: none; } .btn-shine::after, .blob, .pulse-ring, .gradient-pan { animation: none; transition: none; } }

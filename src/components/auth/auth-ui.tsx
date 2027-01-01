@@ -5,10 +5,12 @@ import { Sun } from "lucide-react";
 
 export function AuthShell({ title, error, children }: { title: string; error?: string; children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-sm">
+    <main className="gradient-pan relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-solar-dark via-solar to-sky-600 p-4">
+      <div className="blob pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-amber-300/30 blur-3xl" aria-hidden />
+      <div className="blob pointer-events-none absolute -bottom-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-sky-300/30 blur-3xl" style={{ animationDelay: "-6s" }} aria-hidden />
+      <div className="fade-up relative w-full max-w-md rounded-2xl border border-white/40 bg-white/90 p-8 shadow-2xl backdrop-blur-xl">
         <div className="mb-6 flex items-center gap-2 text-solar-dark">
-          <Sun className="h-7 w-7 text-solar" aria-hidden />
+          <Sun className="h-7 w-7 animate-[spin_20s_linear_infinite] text-amber-500" aria-hidden />
           <span className="text-xl font-semibold">SolarQuote</span>
         </div>
         <h1 className="mb-4 text-lg font-semibold">{title}</h1>
@@ -44,7 +46,7 @@ export function SubmitButton({ children }: { children: React.ReactNode }) {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white hover:bg-solar-dark disabled:opacity-60"
+      className="btn-shine w-full rounded-lg bg-gradient-to-r from-solar to-solar-dark px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-solar/30 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60"
     >
       {pending ? "Patientez…" : children}
     </button>

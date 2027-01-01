@@ -4,7 +4,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="fade-up flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-solar-dark">{title}</h1>
+        <h1 className="bg-gradient-to-r from-solar-dark to-solar bg-clip-text text-2xl font-semibold tracking-tight text-transparent">{title}</h1>
         {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
       </div>
       <div className="flex flex-wrap gap-2">{actions}</div>

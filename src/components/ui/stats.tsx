@@ -26,7 +26,7 @@ export function StatGrid({ items, compact }: { items: Stat[]; compact?: boolean 
         const tone = TONES[s.tone ?? "green"];
         const inner = (
           <>
-            <span className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} />
+            <span className={`absolute inset-x-0 top-0 h-1.5 ${tone.bar}`} /><span className={`pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-[0.12] blur-xl ${tone.bar}`} />
             <p className="text-sm text-gray-500">{s.label}</p>
             <p className={`font-semibold tracking-tight ${compact ? "mt-1 text-2xl" : "mt-2 text-3xl"}`}>
               {typeof s.value === "number" ? <CountUp value={s.value} suffix={s.suffix} /> : s.value}
@@ -37,7 +37,7 @@ export function StatGrid({ items, compact }: { items: Stat[]; compact?: boolean 
         const cls = `fade-up relative block overflow-hidden rounded-2xl border border-line bg-white shadow-sm ${compact ? "px-4 py-3" : "p-5"}`;
         const style = { animationDelay: `${i * 70}ms` };
         return s.href ? (
-          <Link key={s.label} href={s.href} style={style} className={`${cls} transition duration-200 hover:-translate-y-1 hover:shadow-lg`}>{inner}</Link>
+          <Link key={s.label} href={s.href} style={style} className={`${cls} transition duration-200 hover:-translate-y-1.5 hover:shadow-xl`}>{inner}</Link>
         ) : (
           <div key={s.label} style={style} className={cls}>{inner}</div>
         );

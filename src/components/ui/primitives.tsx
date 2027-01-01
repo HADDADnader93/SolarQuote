@@ -70,8 +70,8 @@ export function SubmitButton({ children, danger }: { children: React.ReactNode; 
   );
 }
 
-export const buttonCls = "inline-flex items-center gap-2 rounded-lg bg-solar px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-solar-dark hover:shadow-md active:scale-[0.98] disabled:opacity-60";
-export const ghostCls = "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:border-gray-300 hover:bg-gray-50 active:scale-[0.98] disabled:opacity-60";
+export const buttonCls = "btn-shine inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-solar to-solar-dark px-4 py-2 text-sm font-semibold text-white shadow-md shadow-solar/25 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-solar/40 active:scale-[0.98] disabled:opacity-60";
+export const ghostCls = "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:-translate-y-0.5 hover:border-solar/40 hover:bg-solar-soft active:scale-[0.98] disabled:opacity-60";
 
 export const dangerCls = "inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 hover:shadow-md active:scale-[0.98] disabled:opacity-60";
 export const dangerGhostCls = "inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:opacity-60";
