@@ -45,7 +45,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
     const idx = l.product_id
       ? current.findIndex((x) => x.product_id === l.product_id)
       : l.label
-        ? current.findIndex((x) => !x.product_id && x.category === l.category && x.label === l.label)
+        ? current.findIndex((x) => !x.product_id && x.category === l.category && (x.label === l.label || (l.category !== "material" && x.unit === l.unit)))
         : -1;
     if (idx >= 0) {
       const q = Number(current[idx].quantity);
