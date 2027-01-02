@@ -25,6 +25,8 @@ const STEP_FIELDS: (keyof ProjectInput)[][] = [
   ["sizing"],
 ];
 
+// Repli quand le produit n'a pas de puissance saisie : « Panneau 450 Wc » -> 450.
+const wattsFromName = (name: string) => { const m = /(\d+(?:[.,]\d+)?)\s*(?:wc|wp|w)\b/i.exec(name); return m ? Number(m[1].replace(",", ".")) : undefined; };
 const str = (v: unknown) => (v === "" || v == null ? undefined : String(v));
 const num = (v: unknown) => (v === "" || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
 
@@ -156,7 +158,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
           <Input label="Puissance unitaire des panneaux (Wc)" type="number" min="1" step="any" {...n("panel_unit_power_wc")} error={s?.panel_unit_power_wc?.message} />
           {panels.length > 0 && (
             <div className="sm:col-span-2">
-              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
+              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w ?? wattsFromName(p.name)); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
             </div>
           )}
           <Input label="Marque des panneaux" {...t("panel_brand")} />
