@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { saveQuoteSchema, type SaveQuoteInput } from "@/lib/quote/schema";
 import { computeQuote, EngineError } from "@/lib/quote/engine";
 import { canTransition, type QuoteStatus } from "@/lib/quote/status";
@@ -28,6 +29,16 @@ async function checkCreationAllowed(session: Session) {
 }
 
 export async function saveQuote(input: unknown): Promise<{ error?: string }> {
+  try {
+    return await saveQuoteImpl(input);
+  } catch (e) {
+    if (isRedirectError(e)) throw e;
+    console.error("saveQuote failed", e);
+    return { error: `Enregistrement impossible : ${e instanceof Error ? e.message : "erreur serveur"}` };
+  }
+}
+
+async function saveQuoteImpl(input: unknown): Promise<{ error?: string }> {
   const session = await writerSession();
   if (!session) return FORBIDDEN;
   const parsed = saveQuoteSchema.safeParse(input);
@@ -157,7 +168,7 @@ export async function saveQuote(input: unknown): Promise<{ error?: string }> {
     },
   });
   if (error) {
-    return { error: error.message.includes("accepted") ? "Un devis accepté ne peut plus être modifié." : "Enregistrement du devis impossible." };
+    return { error: error.message.includes("accepted") ? "Un devis accepté ne peut plus être modifié." : `Enregistrement du devis impossible : ${error.message}` };
   }
 
   await audit(supabase, profile.organizationId, d.quote_id ? "quote.updated" : "quote.created", "quote", data.quote_id, {
