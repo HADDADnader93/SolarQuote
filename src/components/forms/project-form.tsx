@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, ListChecks, Plug, Ruler, Sun } from "lucide-react";
+import { BatteryCharging, ClipboardList, ListChecks, Plug, Ruler, Sun, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,13 +15,17 @@ const STEPS: WizardStep[] = [
   { title: "Informations générales", subtitle: "Client, nom et chantier", icon: ClipboardList },
   { title: "Type d'installation", subtitle: "Nature de l'installation", icon: Sun },
   { title: "Raccordement", subtitle: "Basse ou haute tension", icon: Plug },
-  { title: "Dimensionnement", subtitle: "Panneaux, onduleurs, stockage", icon: Ruler },
+  { title: "Panneaux", subtitle: "Surface, panneaux et toiture", icon: Ruler },
+  { title: "Onduleurs", subtitle: "Puissance et nombre", icon: Zap },
+  { title: "Batteries", subtitle: "Stockage (facultatif)", icon: BatteryCharging },
   { title: "Récapitulatif", subtitle: "Vérifiez les informations avant l'enregistrement", icon: ListChecks },
 ];
 const STEP_FIELDS: (keyof ProjectInput)[][] = [
   ["customer_id", "name", "site_address", "project_date", "owner_profile_id", "description"],
   ["installation_type"],
   ["connection_type"],
+  ["sizing"],
+  ["sizing"],
   ["sizing"],
 ];
 
@@ -86,6 +90,13 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
   };
   const fill = (key: keyof NonNullable<ProjectInput["sizing"]>, v: string | number | null | undefined) => v != null && v !== "" && setValue(`sizing.${key}`, v as never, { shouldDirty: true });
 
+  const [batteryOverride, setBatteryOverride] = useState<boolean | null>(null);
+  const needsBattery = installationType === "battery" || (batteryOverride ?? Boolean(sizing?.battery_count || sizing?.battery_description || sizing?.storage_power_kw));
+  const toggleBattery = (on: boolean) => {
+    setBatteryOverride(on);
+    if (!on) for (const k of ["battery_count", "battery_unit_power_kw", "battery_description", "storage_power_kw"] as const) setValue(`sizing.${k}`, undefined as never, { shouldDirty: true });
+  };
+
   const check = validateSizing({ ...sizing, total_kwc: computed ?? sizing?.total_kwc }, installationType);
 
   async function next() {
@@ -105,15 +116,21 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
     setSubmitting(false);
   });
 
+  const checkBlock = (
+    <>
+      {check.errors.map((m) => <p key={m} role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{m}</p>)}
+      {check.warnings.map((m) => <p key={m} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{m}</p>)}
+    </>
+  );
   const values = form.getValues();
-  const recapRows = step === 4 ? [
+  const recapRows = step === 6 ? [
     { title: STEPS[0].title, onEdit: () => setStep(0), items: [
       ["Client", customers.find((c) => c.id === values.customer_id)?.name ?? ""], ["Nom du projet", values.name ?? ""], ["Adresse du chantier", values.site_address ?? ""],
       ["Date du projet", values.project_date ?? ""], ["Commercial responsable", members.find((m) => m.id === values.owner_profile_id)?.full_name ?? ""], ["Description", values.description ?? ""],
     ] as [string, string][] },
     { title: STEPS[1].title, onEdit: () => setStep(1), items: [["Type", values.installation_type ? INSTALLATION_TYPES[values.installation_type] : ""]] as [string, string][] },
     { title: STEPS[2].title, onEdit: () => setStep(2), items: [["Raccordement", values.connection_type ? CONNECTION_TYPES[values.connection_type] : ""]] as [string, string][] },
-    { title: STEPS[3].title, onEdit: () => setStep(3), items: [
+    { title: "Dimensionnement", onEdit: () => setStep(3), items: [
       ["Panneaux", sizing?.panel_count ? `${sizing.panel_count} × ${sizing.panel_unit_power_wc ?? "?"} Wc` : ""], ["Puissance totale", computed ?? sizing?.total_kwc ? `${computed ?? sizing?.total_kwc} kWc` : ""],
       ["Onduleurs", sizing?.inverter_count ? `${sizing.inverter_count} × ${sizing.inverter_power_kw ?? "?"} kW ${sizing.inverter_type ?? ""}`.trim() : ""], ["Batteries", sizing?.battery_count ? `${sizing.battery_count} × ${sizing.battery_unit_power_kw ?? "?"} kW ${sizing.battery_description ?? ""}`.trim() : sizing?.battery_description ?? ""], ["Stockage total", sizing?.storage_power_kw ? `${sizing.storage_power_kw} kW` : ""],
       ["Surface disponible", sizing?.available_area_m2 ? `${sizing.available_area_m2} m²` : ""], ["Toiture / terrain", sizing?.roof_type ?? ""], ["Orientation", sizing?.orientation ?? ""], ["Inclinaison", sizing?.tilt_deg != null ? `${sizing.tilt_deg}°` : ""],
@@ -164,8 +181,6 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
 
       <div className={step === 3 ? "space-y-4" : "hidden"}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Nombre de panneaux" type="number" min="1" step="1" {...n("panel_count")} error={s?.panel_count?.message} />
-          <Input label="Puissance unitaire des panneaux (Wc)" type="number" min="1" step="any" {...n("panel_unit_power_wc")} error={s?.panel_unit_power_wc?.message} />
           {panels.length > 0 && (
             <div className="sm:col-span-2">
               <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w ?? wattsFromName(p.name)); if (p.area_m2) setPanelArea(String(p.area_m2)); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
@@ -173,27 +188,10 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
           )}
           <Input label="Marque des panneaux" {...t("panel_brand")} />
           <Input label="Référence des panneaux" {...t("panel_reference")} />
+          <Input label="Nombre de panneaux" type="number" min="1" step="1" {...n("panel_count")} error={s?.panel_count?.message} />
+          <Input label="Puissance unitaire des panneaux (Wc)" type="number" min="1" step="any" {...n("panel_unit_power_wc")} error={s?.panel_unit_power_wc?.message} />
           <FieldWrap label="Puissance totale (kWc)" hint={computed !== undefined ? "Calculée : panneaux × puissance unitaire." : "Saisissez-la ou renseignez les panneaux."}>
             <input type="number" min="0" step="any" readOnly={computed !== undefined} {...n("total_kwc")} className="mt-1 w-full rounded-lg border border-line bg-gray-50 px-3 py-2 text-sm read-only:bg-gray-100" />
-          </FieldWrap>
-          {inverters.length > 0 && (
-            <div className="sm:col-span-2">
-              <Select label="Onduleur du catalogue (pré-remplit type et puissance)" value="" onChange={(e) => pick(inverters, e.target.value, (p) => { fill("inverter_type", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("inverter_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={inverters.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
-            </div>
-          )}
-          <Input label="Type d'onduleur" {...t("inverter_type")} />
-          <Input label="Puissance unitaire de l'onduleur (kW)" type="number" min="0" step="any" {...n("inverter_power_kw")} />
-          <Input label="Nombre d'onduleurs" type="number" min="1" step="1" {...n("inverter_count")} hint={inverterTotal !== undefined ? `Puissance totale onduleurs : ${inverterTotal} kW` : undefined} />
-          {batteries.length > 0 && (
-            <div className="sm:col-span-2">
-              <Select label="Batterie du catalogue (pré-remplit description et puissance)" value="" onChange={(e) => pick(batteries, e.target.value, (p) => { fill("battery_description", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("battery_unit_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={batteries.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
-            </div>
-          )}
-          <Input label="Batteries (description)" {...t("battery_description")} />
-          <Input label="Puissance unitaire de la batterie (kW)" type="number" min="0" step="any" {...n("battery_unit_power_kw")} />
-          <Input label="Nombre de batteries" type="number" min="1" step="1" {...n("battery_count")} />
-          <FieldWrap label="Puissance de stockage totale (kW)" hint={storageTotal !== undefined ? "Calculée : batteries × puissance unitaire." : "Saisissez-la ou renseignez les batteries."}>
-            <input type="number" min="0" step="any" readOnly={storageTotal !== undefined} {...n("storage_power_kw")} className="mt-1 w-full rounded-lg border border-line bg-gray-50 px-3 py-2 text-sm read-only:bg-gray-100" />
           </FieldWrap>
           <Input label="Surface disponible (m²)" type="number" min="0" step="any" {...n("available_area_m2")} />
           <Input label="Surface d'un panneau (m²)" type="number" min="0" step="any" value={panelArea} onChange={(e) => setPanelArea(e.target.value)} hint="Rempli depuis le catalogue, ou saisissez-la (longueur × largeur)." />
@@ -207,12 +205,49 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
           <Select label="Orientation" {...t("orientation")} placeholder="Non précisée" options={ORIENTATIONS.map((o) => ({ value: o, label: o }))} />
           <Input label="Inclinaison (°)" type="number" min="0" max="90" step="any" {...n("tilt_deg")} error={s?.tilt_deg?.message} />
         </div>
-        {check.errors.map((m) => <p key={m} role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{m}</p>)}
-        {check.warnings.map((m) => <p key={m} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{m}</p>)}
+        {checkBlock}
       </div>
 
-      <div className={step === 4 ? "fade-up" : "hidden"}>
-        {step === 4 && <RecapList rows={recapRows} />}
+      <div className={step === 4 ? "space-y-4" : "hidden"}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {inverters.length > 0 && (
+            <div className="sm:col-span-2">
+              <Select label="Onduleur du catalogue (pré-remplit type et puissance)" value="" onChange={(e) => pick(inverters, e.target.value, (p) => { fill("inverter_type", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("inverter_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={inverters.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
+            </div>
+          )}
+          <Input label="Type d'onduleur" {...t("inverter_type")} />
+          <Input label="Puissance unitaire de l'onduleur (kW)" type="number" min="0" step="any" {...n("inverter_power_kw")} />
+          <Input label="Nombre d'onduleurs" type="number" min="1" step="1" {...n("inverter_count")} hint={inverterTotal !== undefined ? `Puissance totale onduleurs : ${inverterTotal} kW` : undefined} />
+        </div>
+        {checkBlock}
+      </div>
+
+      <div className={step === 5 ? "space-y-4" : "hidden"}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-gray-800 sm:col-span-2">
+            <input type="checkbox" checked={needsBattery} disabled={installationType === "battery"} onChange={(e) => toggleBattery(e.target.checked)} className="h-4 w-4 accent-amber-500" />
+            Ce projet inclut des batteries{installationType === "battery" ? " (type d'installation avec batteries)" : ""}
+          </label>
+          {!needsBattery && <p className="text-sm text-gray-500 sm:col-span-2">Pas de stockage pour ce projet : vous pouvez passer à l&apos;étape suivante.</p>}
+          {needsBattery && (<>
+          {batteries.length > 0 && (
+            <div className="sm:col-span-2">
+              <Select label="Batterie du catalogue (pré-remplit description et puissance)" value="" onChange={(e) => pick(batteries, e.target.value, (p) => { fill("battery_description", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("battery_unit_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={batteries.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
+            </div>
+          )}
+          <Input label="Batteries (description)" {...t("battery_description")} />
+          <Input label="Puissance unitaire de la batterie (kW)" type="number" min="0" step="any" {...n("battery_unit_power_kw")} />
+          <Input label="Nombre de batteries" type="number" min="1" step="1" {...n("battery_count")} />
+          <FieldWrap label="Puissance de stockage totale (kW)" hint={storageTotal !== undefined ? "Calculée : batteries × puissance unitaire." : "Saisissez-la ou renseignez les batteries."}>
+            <input type="number" min="0" step="any" readOnly={storageTotal !== undefined} {...n("storage_power_kw")} className="mt-1 w-full rounded-lg border border-line bg-gray-50 px-3 py-2 text-sm read-only:bg-gray-100" />
+          </FieldWrap>
+          </>)}
+        </div>
+        {checkBlock}
+      </div>
+
+      <div className={step === 6 ? "fade-up" : "hidden"}>
+        {step === 6 && <RecapList rows={recapRows} />}
         {check.errors.map((m) => <p key={m} role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{m}</p>)}
       </div>
 
