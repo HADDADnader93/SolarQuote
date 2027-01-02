@@ -28,7 +28,7 @@ async function checkCreationAllowed(session: Session) {
   return { sub, error: undefined };
 }
 
-export async function saveQuote(input: unknown): Promise<{ error?: string }> {
+export async function saveQuote(input: unknown): Promise<{ error?: string; redirectTo?: string }> {
   try {
     return await saveQuoteImpl(input);
   } catch (e) {
@@ -38,7 +38,7 @@ export async function saveQuote(input: unknown): Promise<{ error?: string }> {
   }
 }
 
-async function saveQuoteImpl(input: unknown): Promise<{ error?: string }> {
+async function saveQuoteImpl(input: unknown): Promise<{ error?: string; redirectTo?: string }> {
   const session = await writerSession();
   if (!session) return FORBIDDEN;
   const parsed = saveQuoteSchema.safeParse(input);
@@ -176,7 +176,7 @@ async function saveQuoteImpl(input: unknown): Promise<{ error?: string }> {
   });
   revalidatePath("/quotes");
   revalidatePath("/dashboard");
-  redirect(`/quotes/${data.quote_id}`);
+  return { redirectTo: `/quotes/${data.quote_id}` };
 }
 
 export async function changeQuoteStatus(quoteId: string, to: QuoteStatus): Promise<{ error?: string; warning?: string }> {

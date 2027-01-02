@@ -2,6 +2,7 @@
 
 import { stockWarnings, warningText } from "@/lib/stock";
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { COST_CATEGORIES, type CostCategory } from "@/lib/quote/engine";
@@ -33,6 +34,7 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
   const { register, control, handleSubmit, setValue, getValues } = useForm<QuoteFormValues>({ defaultValues: defaults });
   const lines = useFieldArray({ control, name: "lines" });
   const connection = useFieldArray({ control, name: "connection" });
+  const router = useRouter();
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
@@ -65,7 +67,11 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
     setSaving(true);
     try {
       const res = await saveQuote(payload);
-      if (res?.error) setError(res.error); // en cas de succès, l'action redirige
+      if (res?.error) setError(res.error);
+      else if (res?.redirectTo) {
+        router.push(res.redirectTo);
+        return;
+      }
     } catch {
       setError("L'enregistrement a échoué (connexion ou serveur). Vos données sont conservées : réessayez.");
     } finally {
