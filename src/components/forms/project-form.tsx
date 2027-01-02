@@ -38,12 +38,13 @@ type Props = {
   defaultOwner?: string;
   equipment?: Equipment[];
 };
-type Equipment = { id: string; name: string; brand: string | null; reference: string | null; category: string; power_w: number | null };
+type Equipment = { id: string; name: string; brand: string | null; reference: string | null; category: string; power_w: number | null; area_m2: number | null };
 
 export function ProjectForm({ id, defaults, customers, members, defaultOwner, equipment = [] }: Props) {
   const [step, setStep] = useState(0);
   const [serverError, setServerError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  const [panelArea, setPanelArea] = useState("");
 
   const form = useForm<ProjectInput>({
     resolver: zodResolver(projectSchema),
@@ -61,6 +62,15 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
   const installationType = useWatch({ control, name: "installation_type" });
   const connection = useWatch({ control, name: "connection_type" });
   const computed = useMemo(() => computeKwc(sizing?.panel_count, sizing?.panel_unit_power_wc), [sizing?.panel_count, sizing?.panel_unit_power_wc]);
+
+  const areaPerPanel = Number(panelArea.replace(",", "."));
+  const maxPanels = sizing?.available_area_m2 && areaPerPanel > 0 ? Math.floor(sizing.available_area_m2 / areaPerPanel) : undefined;
+  const inverterTotal = sizing?.inverter_count && sizing?.inverter_power_kw ? Math.round(sizing.inverter_count * sizing.inverter_power_kw * 1000) / 1000 : undefined;
+  const storageTotal = sizing?.battery_count && sizing?.battery_unit_power_kw ? Math.round(sizing.battery_count * sizing.battery_unit_power_kw * 1000) / 1000 : undefined;
+
+  useEffect(() => {
+    if (storageTotal !== undefined) setValue("sizing.storage_power_kw", storageTotal);
+  }, [storageTotal, setValue]);
 
   useEffect(() => {
     if (computed !== undefined) setValue("sizing.total_kwc", computed);
@@ -105,7 +115,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
     { title: STEPS[2].title, onEdit: () => setStep(2), items: [["Raccordement", values.connection_type ? CONNECTION_TYPES[values.connection_type] : ""]] as [string, string][] },
     { title: STEPS[3].title, onEdit: () => setStep(3), items: [
       ["Panneaux", sizing?.panel_count ? `${sizing.panel_count} × ${sizing.panel_unit_power_wc ?? "?"} Wc` : ""], ["Puissance totale", computed ?? sizing?.total_kwc ? `${computed ?? sizing?.total_kwc} kWc` : ""],
-      ["Onduleurs", sizing?.inverter_count ? `${sizing.inverter_count} × ${sizing.inverter_power_kw ?? "?"} kW ${sizing.inverter_type ?? ""}`.trim() : ""], ["Batteries", sizing?.battery_description ?? ""], ["Stockage", sizing?.storage_power_kw ? `${sizing.storage_power_kw} kW` : ""],
+      ["Onduleurs", sizing?.inverter_count ? `${sizing.inverter_count} × ${sizing.inverter_power_kw ?? "?"} kW ${sizing.inverter_type ?? ""}`.trim() : ""], ["Batteries", sizing?.battery_count ? `${sizing.battery_count} × ${sizing.battery_unit_power_kw ?? "?"} kW ${sizing.battery_description ?? ""}`.trim() : sizing?.battery_description ?? ""], ["Stockage total", sizing?.storage_power_kw ? `${sizing.storage_power_kw} kW` : ""],
       ["Surface disponible", sizing?.available_area_m2 ? `${sizing.available_area_m2} m²` : ""], ["Toiture / terrain", sizing?.roof_type ?? ""], ["Orientation", sizing?.orientation ?? ""], ["Inclinaison", sizing?.tilt_deg != null ? `${sizing.tilt_deg}°` : ""],
     ] as [string, string][] },
   ] : [];
@@ -158,7 +168,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
           <Input label="Puissance unitaire des panneaux (Wc)" type="number" min="1" step="any" {...n("panel_unit_power_wc")} error={s?.panel_unit_power_wc?.message} />
           {panels.length > 0 && (
             <div className="sm:col-span-2">
-              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w ?? wattsFromName(p.name)); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
+              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w ?? wattsFromName(p.name)); if (p.area_m2) setPanelArea(String(p.area_m2)); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
             </div>
           )}
           <Input label="Marque des panneaux" {...t("panel_brand")} />
@@ -172,16 +182,27 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
             </div>
           )}
           <Input label="Type d'onduleur" {...t("inverter_type")} />
-          <Input label="Puissance des onduleurs (kW)" type="number" min="0" step="any" {...n("inverter_power_kw")} />
-          <Input label="Nombre d'onduleurs" type="number" min="1" step="1" {...n("inverter_count")} />
+          <Input label="Puissance unitaire de l'onduleur (kW)" type="number" min="0" step="any" {...n("inverter_power_kw")} />
+          <Input label="Nombre d'onduleurs" type="number" min="1" step="1" {...n("inverter_count")} hint={inverterTotal !== undefined ? `Puissance totale onduleurs : ${inverterTotal} kW` : undefined} />
           {batteries.length > 0 && (
             <div className="sm:col-span-2">
-              <Select label="Batterie du catalogue (pré-remplit description et puissance)" value="" onChange={(e) => pick(batteries, e.target.value, (p) => { fill("battery_description", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("storage_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={batteries.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
+              <Select label="Batterie du catalogue (pré-remplit description et puissance)" value="" onChange={(e) => pick(batteries, e.target.value, (p) => { fill("battery_description", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("battery_unit_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={batteries.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
             </div>
           )}
           <Input label="Batteries (description)" {...t("battery_description")} />
-          <Input label="Puissance de stockage (kW)" type="number" min="0" step="any" {...n("storage_power_kw")} />
+          <Input label="Puissance unitaire de la batterie (kW)" type="number" min="0" step="any" {...n("battery_unit_power_kw")} />
+          <Input label="Nombre de batteries" type="number" min="1" step="1" {...n("battery_count")} />
+          <FieldWrap label="Puissance de stockage totale (kW)" hint={storageTotal !== undefined ? "Calculée : batteries × puissance unitaire." : "Saisissez-la ou renseignez les batteries."}>
+            <input type="number" min="0" step="any" readOnly={storageTotal !== undefined} {...n("storage_power_kw")} className="mt-1 w-full rounded-lg border border-line bg-gray-50 px-3 py-2 text-sm read-only:bg-gray-100" />
+          </FieldWrap>
           <Input label="Surface disponible (m²)" type="number" min="0" step="any" {...n("available_area_m2")} />
+          <Input label="Surface d'un panneau (m²)" type="number" min="0" step="any" value={panelArea} onChange={(e) => setPanelArea(e.target.value)} hint="Rempli depuis le catalogue, ou saisissez-la (longueur × largeur)." />
+          {maxPanels !== undefined && (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg bg-solar-soft p-3 text-sm sm:col-span-2">
+              <span>Surface disponible : jusqu&apos;à <strong>{maxPanels} panneaux</strong>{maxPanels > 0 && areaPerPanel > 0 ? ` (≈ ${(Math.round(maxPanels * areaPerPanel * (sizing?.panel_unit_power_wc ?? 0)) / 1000) || "?"} kWc)` : ""}. Estimation brute, hors ombrages et contraintes de pose.</span>
+              {maxPanels > 0 && <button type="button" onClick={() => setValue("sizing.panel_count", maxPanels, { shouldDirty: true })} className="rounded-lg border border-solar px-3 py-1 font-medium text-solar-dark hover:bg-white">Utiliser {maxPanels}</button>}
+            </div>
+          )}
           <Select label="Type de toiture ou terrain" {...t("roof_type")} placeholder="Non précisé" options={[...ROOF_TYPES, ...(sizing?.roof_type && !(ROOF_TYPES as readonly string[]).includes(sizing.roof_type) ? [sizing.roof_type] : [])].map((o) => ({ value: o, label: o }))} />
           <Select label="Orientation" {...t("orientation")} placeholder="Non précisée" options={ORIENTATIONS.map((o) => ({ value: o, label: o }))} />
           <Input label="Inclinaison (°)" type="number" min="0" max="90" step="any" {...n("tilt_deg")} error={s?.tilt_deg?.message} />
