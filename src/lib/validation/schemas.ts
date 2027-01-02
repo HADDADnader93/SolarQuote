@@ -40,6 +40,7 @@ export const productSchema = z.object({
   sale_price_ht: z.preprocess(blank, z.coerce.number().min(0, "Prix de vente invalide").optional()),
   vat_rate: z.preprocess(blank, z.coerce.number({ error: "TVA requise" }).min(0).max(100)),
   unit: z.string().trim().min(1, "Unité requise").max(30),
+  power_w: z.preprocess(blank, z.coerce.number({ error: "Puissance invalide" }).min(0, "Puissance invalide").optional()),
   description: text(2000),
   track_stock: z.preprocess((v) => v === "on", z.boolean()),
   stock_qty: z.preprocess(blank, z.coerce.number({ error: "Quantité invalide" }).optional()),

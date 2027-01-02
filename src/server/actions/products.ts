@@ -30,7 +30,7 @@ export async function saveProduct(id: string | null, _: FormState, fd: FormData)
   }
   // Le stock en cours ne se modifie que par mouvements (ajustement ou devis accepté) pour garder l'historique.
   const { stock_qty: initialStock, stock_alert_qty, ...rest } = parsed.data;
-  const values = { ...rest, stock_alert_qty: stock_alert_qty ?? 0, supplier_id: parsed.data.supplier_id ?? null, sale_price_ht: parsed.data.sale_price_ht ?? null };
+  const values = { ...rest, stock_alert_qty: stock_alert_qty ?? 0, supplier_id: parsed.data.supplier_id ?? null, power_w: parsed.data.power_w ?? null, sale_price_ht: parsed.data.sale_price_ht ?? null };
 
   let productId = id;
   if (id) {

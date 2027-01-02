@@ -6,7 +6,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { projectSchema, type ProjectInput } from "@/lib/validation/schemas";
 import { computeKwc, validateSizing } from "@/lib/solar/sizing";
-import { CONNECTION_TYPES, INSTALLATION_TYPES, ORIENTATIONS } from "@/lib/constants";
+import { CONNECTION_TYPES, INSTALLATION_TYPES, ORIENTATIONS, ROOF_TYPES } from "@/lib/constants";
 import { saveProject } from "@/server/actions/projects";
 import { ErrorBox, FieldWrap, Input, Select, Textarea } from "@/components/ui/primitives";
 import { RecapList, StepFooter, StepHeader, type WizardStep } from "@/components/ui/wizard";
@@ -34,9 +34,11 @@ type Props = {
   customers: { id: string; name: string }[];
   members: { id: string; full_name: string }[];
   defaultOwner?: string;
+  equipment?: Equipment[];
 };
+type Equipment = { id: string; name: string; brand: string | null; reference: string | null; category: string; power_w: number | null };
 
-export function ProjectForm({ id, defaults, customers, members, defaultOwner }: Props) {
+export function ProjectForm({ id, defaults, customers, members, defaultOwner, equipment = [] }: Props) {
   const [step, setStep] = useState(0);
   const [serverError, setServerError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
@@ -61,6 +63,16 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
   useEffect(() => {
     if (computed !== undefined) setValue("sizing.total_kwc", computed);
   }, [computed, setValue]);
+
+  const panels = equipment.filter((p) => p.category === "Panneaux photovoltaïques");
+  const inverters = equipment.filter((p) => p.category === "Onduleurs" || p.category === "Micro-onduleurs");
+  const batteries = equipment.filter((p) => p.category === "Batteries");
+  const kw = (w: number) => Math.round(w) / 1000;
+  const pick = (list: Equipment[], id: string, apply: (p: Equipment) => void) => {
+    const p = list.find((x) => x.id === id);
+    if (p) apply(p);
+  };
+  const fill = (key: keyof NonNullable<ProjectInput["sizing"]>, v: string | number | null | undefined) => v != null && v !== "" && setValue(`sizing.${key}`, v as never, { shouldDirty: true });
 
   const check = validateSizing({ ...sizing, total_kwc: computed ?? sizing?.total_kwc }, installationType);
 
@@ -142,18 +154,33 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner }: 
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Nombre de panneaux" type="number" min="1" step="1" {...n("panel_count")} error={s?.panel_count?.message} />
           <Input label="Puissance unitaire des panneaux (Wc)" type="number" min="1" step="any" {...n("panel_unit_power_wc")} error={s?.panel_unit_power_wc?.message} />
+          {panels.length > 0 && (
+            <div className="sm:col-span-2">
+              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
+            </div>
+          )}
           <Input label="Marque des panneaux" {...t("panel_brand")} />
           <Input label="Référence des panneaux" {...t("panel_reference")} />
           <FieldWrap label="Puissance totale (kWc)" hint={computed !== undefined ? "Calculée : panneaux × puissance unitaire." : "Saisissez-la ou renseignez les panneaux."}>
             <input type="number" min="0" step="any" readOnly={computed !== undefined} {...n("total_kwc")} className="mt-1 w-full rounded-lg border border-line bg-gray-50 px-3 py-2 text-sm read-only:bg-gray-100" />
           </FieldWrap>
+          {inverters.length > 0 && (
+            <div className="sm:col-span-2">
+              <Select label="Onduleur du catalogue (pré-remplit type et puissance)" value="" onChange={(e) => pick(inverters, e.target.value, (p) => { fill("inverter_type", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("inverter_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={inverters.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
+            </div>
+          )}
           <Input label="Type d'onduleur" {...t("inverter_type")} />
           <Input label="Puissance des onduleurs (kW)" type="number" min="0" step="any" {...n("inverter_power_kw")} />
           <Input label="Nombre d'onduleurs" type="number" min="1" step="1" {...n("inverter_count")} />
+          {batteries.length > 0 && (
+            <div className="sm:col-span-2">
+              <Select label="Batterie du catalogue (pré-remplit description et puissance)" value="" onChange={(e) => pick(batteries, e.target.value, (p) => { fill("battery_description", [p.brand, p.name].filter(Boolean).join(" ")); if (p.power_w) fill("storage_power_kw", kw(p.power_w)); })} placeholder="Choisir dans le catalogue…" options={batteries.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${kw(p.power_w)} kW` : null].filter(Boolean).join(" · ") }))} />
+            </div>
+          )}
           <Input label="Batteries (description)" {...t("battery_description")} />
           <Input label="Puissance de stockage (kW)" type="number" min="0" step="any" {...n("storage_power_kw")} />
           <Input label="Surface disponible (m²)" type="number" min="0" step="any" {...n("available_area_m2")} />
-          <Input label="Type de toiture ou terrain" {...t("roof_type")} />
+          <Select label="Type de toiture ou terrain" {...t("roof_type")} placeholder="Non précisé" options={[...ROOF_TYPES, ...(sizing?.roof_type && !(ROOF_TYPES as readonly string[]).includes(sizing.roof_type) ? [sizing.roof_type] : [])].map((o) => ({ value: o, label: o }))} />
           <Select label="Orientation" {...t("orientation")} placeholder="Non précisée" options={ORIENTATIONS.map((o) => ({ value: o, label: o }))} />
           <Input label="Inclinaison (°)" type="number" min="0" max="90" step="any" {...n("tilt_deg")} error={s?.tilt_deg?.message} />
         </div>

@@ -38,6 +38,7 @@ export const PRODUCT_CATEGORIES = [
   "Accessoires",
 ] as const;
 
+export const ROOF_TYPES = ["Toiture tuiles", "Toiture ardoises", "Toiture bac acier", "Toiture fibro-ciment", "Toiture-terrasse", "Ombrière / carport", "Sol (terrain)", "Autre"] as const;
 export const ORIENTATIONS = ["Nord", "Nord-Est", "Est", "Sud-Est", "Sud", "Sud-Ouest", "Ouest", "Nord-Ouest"] as const;
 
 export const CURRENCIES = { EUR: "Euro (€)", TND: "Dinar tunisien (TND)" } as const;

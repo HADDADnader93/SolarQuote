@@ -34,10 +34,11 @@ export function ProductForm({ id, product, suppliers }: { id: string | null; pro
           ),
         },
         {
-          title: "Tarification", subtitle: "Unité, prix et TVA", icon: Euro, fields: ["unit", "purchase_price_ht", "sale_price_ht", "vat_rate"], recap: [{ name: "unit", label: "Unité" }, { name: "purchase_price_ht", label: "Prix d'achat HT" }, { name: "sale_price_ht", label: "Prix de vente HT" }, { name: "vat_rate", label: "TVA (%)" }], 
+          title: "Tarification", subtitle: "Unité, prix et TVA", icon: Euro, fields: ["unit", "purchase_price_ht", "sale_price_ht", "vat_rate", "power_w"], recap: [{ name: "power_w", label: "Puissance (W)" }, { name: "unit", label: "Unité" }, { name: "purchase_price_ht", label: "Prix d'achat HT" }, { name: "sale_price_ht", label: "Prix de vente HT" }, { name: "vat_rate", label: "TVA (%)" }], 
           content: (
             <>
               <div className="grid gap-4 sm:grid-cols-2">
+                <Input label="Puissance nominale (W)" name="power_w" type="number" step="any" min="0" defaultValue={v("power_w")} error={e.power_w} hint="Panneaux : Wc. Onduleurs / batteries : puissance en W (ex. 5000 pour 5 kW). Sert à pré-remplir les projets." />
                 <Input label="Unité" name="unit" required defaultValue={v("unit") || "unité"} error={e.unit} />
                 <Input label="Prix d'achat HT" name="purchase_price_ht" type="number" step="0.0001" min="0" required defaultValue={v("purchase_price_ht")} error={e.purchase_price_ht} />
                 <Input label="Prix de vente HT (facultatif)" name="sale_price_ht" type="number" step="0.0001" min="0" defaultValue={v("sale_price_ht")} error={e.sale_price_ht} />
