@@ -1,6 +1,6 @@
 "use client";
 
-import { BatteryCharging, ClipboardList, ListChecks, Plug, Ruler, Sun, Zap } from "lucide-react";
+import { BatteryCharging, ClipboardList, ListChecks, Plug, MapPin, Ruler, Sun, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +15,8 @@ const STEPS: WizardStep[] = [
   { title: "Informations générales", subtitle: "Client, nom et chantier", icon: ClipboardList },
   { title: "Type d'installation", subtitle: "Nature de l'installation", icon: Sun },
   { title: "Raccordement", subtitle: "Basse ou haute tension", icon: Plug },
-  { title: "Panneaux", subtitle: "Surface, panneaux et toiture", icon: Ruler },
+  { title: "Site", subtitle: "Surface, toiture, orientation", icon: MapPin },
+  { title: "Panneaux", subtitle: "Nombre et puissance", icon: Ruler },
   { title: "Onduleurs", subtitle: "Puissance et nombre", icon: Zap },
   { title: "Batteries", subtitle: "Stockage (facultatif)", icon: BatteryCharging },
   { title: "Récapitulatif", subtitle: "Vérifiez les informations avant l'enregistrement", icon: ListChecks },
@@ -24,6 +25,7 @@ const STEP_FIELDS: (keyof ProjectInput)[][] = [
   ["customer_id", "name", "site_address", "project_date", "owner_profile_id", "description"],
   ["installation_type"],
   ["connection_type"],
+  ["sizing"],
   ["sizing"],
   ["sizing"],
   ["sizing"],
@@ -123,7 +125,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
     </>
   );
   const values = form.getValues();
-  const recapRows = step === 6 ? [
+  const recapRows = step === 7 ? [
     { title: STEPS[0].title, onEdit: () => setStep(0), items: [
       ["Client", customers.find((c) => c.id === values.customer_id)?.name ?? ""], ["Nom du projet", values.name ?? ""], ["Adresse du chantier", values.site_address ?? ""],
       ["Date du projet", values.project_date ?? ""], ["Commercial responsable", members.find((m) => m.id === values.owner_profile_id)?.full_name ?? ""], ["Description", values.description ?? ""],
@@ -181,9 +183,19 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
 
       <div className={step === 3 ? "space-y-4" : "hidden"}>
         <div className="grid gap-4 sm:grid-cols-2">
+          <Input label="Surface disponible (m²)" type="number" min="0" step="any" {...n("available_area_m2")} />
+          <Select label="Type de toiture ou terrain" {...t("roof_type")} placeholder="Non précisé" options={[...ROOF_TYPES, ...(sizing?.roof_type && !(ROOF_TYPES as readonly string[]).includes(sizing.roof_type) ? [sizing.roof_type] : [])].map((o) => ({ value: o, label: o }))} />
+          <Select label="Orientation" {...t("orientation")} placeholder="Non précisée" options={ORIENTATIONS.map((o) => ({ value: o, label: o }))} />
+          <Input label="Inclinaison (°)" type="number" min="0" max="90" step="any" {...n("tilt_deg")} error={s?.tilt_deg?.message} />
+        </div>
+        <p className="text-xs text-gray-500">La surface disponible sert à estimer le nombre de panneaux à l&apos;étape suivante. Excluez les zones inutilisables (cheminées, velux, ombrages).</p>
+      </div>
+
+      <div className={step === 4 ? "space-y-4" : "hidden"}>
+        <div className="grid gap-4 sm:grid-cols-2">
           {panels.length > 0 && (
             <div className="sm:col-span-2">
-              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w ?? wattsFromName(p.name)); if (p.area_m2) setPanelArea(String(p.area_m2)); })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
+              <Select label="Panneau du catalogue (pré-remplit marque, référence et puissance)" value="" onChange={(e) => pick(panels, e.target.value, (p) => { fill("panel_brand", p.brand); fill("panel_reference", p.reference ?? p.name); fill("panel_unit_power_wc", p.power_w ?? wattsFromName(p.name)); if (p.area_m2) { setPanelArea(String(p.area_m2)); const max = sizing?.available_area_m2 ? Math.floor(sizing.available_area_m2 / p.area_m2) : 0; if (max > 0 && !sizing?.panel_count) fill("panel_count", max); } })} placeholder="Choisir dans le catalogue…" options={panels.map((p) => ({ value: p.id, label: [p.name, p.power_w ? `${p.power_w} Wc` : null].filter(Boolean).join(" · ") }))} />
             </div>
           )}
           <Input label="Marque des panneaux" {...t("panel_brand")} />
@@ -193,7 +205,6 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
           <FieldWrap label="Puissance totale (kWc)" hint={computed !== undefined ? "Calculée : panneaux × puissance unitaire." : "Saisissez-la ou renseignez les panneaux."}>
             <input type="number" min="0" step="any" readOnly={computed !== undefined} {...n("total_kwc")} className="mt-1 w-full rounded-lg border border-line bg-gray-50 px-3 py-2 text-sm read-only:bg-gray-100" />
           </FieldWrap>
-          <Input label="Surface disponible (m²)" type="number" min="0" step="any" {...n("available_area_m2")} />
           <Input label="Surface d'un panneau (m²)" type="number" min="0" step="any" value={panelArea} onChange={(e) => setPanelArea(e.target.value)} hint="Rempli depuis le catalogue, ou saisissez-la (longueur × largeur)." />
           {maxPanels !== undefined && (
             <div className="flex flex-wrap items-center gap-3 rounded-lg bg-solar-soft p-3 text-sm sm:col-span-2">
@@ -201,14 +212,11 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
               {maxPanels > 0 && <button type="button" onClick={() => setValue("sizing.panel_count", maxPanels, { shouldDirty: true })} className="rounded-lg border border-solar px-3 py-1 font-medium text-solar-dark hover:bg-white">Utiliser {maxPanels}</button>}
             </div>
           )}
-          <Select label="Type de toiture ou terrain" {...t("roof_type")} placeholder="Non précisé" options={[...ROOF_TYPES, ...(sizing?.roof_type && !(ROOF_TYPES as readonly string[]).includes(sizing.roof_type) ? [sizing.roof_type] : [])].map((o) => ({ value: o, label: o }))} />
-          <Select label="Orientation" {...t("orientation")} placeholder="Non précisée" options={ORIENTATIONS.map((o) => ({ value: o, label: o }))} />
-          <Input label="Inclinaison (°)" type="number" min="0" max="90" step="any" {...n("tilt_deg")} error={s?.tilt_deg?.message} />
         </div>
         {checkBlock}
       </div>
 
-      <div className={step === 4 ? "space-y-4" : "hidden"}>
+      <div className={step === 5 ? "space-y-4" : "hidden"}>
         <div className="grid gap-4 sm:grid-cols-2">
           {inverters.length > 0 && (
             <div className="sm:col-span-2">
@@ -222,7 +230,7 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
         {checkBlock}
       </div>
 
-      <div className={step === 5 ? "space-y-4" : "hidden"}>
+      <div className={step === 6 ? "space-y-4" : "hidden"}>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="flex items-center gap-2 text-sm font-medium text-gray-800 sm:col-span-2">
             <input type="checkbox" checked={needsBattery} disabled={installationType === "battery"} onChange={(e) => toggleBattery(e.target.checked)} className="h-4 w-4 accent-amber-500" />
@@ -246,8 +254,8 @@ export function ProjectForm({ id, defaults, customers, members, defaultOwner, eq
         {checkBlock}
       </div>
 
-      <div className={step === 6 ? "fade-up" : "hidden"}>
-        {step === 6 && <RecapList rows={recapRows} />}
+      <div className={step === 7 ? "fade-up" : "hidden"}>
+        {step === 7 && <RecapList rows={recapRows} />}
         {check.errors.map((m) => <p key={m} role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{m}</p>)}
       </div>
 
