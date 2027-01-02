@@ -28,7 +28,9 @@ export async function saveProduct(id: string | null, _: FormState, fd: FormData)
     const { data } = await supabase.from("suppliers").select("id").eq("id", parsed.data.supplier_id).maybeSingle();
     if (!data) return { error: "Fournisseur introuvable." };
   }
-  const values = { ...parsed.data, supplier_id: parsed.data.supplier_id ?? null, sale_price_ht: parsed.data.sale_price_ht ?? null };
+  // Le stock en cours ne se modifie que par mouvements (ajustement ou devis accepté) pour garder l'historique.
+  const { stock_qty: initialStock, stock_alert_qty, ...rest } = parsed.data;
+  const values = { ...rest, stock_alert_qty: stock_alert_qty ?? 0, supplier_id: parsed.data.supplier_id ?? null, sale_price_ht: parsed.data.sale_price_ht ?? null };
 
   let productId = id;
   if (id) {
@@ -42,6 +44,7 @@ export async function saveProduct(id: string | null, _: FormState, fd: FormData)
       .single();
     if (error) return { error: "Enregistrement impossible." };
     productId = data.id;
+    if (values.track_stock && initialStock) await supabase.rpc("adjust_stock", { p_product: data.id, p_delta: initialStock, p_note: "Stock initial", p_reason: "initial" });
   }
 
   if (hasFile) {
@@ -64,4 +67,17 @@ export async function deleteProduct(id: string): Promise<{ error?: string }> {
   await supabase.storage.from("datasheets").remove([`${profile.organizationId}/${id}.pdf`]);
   revalidatePath("/catalog");
   redirect("/catalog");
+}
+
+export async function adjustStock(productId: string, _: FormState, fd: FormData): Promise<FormState> {
+  const session = await writerSession();
+  if (!session) return FORBIDDEN;
+  const delta = Number(String(fd.get("delta") ?? "").replace(",", "."));
+  if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 10_000_000) return { error: "Indiquez une quantité non nulle (positive pour une entrée, négative pour une sortie).", values: { delta: String(fd.get("delta") ?? ""), note: String(fd.get("note") ?? "") } };
+  const note = String(fd.get("note") ?? "").slice(0, 200);
+  const { error } = await session.supabase.rpc("adjust_stock", { p_product: productId, p_delta: delta, p_note: note, p_reason: "manual" });
+  if (error) return { error: error.message.includes("column") || error.message.includes("function") ? "Base non à jour : exécutez la migration 0011_stock.sql dans Supabase." : "Ajustement impossible." };
+  revalidatePath("/catalog");
+  revalidatePath(`/catalog/${productId}`);
+  return { message: "Stock mis à jour." };
 }

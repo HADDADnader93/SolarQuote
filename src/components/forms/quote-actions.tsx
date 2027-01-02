@@ -28,19 +28,22 @@ const menuCls = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm tr
 export function QuoteActions({ quoteId, status, next, canWrite, version, customerEmail, converted, portal, invoiceId, canInvoice }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; warn?: boolean } | null>(null);
   const [mail, setMail] = useState(false);
   const [menu, setMenu] = useState(false);
   const [to, setTo] = useState(customerEmail ?? "");
   const [body, setBody] = useState("");
   const [invite, setInvite] = useState(true);
 
-  const run = (fn: () => Promise<{ error?: string } | void>, ok?: string, confirmText?: string) => {
+  const run = (fn: () => Promise<{ error?: string; warning?: string } | void>, ok?: string, confirmText?: string) => {
     if (confirmText && !window.confirm(confirmText)) return;
     start(async () => {
       const res = await fn();
       if (res?.error) setMsg({ ok: false, text: res.error });
-      else {
+      else if (res?.warning) {
+        setMsg({ ok: true, warn: true, text: res.warning });
+        router.refresh();
+      } else {
         setMsg(ok ? { ok: true, text: ok } : null);
         router.refresh();
       }
@@ -136,7 +139,7 @@ export function QuoteActions({ quoteId, status, next, canWrite, version, custome
           <p className="text-xs text-gray-500">Le PDF de la version {version} est joint. Un devis non envoyé passe au statut « Envoyé » et se verrouille.</p>
         </form>
       )}
-      {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.warn ? "rounded-lg bg-amber-50 p-2 text-amber-800" : msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
     </div>
   );
 }

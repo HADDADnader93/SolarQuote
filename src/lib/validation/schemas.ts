@@ -41,6 +41,9 @@ export const productSchema = z.object({
   vat_rate: z.preprocess(blank, z.coerce.number({ error: "TVA requise" }).min(0).max(100)),
   unit: z.string().trim().min(1, "Unité requise").max(30),
   description: text(2000),
+  track_stock: z.preprocess((v) => v === "on", z.boolean()),
+  stock_qty: z.preprocess(blank, z.coerce.number({ error: "Quantité invalide" }).optional()),
+  stock_alert_qty: z.preprocess(blank, z.coerce.number({ error: "Seuil invalide" }).min(0, "Seuil invalide").optional()),
 });
 
 const optNum = z.number().positive().optional();

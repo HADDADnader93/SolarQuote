@@ -1,5 +1,6 @@
 "use client";
 
+import { stockWarnings, warningText } from "@/lib/stock";
 import { useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
@@ -10,7 +11,7 @@ import { CURRENCIES, money } from "@/lib/constants";
 import { saveQuote } from "@/server/actions/quotes";
 import { ErrorBox, buttonCls, smallCls } from "@/components/ui/primitives";
 
-type Product = { id: string; name: string; brand: string | null; reference: string | null; unit: string; purchase_price_ht: number; vat_rate: number };
+type Product = { id: string; name: string; brand: string | null; reference: string | null; unit: string; purchase_price_ht: number; vat_rate: number; track_stock: boolean; stock_qty: number; stock_alert_qty: number };
 type Template = { id: string; name: string; lines: { key: string; label: string; amount?: number; vat_rate?: number; source?: string }[] };
 
 type Props = {
@@ -38,6 +39,8 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
   const values = useWatch({ control }) as QuoteFormValues;
   const eur = (v: number | string | null | undefined) => money(v, values.currency ?? defaults.currency);
   const summary = useMemo(() => liveSummary({ ...defaults, ...values, lines: values.lines ?? [], connection: values.connection ?? [], category_margin_pct: values.category_margin_pct ?? {} }), [values, defaults]);
+
+  const stockIssues = useMemo(() => stockWarnings((values.lines ?? []).map((l) => ({ product_id: l?.product_id, quantity: Number(l?.quantity) || 0 })), products), [values.lines, products]);
 
   // Un produit (ou un poste prédéfini) déjà présent dans le devis voit sa quantité augmenter au lieu d'ajouter une ligne.
   const addLine = (l: Partial<QuoteFormValues["lines"][number]> = {}) => {
@@ -143,6 +146,12 @@ export function QuoteEditor({ projectId, quoteId, newVersion, defaults, products
               </tbody>
             </table>
           </div>
+          {stockIssues.length > 0 && (
+            <div role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-semibold">Attention au stock (vous pouvez tout de même enregistrer)</p>
+              <ul className="mt-1 list-disc pl-5">{stockIssues.map((w) => <li key={w.productId}>{warningText(w)}</li>)}</ul>
+            </div>
+          )}
           {lines.fields.length === 0 && <p className="py-4 text-center text-sm text-gray-500">Aucune ligne. Ajoutez du matériel, de la main-d&apos;œuvre ou d&apos;autres coûts.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={() => addLine()} className={smallCls}><Plus className="h-4 w-4" /> Ligne libre</button>

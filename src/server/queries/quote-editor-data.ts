@@ -8,13 +8,13 @@ type ConnectionType = keyof typeof CONNECTION_ITEMS;
 
 export async function loadEditorContext(supabase: SupabaseClient, orgId: string, plan: PlanCode, connectionType: ConnectionType) {
   const [{ data: products }, { data: templates }, { settings }] = await Promise.all([
-    supabase.from("products").select("id, name, brand, reference, unit, purchase_price_ht, vat_rate").order("name"),
+    supabase.from("products").select("id, name, brand, reference, unit, purchase_price_ht, vat_rate, track_stock, stock_qty, stock_alert_qty").order("name"),
     supabase.from("cost_templates").select("id, name, lines").eq("connection_type", connectionType).order("name"),
     loadOrgSettings(supabase, orgId),
   ]);
   const opt = (v: unknown) => (v == null ? undefined : Number(v));
   return {
-    products: (products ?? []).map((p) => ({ ...p, purchase_price_ht: Number(p.purchase_price_ht), vat_rate: Number(p.vat_rate) })),
+    products: (products ?? []).map((p) => ({ ...p, purchase_price_ht: Number(p.purchase_price_ht), vat_rate: Number(p.vat_rate), stock_qty: Number(p.stock_qty), stock_alert_qty: Number(p.stock_alert_qty) })),
     templates: (templates ?? []) as { id: string; name: string; lines: { key: string; label: string; amount?: number; vat_rate?: number; source?: string }[] }[],
     rates: { labor: opt(settings?.labor_hourly_rate), travel: opt(settings?.travel_cost), rental: opt(settings?.rental_rate_daily) },
     advancedMargins: hasFeature(plan, "advanced_margins"),

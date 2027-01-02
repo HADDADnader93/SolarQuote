@@ -1,5 +1,6 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { saveQuoteSchema, type SaveQuoteInput } from "@/lib/quote/schema";
@@ -167,7 +168,7 @@ export async function saveQuote(input: unknown): Promise<{ error?: string }> {
   redirect(`/quotes/${data.quote_id}`);
 }
 
-export async function changeQuoteStatus(quoteId: string, to: QuoteStatus): Promise<{ error?: string }> {
+export async function changeQuoteStatus(quoteId: string, to: QuoteStatus): Promise<{ error?: string; warning?: string }> {
   const session = await writerSession();
   if (!session) return FORBIDDEN;
   const { supabase, profile } = session;
@@ -180,7 +181,29 @@ export async function changeQuoteStatus(quoteId: string, to: QuoteStatus): Promi
   revalidatePath(`/quotes/${quoteId}`);
   revalidatePath("/quotes");
   revalidatePath("/dashboard");
+  revalidatePath("/catalog");
+  if (to === "accepted") return { warning: await stockWarningAfterAcceptance(supabase, quoteId) };
   return {};
+}
+
+// Après l'acceptation le stock a déjà été décrémenté : on signale les produits tombés à zéro, négatifs ou sous leur seuil.
+async function stockWarningAfterAcceptance(supabase: SupabaseClient, quoteId: string): Promise<string | undefined> {
+  try {
+    const { data: q } = await supabase.from("quotes").select("current_version").eq("id", quoteId).maybeSingle();
+    if (!q) return;
+    const { data: v } = await supabase.from("quote_versions").select("id").eq("quote_id", quoteId).eq("version", q.current_version).maybeSingle();
+    if (!v) return;
+    const { data: items } = await supabase.from("quote_items").select("product_id").eq("quote_version_id", v.id).not("product_id", "is", null);
+    const ids = [...new Set((items ?? []).map((i) => i.product_id as string))];
+    if (!ids.length) return;
+    const { data: prods } = await supabase.from("products").select("id, name, unit, track_stock, stock_qty, stock_alert_qty").in("id", ids);
+    const lines = (prods ?? [])
+      .filter((p) => p.track_stock && (Number(p.stock_qty) < 0 || (Number(p.stock_alert_qty) > 0 && Number(p.stock_qty) <= Number(p.stock_alert_qty))))
+      .map((p) => Number(p.stock_qty) < 0 ? `${p.name} : stock négatif (${Number(p.stock_qty)} ${p.unit}), il manque du matériel.` : `${p.name} : stock bas (${Number(p.stock_qty)} ${p.unit}).`);
+    return lines.length ? `Stock mis à jour. Attention : ${lines.join(" ")}` : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function duplicateQuote(quoteId: string): Promise<{ error?: string }> {

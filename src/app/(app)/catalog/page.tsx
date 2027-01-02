@@ -1,3 +1,4 @@
+import { StockBadge } from "@/components/catalog/stock-badge";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { canWrite, requireSession } from "@/lib/auth/session";
@@ -23,7 +24,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
 
   let query = supabase
     .from("products")
-    .select("id, name, brand, reference, category, purchase_price_ht, sale_price_ht, vat_rate, unit, suppliers(name)")
+    .select("id, name, brand, reference, category, purchase_price_ht, sale_price_ht, vat_rate, unit, track_stock, stock_qty, stock_alert_qty, suppliers(name)")
     .order("category")
     .order("name");
   if (category) query = query.eq("category", category);
@@ -58,7 +59,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
       ) : !data?.length ? (
         <Empty>Aucun produit.</Empty>
       ) : (
-        <Table head={["Produit", "Catégorie", "Fournisseur", "Achat HT", "Vente HT", "TVA", "Unité"]}>
+        <Table head={["Produit", "Catégorie", "Fournisseur", "Achat HT", "Vente HT", "TVA", "Unité", "Stock"]}>
           {data.map((p) => {
             const supplier = p.suppliers as unknown as { name: string } | null;
             return (
@@ -73,6 +74,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
                 <td className="px-4 py-3">{p.sale_price_ht == null ? "—" : eur(p.sale_price_ht)}</td>
                 <td className="px-4 py-3">{Number(p.vat_rate)} %</td>
                 <td className="px-4 py-3">{p.unit}</td>
+                <td className="px-4 py-3"><StockBadge p={{ track_stock: p.track_stock, stock_qty: Number(p.stock_qty), stock_alert_qty: Number(p.stock_alert_qty) }} /></td>
               </tr>
             );
           })}

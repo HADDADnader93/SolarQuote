@@ -80,10 +80,13 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<Record
   const pct = Math.round((doneCount / steps.length) * 100);
   const { data: tk } = await supabase.from("service_tickets").select("id, status, due_at");
   const lateTickets = (tk ?? []).filter((t) => !isFinal(t.status as Status) && isOverdue(t as never)).length;
+  const { data: stockRows } = await supabase.from("products").select("track_stock, stock_qty, stock_alert_qty").eq("track_stock", true);
+  const lowStock = (stockRows ?? []).filter((p) => Number(p.stock_qty) <= 0 || (Number(p.stock_alert_qty) > 0 && Number(p.stock_qty) <= Number(p.stock_alert_qty))).length;
   const todo = [
     { n: stale.length, title: "Devis à relancer", sub: "Sans réponse depuis 7 jours ou plus", href: "/quotes?status=sent", tone: "amber", first: stale[0] },
     { n: expiring.length, title: "Devis bientôt expirés", sub: "Validité dans 7 jours ou moins", href: "/quotes?status=sent", tone: "red", first: expiring[0] },
     { n: oldDrafts.length, title: "Brouillons à finaliser", sub: "Non modifiés depuis 3 jours", href: "/quotes?status=draft", tone: "blue", first: oldDrafts[0] },
+    { n: lowStock, title: "Produits en stock bas", sub: "Rupture ou sous le seuil d'alerte", href: "/catalog", tone: "amber" },
     { n: lateTickets, title: "Tickets SAV en retard", sub: "Échéance dépassée", href: "/service", tone: "red" },
   ].filter((t) => t.n > 0);
   const TODO_TONE: Record<string, string> = { amber: "bg-amber-100 text-amber-800", red: "bg-rose-100 text-rose-700", blue: "bg-sky-100 text-sky-700" };

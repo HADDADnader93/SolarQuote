@@ -4,6 +4,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { deleteProduct } from "@/server/actions/products";
 import { ProductForm } from "@/components/forms/product-form";
 import { PageHeader } from "@/components/ui/layout-bits";
+import { StockPanel } from "@/components/catalog/stock-panel";
 import { DeleteForm } from "@/components/ui/primitives";
 
 export default function ProductPage(props: PageProps<"/catalog/[id]">) {
@@ -29,6 +30,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     datasheetUrl = data?.signedUrl ?? null;
   }
   const writer = canWrite(profile.role);
+  const { data: moves } = await supabase.from("stock_movements").select("id, delta, reason, note, created_at, quotes(reference)").eq("product_id", id).order("created_at", { ascending: false }).limit(20);
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -37,6 +39,16 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <a href={datasheetUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-solar-dark hover:underline">
           Télécharger la fiche technique (PDF)
         </a>
+      )}
+      {product.track_stock && (
+        <StockPanel
+          productId={id}
+          unit={product.unit}
+          qty={Number(product.stock_qty)}
+          alertQty={Number(product.stock_alert_qty)}
+          canAdjust={writer}
+          moves={(moves ?? []).map((m) => ({ id: m.id, delta: Number(m.delta), reason: m.reason, note: m.note, at: m.created_at, quote: (m.quotes as unknown as { reference: string } | null)?.reference ?? null }))}
+        />
       )}
       {writer ? (
         <ProductForm id={id} product={product} suppliers={suppliers ?? []} />

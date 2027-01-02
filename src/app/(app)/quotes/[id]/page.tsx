@@ -6,6 +6,7 @@ import { canWrite, requireSession } from "@/lib/auth/session";
 import { canInvoice } from "@/lib/auth/roles";
 import { formatDate, money } from "@/lib/constants";
 import { isEditableInPlace, nextStatuses, QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quote/status";
+import { stockWarnings, warningText } from "@/lib/stock";
 import { loadQuoteDocument } from "@/server/services/quote-document";
 import { QuoteActions } from "@/components/forms/quote-actions";
 import { Card, Dl, PageHeader, Table } from "@/components/ui/layout-bits";
@@ -38,6 +39,15 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   ]);
 
   const status = doc.quote.status as QuoteStatus;
+  // Avant acceptation : matériel qui manquerait en stock. Avertissement seulement.
+  let stockIssues: ReturnType<typeof stockWarnings> = [];
+  if (!["accepted", "rejected", "expired"].includes(status)) {
+    const ids = [...new Set(doc.items.map((i) => i.product_id).filter(Boolean))] as string[];
+    if (ids.length) {
+      const { data: prods } = await supabase.from("products").select("id, name, unit, track_stock, stock_qty, stock_alert_qty").in("id", ids);
+      stockIssues = stockWarnings(doc.items, (prods ?? []).map((p) => ({ ...p, stock_qty: Number(p.stock_qty), stock_alert_qty: Number(p.stock_alert_qty) })));
+    }
+  }
   const isCurrent = doc.version.version === doc.quote.current_version;
   const t = doc.version.totals;
   const cur = (t.currency as string | undefined) ?? doc.quote.currency;
@@ -75,6 +85,13 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
       )}
 
       {!isCurrent && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Vous consultez une ancienne version. <Link className="underline" href={`/quotes/${id}`}>Voir la version actuelle</Link></p>}
+
+      {stockIssues.length > 0 && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">Stock : matériel à surveiller si ce devis est accepté (rien n&apos;est bloqué)</p>
+          <ul className="mt-1 list-disc pl-5">{stockIssues.map((w) => <li key={w.productId}>{warningText(w)}</li>)}</ul>
+        </div>
+      )}
 
       <Card title="Actions" raised>
         <QuoteActions
